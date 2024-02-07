@@ -1,0 +1,187 @@
+# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+
+import os
+from fastapi.testclient import TestClient
+from flexisipccmp.main import app
+from test.utils import (
+    compareTwoXMLStr,
+    getFileContentAsString,
+    getValidToken,
+)
+
+
+path = os.path.dirname(os.path.abspath(__file__))
+
+VALID_TOKEN = getValidToken()
+
+VALID_HEADER = {
+    "Authorization": f"Bearer {VALID_TOKEN}",
+    "Content-type": "application/ccmp+xml",
+}
+
+# --- File Path
+# XML Request
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_DISPLAY_TEXT_EMPTY = (
+    "/test_files/ccmp/request/create_conference_display_text_empty.xml"
+)
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_TIME_FORMAT_INCORRECT = (
+    "/test_files/ccmp/request/create_conference_time_format_incorrect.xml"
+)
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_IN_PAST = "/test_files/ccmp/request/create_conference_in_past.xml"
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_END_BEFORE_BEGIN = "/test_files/ccmp/request/create_conference_end_before_begin.xml"
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_NO_USER = "/test_files/ccmp/request/create_conference_no_user.xml"
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_TOO_MANY_USERS = "/test_files/ccmp/request/create_conference_too_many_users.xml"
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_UNEXISTING_CONFERENCE = (
+    "/test_files/ccmp/request/create_conference_clonning_unexisting_conference.xml"
+)
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_EXISTING_CONFERENCE = (
+    "/test_files/ccmp/request/create_conference_clonning_existing_conference.xml"
+)
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_DEFAULT_CONFERENCE = (
+    "/test_files/ccmp/request/create_conference_clonning_default_conference.xml"
+)
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MAX_FIELDS = (
+    "/test_files/ccmp/request/create_conference_clonning_implicit_max_fields.xml"
+)
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MIN_FIELDS = (
+    "/test_files/ccmp/request/create_conference_clonning_implicit_min_fields.xml"
+)
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_ENTITY_INCORRECT = "/test_files/ccmp/request/create_conference_entity_incorrect.xml"
+# XML Response
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_DISPLAY_TEXT_EMPTY = (
+    "/test_files/ccmp/response/error_create_conference_display_text_empty.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_TIME_FORMAT_INCORRECT = (
+    "/test_files/ccmp/response/error_create_conference_time_format_incorrect.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_END_BEFORE_BEGIN = (
+    "/test_files/ccmp/response/error_create_conference_end_before_begin.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_NO_USER = "/test_files/ccmp/response/error_create_conference_no_user.xml"
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_TOO_MANY_USERS = (
+    "/test_files/ccmp/response/error_create_conference_too_many_users.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_UNEXISTING_CONFERENCE = (
+    "/test_files/ccmp/response/error_create_conference_clonning_unexisting_conference.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_EXISTING_CONFERENCE = (
+    "/test_files/ccmp/response/error_create_conference_clonning_existing_conference.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_DEFAULT_CONFERENCE = (
+    "/test_files/ccmp/response/error_create_conference_clonning_default_conference.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_ENTITY_INCORRECT = (
+    "/test_files/ccmp/response/error_create_conference_entity_incorrect.xml"
+)
+
+
+def test_CCMP_create_conference_entity_name_incorrect():
+    """CCMP: Create a conference but use an entity name not of the autogenerate format"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_ENTITY_INCORRECT)
+        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_ENTITY_INCORRECT)
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 400
+
+
+def test_CCMP_create_conference_display_text_empty():
+    """CCMP: Create a conference but display text is empty"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_DISPLAY_TEXT_EMPTY)
+        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_DISPLAY_TEXT_EMPTY)
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 400
+
+
+def test_CCMP_create_conference_time_format_is_not_correct():
+    """CCMP: Create a conference and time format is not a valid icalendar object"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_TIME_FORMAT_INCORRECT)
+        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_TIME_FORMAT_INCORRECT)
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 400
+
+
+def test_CCMP_create_conference_in_past():
+    """CCMP: Create a conference in the past"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_IN_PAST)
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert response.status_code == 200
+
+
+def test_CCMP_create_conference_with_end_before_begin():
+    """CCMP: Create a conference with the end time after the begin time"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_END_BEFORE_BEGIN)
+        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_END_BEFORE_BEGIN)
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 400
+
+
+def test_CCMP_create_conference_without_user():
+    """CCMP: Create a conference without user"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_NO_USER)
+        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_NO_USER)
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 400
+
+
+def test_CCMP_create_conference_clonning_an_unexisting_conference():
+    """CCMP: Create a conference by clonning an unexistsing conference"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_UNEXISTING_CONFERENCE)
+        expectedResponseBody = getFileContentAsString(
+            path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_UNEXISTING_CONFERENCE
+        )
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 400
+
+
+def test_CCMP_create_conference_clonning_a_conference():
+    """CCMP: Create a conference by clonning an existing conference"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_EXISTING_CONFERENCE)
+        expectedResponseBody = getFileContentAsString(
+            path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_EXISTING_CONFERENCE
+        )
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 400
+
+
+def test_CCMP_create_conference_clonning_default_conference():
+    """CCMP: Create a conference by clonning the default conference"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_DEFAULT_CONFERENCE)
+        expectedResponseBody = getFileContentAsString(
+            path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_DEFAULT_CONFERENCE
+        )
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 400
+
+
+def test_CCMP_create_conference_implicit_with_minimal_fields():
+    """CCMP: Create a conference with the minimal fields"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MIN_FIELDS)
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        # assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 200
+
+
+def test_CCMP_create_conference_implicit_with_all_fields():
+    """CCMP: Create a conference with all fields"""
+    with TestClient(app) as client:
+        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MAX_FIELDS)
+        response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
+        # assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert response.status_code == 200

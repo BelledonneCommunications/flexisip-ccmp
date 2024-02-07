@@ -1,0 +1,123 @@
+---
+- name: Install /bin/python3.11
+  hosts: flexisipCCMPServer
+  remote_user: root
+  vars:
+    ansible_python_interpreter: /usr/bin/python3.9
+  tasks:
+    - name: Install python3.11
+      ansible.builtin.package:
+        name: python3.11
+        state: latest
+    - name: Install pip3
+      ansible.builtin.package:
+        name: python3.11-pip
+        state: present
+    - name: Install latest firewalld server
+      ansible.builtin.package:
+        name: firewalld
+        state: latest
+    - name: Start firewalld
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted
+    - name: Permit traffic on port 3333/tcp
+      ansible.posix.firewalld:
+        port: 3333/tcp
+        permanent: true
+        state: enabled
+    - name: Permit traffic on port 3333/udp
+      ansible.posix.firewalld:
+        port: 3333/udp
+        permanent: true
+        state: enabled
+    - name: Restart firewalld
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted
+    - name: Install latest truc pour que ca marche
+      ansible.builtin.package:
+        name:
+          - alsa-lib
+          - pulseaudio-libs
+          - rsync
+          - libv4l
+        state: present
+
+- name: Install the felxisip ccmp in the server
+  hosts: flexisipCCMPServer
+  remote_user: root
+  vars:
+    ansible_python_interpreter: /usr/bin/python3.11
+    flexisip_ccmp_folder: /var/www/flexisip-ccmp
+    venv_dir: /venv/flexisip-ccmp-run-venv
+  tasks:
+    - name: Install virtualenv
+      ansible.builtin.pip:
+        name:
+          - virtualenv
+    - name: Delete the old files
+      ansible.builtin.file:
+        path: "{{ flexisip_ccmp_folder }}"
+        state: absent
+    - name: Copy src files to the server
+      ansible.posix.synchronize:
+        src: ../src
+        dest: "{{ flexisip_ccmp_folder }}"
+        # owner: root
+        # group: root
+        # mode: u=rx,g=r,o=r
+    - name: Copy xml_schema to the server
+      ansible.posix.synchronize:
+        src: ../xml_schema
+        dest: "{{ flexisip_ccmp_folder }}"
+        # owner: root
+        # group: root
+        # mode: u=r,g=r,o=r
+    - name: Copy requirements.txt to the server
+      ansible.posix.synchronize:
+        src: ../requirements.txt
+        dest: "{{ flexisip_ccmp_folder }}"
+        # owner: root
+        # group: root
+        # mode: u=r,g=r,o=r
+    - name: Create the logs folder
+      ansible.builtin.file:
+        path: "{{ flexisip_ccmp_folder }}/logs"
+        state: directory
+    - name: Create the databases folder
+      ansible.builtin.file:
+        path: "/root/.local/share/linphone"
+        state: directory
+        recurse: yes
+    - name: Install python modules (except linphone)
+      ansible.builtin.pip:
+        requirements: "file://{{ flexisip_ccmp_folder }}/requirements.txt"
+        virtualenv: "{{ venv_dir }}"
+    - name: Download the last wrapper
+      ansible.builtin.get_url:
+        url: http://download.linphone.org/snapshots/linphone-python/linux-x86_64/linphone-5.4.0a244+git.febe34e0-cp311-cp311-linux_x86_64.whl
+        dest: /tmp/
+    - name: Uninstall the last linphone wheel
+      ansible.builtin.pip:
+        name: linphone
+        state: absent
+        virtualenv: "{{ venv_dir }}"
+    - name: Install the downloaded wheel
+      ansible.builtin.pip:
+        name: "file:///tmp/linphone-5.4.0a244+git.febe34e0-cp311-cp311-linux_x86_64.whl"
+        state: present
+        virtualenv: "{{ venv_dir }}"
+    - name: Copy the systemd service file
+      ansible.builtin.copy:
+        src: ../flexisip-ccmp.service
+        dest: /etc/systemd/system/
+        owner: root
+        group: root
+        mode: u=r,g=r
+    - name: Enable the systemd service
+      ansible.builtin.service:
+        name: flexisip-ccmp
+        state: restarted
+        enabled: true
+        daemon_reload: true

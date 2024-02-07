@@ -1,0 +1,29 @@
+{
+    "confId": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org",
+    "subject": "Again change the title",
+    "uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59",
+    "description": "Again change the description",
+    "conferenceTime": 1751389200,
+    "duration": 45,
+    "organizer": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
+    "users": [
+        {
+            "id": "xcon-userid:ccmp_test_01@sip.linphone.org",
+            "role": "0",
+            "isOrganizer": false,
+            "isParticipant": true
+        },
+        {
+            "id": "xcon-userid:ccmp_test_03@sip.linphone.org",
+            "role": "0",
+            "isOrganizer": false,
+            "isParticipant": true
+        },
+        {
+            "id": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
+            "role": "2",
+            "isOrganizer": true,
+            "isParticipant": false
+        }
+    ]
+}

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpRequest
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpRequest
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-request-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+        <confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
+        <operation>update</operation>
+        <ccmp:confRequest>
+            <confInfo entity="xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org">
+                <info:conference-description>
+                    <info:conf-uris>
+                        <info:entry>
+                        </info:entry>
+                    </info:conf-uris>
+                </info:conference-description>
+            </confInfo>
+        </ccmp:confRequest>
+    </ccmpRequest>
+</ccmp:ccmpRequest>

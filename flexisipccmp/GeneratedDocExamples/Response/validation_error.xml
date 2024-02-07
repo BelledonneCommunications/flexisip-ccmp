@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+		<response-code>422</response-code>
+		<response-string>Could not convert request body to a valid xml element</response-string>
+	</ccmpResponse>
+</ccmp:ccmpResponse>

@@ -1,0 +1,23 @@
+{
+		"confId": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org",
+		"subject": null,
+        "uri": null,
+        "description": null,
+        "conferenceTime": null,
+        "duration": null,
+        "organizer": null,
+        "users": [
+            {
+                "id": "xcon-userid:ccmp_test_01@sip.linphone.org",
+                "role": "0",
+                "isOrganizer": false,
+                "isParticipant": true
+            },
+            {
+                "id": "xcon-userid:ccmp_test_03@sip.linphone.org",
+                "role": "0",
+                "isOrganizer": false,
+                "isParticipant": true
+            }
+        ]
+}

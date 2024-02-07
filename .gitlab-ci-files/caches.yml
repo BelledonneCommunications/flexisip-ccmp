@@ -1,0 +1,12 @@
+.python_cache:
+  cache: &python_cache
+    paths:
+      - ccmp-venv/
+    key:
+      files:
+        - pyproject.toml
+
+.python_cache_pull_only:
+  cache:
+    <<: *python_cache
+    policy: pull

@@ -1,0 +1,29 @@
+{
+    "confId": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org",
+    "subject": "My test conference",
+    "uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59",
+    "description": "A more detailed description about the conference",
+    "conferenceTime": 1766995980,
+    "duration": 60,
+    "organizer": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
+    "users":[
+        {
+            "id": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
+            "role": "0",
+            "isOrganizer": true,
+            "isParticipant": true
+        },
+        {
+            "id": "xcon-userid:test_ccmp_alice@sip.linphone.org",
+            "role": "0",
+            "isOrganizer": false,
+            "isParticipant": true
+        },
+        {
+            "id": "xcon-userid:test_ccmp_bob@sip.linphone.org",
+            "role": "0",
+            "isOrganizer": false,
+            "isParticipant": true
+        }
+    ]
+}

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+		<confObjID>xcon:hello@sip.linphone.org</confObjID>
+		<response-code>400</response-code>
+		<response-string>confObjID should be None</response-string>
+	</ccmpResponse>
+</ccmp:ccmpResponse>

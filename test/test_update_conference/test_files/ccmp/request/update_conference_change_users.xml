@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpRequest
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpRequest
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-request-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+        <confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
+        <operation>update</operation>
+        <ccmp:confRequest>
+            <confInfo entity="xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org">
+                <info:users>
+                  <xcon:join-handling>allow</xcon:join-handling>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:ccmp_test_01@sip.linphone.org" method="dial-out"/>
+                     <xcon:target uri="xcon-userid:ccmp_test_03@sip.linphone.org" method="dial-out"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:ccmp_test_01@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>administrator</info:entry>
+                        </info:roles>
+                        <info:endpoint entity="sip:ccmp_test_01@sip.linphone.org"></info:endpoint>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confRequest>
+    </ccmpRequest>
+</ccmp:ccmpRequest>

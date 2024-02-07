@@ -1,0 +1,26 @@
+{
+    "Un essai de création de conférence":{
+        "xcon_uri": "xcon:eoFFNgzH~u_vZbE-6eFVLiMi4OpzdVn7VYgVQ~xjk-SIeSN1elJy._5zDNaW~u-n@sip.linphone.org",
+        "sip_uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=13LmfuVOaou4a4MjNky8E7AvsPW49BZ"
+    },
+    "Another second test conference": {
+        "xcon_uri": "xcon:-v9.VCEz7x2e0-P51pc1yZ~9ozeB.PCdcHy.TWaBopG31F._5ocmJUXvIKBr.VNU@sip.linphone.org",
+        "sip_uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=lepMQwkOGNDxZPmFMvSnAYD8l8IqTQc"
+    },
+    "My test conference": {
+        "xcon_uri": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org",
+        "sip_uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59"
+    },
+    "My second test conference": {
+        "xcon_uri": "xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org",
+        "sip_uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=vv2aGc30RU9HNA4Nq5NLjcRgfTSAWem"
+    },
+    "My third test conference": {
+        "xcon_uri": "xcon:oH1p_WnulPNBv4T4_Ts3gRU9mzOI_a3wbXBDUM8N1FCEyRcqcJ2pj2Bjabf_h4CV@sip.linphone.org",
+        "sip_uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=jj6Hd8c0ApsYcOt-zBHt4eEtQDcf6AZ"
+    },
+    "Not in conference": {
+        "xcon_uri": "xcon:StaRcEzn-4XSZcws18qhsa.VvxZREtx7f5.H8k6xLsKN-yGkQdV2yG7sukyI6rNT@sip.linphone.org",
+        "sip_uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=3Di83mzMcB-rPYQ-SqDQhRHQ1mwR~x7"
+    }
+}

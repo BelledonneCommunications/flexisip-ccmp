@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-conf-response-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+		<response-code>200</response-code>
+        <confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
+        <operation>update</operation>
+		<ccmp:confResponse>
+			<confInfo entity="xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org">
+				<info:conference-description>
+                    <info:subject>My test conference</info:subject>
+                    <info:free-text>A more detailed description about the conference</info:free-text>
+					<info:available-media>
+						<info:entry label="audio">
+							<info:display-text>audio</info:display-text>
+							<info:type>audio</info:type>
+							<info:status>sendrecv</info:status>
+						</info:entry>
+						<info:entry label="video">
+							<info:display-text>video</info:display-text>
+							<info:type>video</info:type>
+							<info:status>sendrecv</info:status>
+						</info:entry>
+						<info:entry label="chat">
+							<info:display-text>text</info:display-text>
+							<info:type>text</info:type>
+							<info:status>inactive</info:status>
+						</info:entry>
+					</info:available-media>
+                    <info:conf-uris>
+                        <info:entry>
+                            <info:uri>sip:ajorgensen_test_01@sip.linphone.org;conf-id=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59</info:uri>
+                        </info:entry>
+                    </info:conf-uris>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:20231229T081300Z
+DTEND:20231229T091300Z
+DURATION:PT1H
+END:VEVENT
+END:VCALENDAR
+                            </xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_alice@sip.linphone.org"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_bob@sip.linphone.org"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:test_ccmp_alice@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:test_ccmp_bob@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                            <info:entry>organizer</info:entry>
+                        </info:roles>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confResponse>
+	</ccmpResponse>
+</ccmp:ccmpResponse>

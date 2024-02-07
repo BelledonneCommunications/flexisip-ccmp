@@ -1,0 +1,123 @@
+################################
+############ BUILDS ############
+################################
+# before_script:
+#   - source $NVM_DIR/nvm.sh
+
+install:
+  stage: build 🏗
+  tags: [ "docker" ]
+  extends:
+    - .docker-image
+    - .rules-mr-and-main
+    - .python_cache
+  script:
+    - python3.11 -m venv ccmp-venv
+    - source ccmp-venv/bin/activate
+    - pip3.11 install .[test]
+
+
+################################
+############ TESTS #############
+################################
+
+test:
+  stage: test 🧪
+  tags: [ "docker" ]
+  extends:
+    - .docker-image
+    - .rules-mr-and-main
+    - .python_cache_pull_only
+  needs:
+  - install
+  allow_failure: true
+  script:
+    - source ccmp-venv/bin/activate
+    - coverage run -m pytest
+  artifacts:
+    when: always
+    paths:
+      - .coverage
+    expire_in: 30 minutes
+
+
+################################
+########## Coverage#############
+################################
+
+coverage:
+  stage: coverage 📑
+  tags: [ "docker" ]
+  extends:
+    - .docker-image
+    - .rules-mr-and-main
+    - .python_cache_pull_only
+  needs:
+    - test
+  script:
+    - source ccmp-venv/bin/activate
+    - coverage xml
+    - coverage report 
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    expire_in: 1 days
+
+################################
+########## PACKAGES ############
+################################
+
+package:
+  stage: package 📦
+  tags: [ "docker" ]
+  extends:
+    - .docker-image
+    - .rules-mr-and-main
+    - .python_cache_pull_only
+  needs:
+    - test
+  before_script:
+    - git config --global --add safe.directory /builds/BC/private/flexisip-ccmp
+  script:
+    - git describe --long
+    - echo $CI_COMMIT_TAG
+    - echo $CI_COMMIT_REF_SLUG
+    - make rpm-el9
+  artifacts:
+    paths :
+      - build/*.rpm
+    expire_in: 2 days
+
+################################
+########### DEPLOYS ############
+################################
+
+deploy:
+  stage: deploy 🚀
+  tags: [ "docker" ]
+  extends:
+    - .docker-image
+    - .rules-manual
+  needs:
+    - package
+  script:
+    - ./deploy_packages.sh rockylinux
+
+  before_script:
+    - rm -f $CI_PROJECT_DIR/build/*devel*.rpm # Remove devel packages
+    - cd $CI_PROJECT_DIR/build/ && for file in *; do mv "$file" $(echo "$file" | sed -e 's/[^A-Za-z0-9._+-]//g'); done || true && cd .. # Rename non standard packages
+    - eval $(ssh-agent -s)
+    - echo "$DEPLOY_USER_KEY" | tr -d '\r' | ssh-add - > /dev/null
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - echo "$DEPLOY_SERVER_HOST_KEY" >> ~/.ssh/known_hosts
+    - |
+      curl -o deploy_packages.sh --header "PRIVATE-TOKEN: ${TOOLS_REPOSITORY_TOKEN}" https://gitlab.linphone.org/api/v4/projects/368/repository/files/deploy_packages.sh/raw
+    - chmod +x deploy_packages.sh
+
+  after_script:
+    - rm -rf ~/.ssh || true
+    - rm -rf deploy_packages.sh || true

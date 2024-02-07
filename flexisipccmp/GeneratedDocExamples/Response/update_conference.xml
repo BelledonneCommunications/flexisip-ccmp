@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-conf-response-message-type">
+		<response-code>200</response-code>
+		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+		<confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
+		<operation>update</operation>
+		<ccmp:confResponse>
+			<confInfo entity="xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org">
+				<info:conference-description>
+                    <info:subject>Again change the title</info:subject>
+                    <info:free-text>Again change the description</info:free-text>
+                    <info:conf-uris>
+                        <info:entry>
+                            <info:uri>sip:ajorgensen_test_01@sip.linphone.org;conf-id=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59</info:uri>
+                        </info:entry>
+                    </info:conf-uris>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:25000701T170000Z
+DTEND:25000701T174500Z
+DURATION:DT45M
+END:VEVENT
+END:VCALENDAR
+                            </xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:test_ccmp_bob@sip.linphone.org"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_charles@sip.linphone.org"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:test_ccmp_bob@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:test_ccmp_charles@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>organizer</info:entry>
+                        </info:roles>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confResponse>
+    </ccmpResponse>
+</ccmp:ccmpResponse>

@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-conf-response-message-type">
+		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+		<response-code>200</response-code>
+		<confObjID>xcon:eoFFNgzH~u_vZbE-6eFVLiMi4OpzdVn7VYgVQ~xjk-SIeSN1elJy._5zDNaW~u-n@sip.linphone.org</confObjID>
+		<operation>delete</operation>
+		<ccmp:confResponse/>
+	</ccmpResponse>
+</ccmp:ccmpResponse>

@@ -1,0 +1,8 @@
+[run]
+branch = true
+omit=
+    test/*
+    unit_test/*
+    **/__init__.py
+include=
+    flexisipccmp/*

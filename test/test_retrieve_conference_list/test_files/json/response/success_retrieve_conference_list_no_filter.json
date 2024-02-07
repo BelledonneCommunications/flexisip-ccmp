@@ -1,0 +1,27 @@
+[
+	{
+		"confId": "xcon:eoFFNgzH~u_vZbE-6eFVLiMi4OpzdVn7VYgVQ~xjk-SIeSN1elJy._5zDNaW~u-n@sip.linphone.org",
+		"subject": "Un essai de création de conférence",
+		"description": null
+	},
+	{
+		"confId": "xcon:-v9.VCEz7x2e0-P51pc1yZ~9ozeB.PCdcHy.TWaBopG31F._5ocmJUXvIKBr.VNU@sip.linphone.org",
+		"subject": "Another second test conference",
+		"description": null
+	},
+	{
+		"confId": "xcon:oH1p_WnulPNBv4T4_Ts3gRU9mzOI_a3wbXBDUM8N1FCEyRcqcJ2pj2Bjabf_h4CV@sip.linphone.org",
+		"subject": "My third test conference",
+		"description": null
+	},
+	{
+		"confId": "xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org",
+		"subject": "My second test conference",
+		"description": "Again a description"
+	},
+	{
+		"confId": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org",
+		"subject": "My test conference",
+		"description": "A more detailed description about the conference"
+	}
+]

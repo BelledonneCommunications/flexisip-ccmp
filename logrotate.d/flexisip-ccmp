@@ -1,0 +1,9 @@
+/var/opt/belledonne-communications/log/flexisip-ccmp/*.log {
+    hourly
+    size 50M
+    rotate 3
+
+    missingok
+    notifempty
+    delaycompress
+}

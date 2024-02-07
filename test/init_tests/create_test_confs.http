@@ -1,0 +1,348 @@
+
+# ---------------------------------
+# ------- ajorgensen_test_01 ------
+# ---------------------------------
+
+### Create conference - Un essai de création de conférence
+
+POST http://127.0.0.1:8000/xml/
+Content-Type: application/ccmp+xml
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVjJtM0IwRU01RkpxOUdENkZadU1FeDlGVkRrZDBvU2Y4MGdLT01JIn0.eyJleHAiOjE3MTgzNjIzMzUsImlhdCI6MTcxODM2MTc5NSwianRpIjoiNzM2NDRlMTAtNTJiNy00Y2YwLWIxOWYtZjFkODY3OGFjZGJhIiwiaXNzIjoiaHR0cHM6Ly9zc28ub25oZXhhZ29uZS5jb20vcmVhbG1zL09OSEVYQUdPTkUiLCJhdWQiOlsibGlucGhvbmUiLCJyZWFsbS1tYW5hZ2VtZW50IiwiYWNjb3VudCJdLCJzdWIiOiIzMjk4Zjc0Zi04Y2NkLTQ4YzQtYWI2My1kNWUxNzU0YzY2NmEiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJsaW5waG9uZSIsInNlc3Npb25fc3RhdGUiOiIzMGU4MTFjMS1mNzQwLTQ5M2QtOWY1MS05OGYxNzg2Yzk2OTQiLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtb25oZXhhZ29uZSIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJyZWFsbS1tYW5hZ2VtZW50Ijp7InJvbGVzIjpbIm1hbmFnZS11c2VycyJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgZW1haWwgZmxleGlzaXAgcHJvZmlsZSIsInNpZCI6IjMwZTgxMWMxLWY3NDAtNDkzZC05ZjUxLTk4ZjE3ODZjOTY5NCIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJuYW1lIjoiUGVyY2V2YWwiLCJncm91cHMiOlsiZGVmYXVsdC1yb2xlcy1vbmhleGFnb25lIiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdLCJzaXBfaWRlbnRpdHkiOiJzaXA6YWpvcmdlbnNlbl90ZXN0XzAxQHNpcC5saW5waG9uZS5vcmciLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwZXJjZXZhbCIsImdpdmVuX25hbWUiOiJQZXJjZXZhbCIsImVtYWlsIjoiYWxleGFuZHJlLmpvcmdlbnNlbkBiZWxsZWRvbm5lLWNvbW11bmljYXRpb25zLmNvbSJ9.gUMfJV9BOk9I4GoHIbmep1VovPetDRZd1cHAJWQCgE4cRMvAN7kH7kMA06MjRzgGrmyOKQhexTZCbYDwG1qJVNIL96e9eJCOoFnNkeB4A_6TL03wiJiXzAIJFM3Oqkosax8DgiF8ddgzNaUObcH9GePCEzqUmxqfMExwaLNcNA6yuLjorcAeLZ_vOVU9_vQ8n0Dg7bPL6Dttnr3O95LEekIbpsJeueRjQGMD-MLFyA7U5RCeAJnF9MyWOcCPSxd6gUAvS6-W5W6GYF1IW6q70sSV4GLV9GAKnO2R3GmbQXuhyBaI1QOkZcr8tC8zRkqAAcxrzZDQWiAsGKtEmkYv3w
+
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpRequest
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpRequest
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-request-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+        <operation>create</operation>
+        <ccmp:confRequest>
+            <confInfo entity="xcon:AUTO_GENERATE_1@sip.linphone.org">
+                <info:conference-description>
+                    <info:subject>Un essai de création de conférence</info:subject>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:20240614T110000Z
+DTEND:20240614T120000Z
+END:VEVENT
+END:VCALENDAR
+                            </xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:join-handling>allow</xcon:join-handling>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org" method="dial-out"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_02@sip.linphone.org" method="dial-out"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>organizer</info:entry>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:test_ccmp_02@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confRequest>
+    </ccmpRequest>
+</ccmp:ccmpRequest>
+
+### Create conference - Another second test conference
+
+POST http://127.0.0.1:8000/xml/
+Content-Type: application/ccmp+xml
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVjJtM0IwRU01RkpxOUdENkZadU1FeDlGVkRrZDBvU2Y4MGdLT01JIn0.eyJleHAiOjE3MTgzNjIzMzUsImlhdCI6MTcxODM2MTc5NSwianRpIjoiNzM2NDRlMTAtNTJiNy00Y2YwLWIxOWYtZjFkODY3OGFjZGJhIiwiaXNzIjoiaHR0cHM6Ly9zc28ub25oZXhhZ29uZS5jb20vcmVhbG1zL09OSEVYQUdPTkUiLCJhdWQiOlsibGlucGhvbmUiLCJyZWFsbS1tYW5hZ2VtZW50IiwiYWNjb3VudCJdLCJzdWIiOiIzMjk4Zjc0Zi04Y2NkLTQ4YzQtYWI2My1kNWUxNzU0YzY2NmEiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJsaW5waG9uZSIsInNlc3Npb25fc3RhdGUiOiIzMGU4MTFjMS1mNzQwLTQ5M2QtOWY1MS05OGYxNzg2Yzk2OTQiLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtb25oZXhhZ29uZSIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJyZWFsbS1tYW5hZ2VtZW50Ijp7InJvbGVzIjpbIm1hbmFnZS11c2VycyJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgZW1haWwgZmxleGlzaXAgcHJvZmlsZSIsInNpZCI6IjMwZTgxMWMxLWY3NDAtNDkzZC05ZjUxLTk4ZjE3ODZjOTY5NCIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJuYW1lIjoiUGVyY2V2YWwiLCJncm91cHMiOlsiZGVmYXVsdC1yb2xlcy1vbmhleGFnb25lIiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdLCJzaXBfaWRlbnRpdHkiOiJzaXA6YWpvcmdlbnNlbl90ZXN0XzAxQHNpcC5saW5waG9uZS5vcmciLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwZXJjZXZhbCIsImdpdmVuX25hbWUiOiJQZXJjZXZhbCIsImVtYWlsIjoiYWxleGFuZHJlLmpvcmdlbnNlbkBiZWxsZWRvbm5lLWNvbW11bmljYXRpb25zLmNvbSJ9.gUMfJV9BOk9I4GoHIbmep1VovPetDRZd1cHAJWQCgE4cRMvAN7kH7kMA06MjRzgGrmyOKQhexTZCbYDwG1qJVNIL96e9eJCOoFnNkeB4A_6TL03wiJiXzAIJFM3Oqkosax8DgiF8ddgzNaUObcH9GePCEzqUmxqfMExwaLNcNA6yuLjorcAeLZ_vOVU9_vQ8n0Dg7bPL6Dttnr3O95LEekIbpsJeueRjQGMD-MLFyA7U5RCeAJnF9MyWOcCPSxd6gUAvS6-W5W6GYF1IW6q70sSV4GLV9GAKnO2R3GmbQXuhyBaI1QOkZcr8tC8zRkqAAcxrzZDQWiAsGKtEmkYv3w
+
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpRequest
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpRequest
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-request-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+        <operation>create</operation>
+        <ccmp:confRequest>
+            <confInfo entity="xcon:AUTO_GENERATE_1@sip.linphone.org">
+                <info:conference-description>
+                    <info:subject>Another second test conference</info:subject>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:20260809T010000Z
+DTEND:20260809T013000Z
+END:VEVENT
+END:VCALENDAR
+                            </xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:join-handling>allow</xcon:join-handling>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:test_ccmp_02@sip.linphone.org" method="dial-out"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>organizer</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:test_ccmp_02@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confRequest>
+    </ccmpRequest>
+</ccmp:ccmpRequest>
+
+### Create conference - My second test conference
+
+POST http://127.0.0.1:8000/xml/
+Content-Type: application/ccmp+xml
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVjJtM0IwRU01RkpxOUdENkZadU1FeDlGVkRrZDBvU2Y4MGdLT01JIn0.eyJleHAiOjE3MTgyMDc4MzAsImlhdCI6MTcxODIwNzI5MCwianRpIjoiNDE2NjkzZDktNmQyMi00OGYwLWFkYTEtNGNhMWYwMWQyNjkxIiwiaXNzIjoiaHR0cHM6Ly9zc28ub25oZXhhZ29uZS5jb20vcmVhbG1zL09OSEVYQUdPTkUiLCJhdWQiOlsibGlucGhvbmUiLCJyZWFsbS1tYW5hZ2VtZW50IiwiYWNjb3VudCJdLCJzdWIiOiIzMjk4Zjc0Zi04Y2NkLTQ4YzQtYWI2My1kNWUxNzU0YzY2NmEiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJsaW5waG9uZSIsInNlc3Npb25fc3RhdGUiOiI0MjI1NWMwNC01MTljLTQ3NTYtYjQ5OC1jMWE3NjhhZWEzZTIiLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtb25oZXhhZ29uZSIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJyZWFsbS1tYW5hZ2VtZW50Ijp7InJvbGVzIjpbIm1hbmFnZS11c2VycyJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgZW1haWwgZmxleGlzaXAgcHJvZmlsZSIsInNpZCI6IjQyMjU1YzA0LTUxOWMtNDc1Ni1iNDk4LWMxYTc2OGFlYTNlMiIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJuYW1lIjoiUGVyY2V2YWwiLCJncm91cHMiOlsiZGVmYXVsdC1yb2xlcy1vbmhleGFnb25lIiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdLCJzaXBfaWRlbnRpdHkiOiJzaXA6YWpvcmdlbnNlbl90ZXN0XzAxQHNpcC5saW5waG9uZS5vcmciLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwZXJjZXZhbCIsImdpdmVuX25hbWUiOiJQZXJjZXZhbCIsImVtYWlsIjoiYWxleGFuZHJlLmpvcmdlbnNlbkBiZWxsZWRvbm5lLWNvbW11bmljYXRpb25zLmNvbSJ9.RExLdKM72zmNmBKkggjfWqX53DkMDTuY-kCAaZ1uhuMhiJAqTt5qiaSuCv0aNwU24SwBpNrLUDvfxVKg2DWO9xJP9YL073F_426yJW26-zBI8Yu_fwPvh9XCRqwgqwRbpDxITkMbLzMTtwRicpmVrR-S8ZuniDxEoDYqIIuoiId2PmmOqpAyid5q16NU3M4X_myDLgsQoHlB-2SXZFK_osy8vV1coNrrlCCeuP8mzVjF0XUQ5MF_826eDBrRXCzF7fxUEFarRIkZrclWA6sYRICAwPfUXfPwaevRxMXnn4b8dDBDDLWMQbfdIo55Lp8d8yOiw3qc02odB9y__muTBQ
+
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpRequest
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpRequest
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-request-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+        <operation>create</operation>
+        <ccmp:confRequest>
+            <confInfo entity="xcon:AUTO_GENERATE_1@sip.linphone.org">
+                <info:conference-description>
+                    <info:subject>My second test conference</info:subject>
+                    <info:free-text>Again a description</info:free-text>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:33330331T090000Z
+DTEND:33330331T153000Z
+END:VEVENT
+END:VCALENDAR
+                            </xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:join-handling>allow</xcon:join-handling>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:test_ccmp_alice@sip.linphone.org" method="dial-out"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_bob@sip.linphone.org" method="dial-out"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:test_ccmp_alice@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>administrator</info:entry>
+                        </info:roles>
+                        <info:endpoint entity="sip:test_ccmp_alice@sip.linphone.org"></info:endpoint>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confRequest>
+    </ccmpRequest>
+</ccmp:ccmpRequest>
+
+### Create conference - My test conference
+
+POST http://127.0.0.1:8000/xml/
+Content-Type: application/ccmp+xml
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVjJtM0IwRU01RkpxOUdENkZadU1FeDlGVkRrZDBvU2Y4MGdLT01JIn0.eyJleHAiOjE3MTgyMDc4MzAsImlhdCI6MTcxODIwNzI5MCwianRpIjoiNDE2NjkzZDktNmQyMi00OGYwLWFkYTEtNGNhMWYwMWQyNjkxIiwiaXNzIjoiaHR0cHM6Ly9zc28ub25oZXhhZ29uZS5jb20vcmVhbG1zL09OSEVYQUdPTkUiLCJhdWQiOlsibGlucGhvbmUiLCJyZWFsbS1tYW5hZ2VtZW50IiwiYWNjb3VudCJdLCJzdWIiOiIzMjk4Zjc0Zi04Y2NkLTQ4YzQtYWI2My1kNWUxNzU0YzY2NmEiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJsaW5waG9uZSIsInNlc3Npb25fc3RhdGUiOiI0MjI1NWMwNC01MTljLTQ3NTYtYjQ5OC1jMWE3NjhhZWEzZTIiLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtb25oZXhhZ29uZSIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJyZWFsbS1tYW5hZ2VtZW50Ijp7InJvbGVzIjpbIm1hbmFnZS11c2VycyJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgZW1haWwgZmxleGlzaXAgcHJvZmlsZSIsInNpZCI6IjQyMjU1YzA0LTUxOWMtNDc1Ni1iNDk4LWMxYTc2OGFlYTNlMiIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJuYW1lIjoiUGVyY2V2YWwiLCJncm91cHMiOlsiZGVmYXVsdC1yb2xlcy1vbmhleGFnb25lIiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdLCJzaXBfaWRlbnRpdHkiOiJzaXA6YWpvcmdlbnNlbl90ZXN0XzAxQHNpcC5saW5waG9uZS5vcmciLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwZXJjZXZhbCIsImdpdmVuX25hbWUiOiJQZXJjZXZhbCIsImVtYWlsIjoiYWxleGFuZHJlLmpvcmdlbnNlbkBiZWxsZWRvbm5lLWNvbW11bmljYXRpb25zLmNvbSJ9.RExLdKM72zmNmBKkggjfWqX53DkMDTuY-kCAaZ1uhuMhiJAqTt5qiaSuCv0aNwU24SwBpNrLUDvfxVKg2DWO9xJP9YL073F_426yJW26-zBI8Yu_fwPvh9XCRqwgqwRbpDxITkMbLzMTtwRicpmVrR-S8ZuniDxEoDYqIIuoiId2PmmOqpAyid5q16NU3M4X_myDLgsQoHlB-2SXZFK_osy8vV1coNrrlCCeuP8mzVjF0XUQ5MF_826eDBrRXCzF7fxUEFarRIkZrclWA6sYRICAwPfUXfPwaevRxMXnn4b8dDBDDLWMQbfdIo55Lp8d8yOiw3qc02odB9y__muTBQ
+
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpRequest
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpRequest
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-request-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+        <operation>create</operation>
+        <ccmp:confRequest>
+            <confInfo entity="xcon:AUTO_GENERATE_1@sip.linphone.org">
+                <info:conference-description>
+                    <info:subject>My test conference</info:subject>
+                    <info:free-text>A more detailed description about the conference</info:free-text>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:33330331T110000Z
+DTEND:33330331T173000Z
+END:VEVENT
+END:VCALENDAR
+                            </xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:join-handling>allow</xcon:join-handling>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:test_ccmp_alice@sip.linphone.org" method="dial-out"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_bob@sip.linphone.org" method="dial-out"/>
+                     <xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org" method="dial-out"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:test_ccmp_alice@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>administrator</info:entry>
+                        </info:roles>
+                        <info:endpoint entity="sip:test_ccmp_alice@sip.linphone.org"></info:endpoint>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confRequest>
+    </ccmpRequest>
+</ccmp:ccmpRequest>
+
+
+
+# ---------------------------------
+# ---------- ccmp_test_02 ---------
+# ---------------------------------
+
+### Create conference - My third test conference
+
+POST http://127.0.0.1:8000/xml/
+Content-Type: application/ccmp+xml
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVjJtM0IwRU01RkpxOUdENkZadU1FeDlGVkRrZDBvU2Y4MGdLT01JIn0.eyJleHAiOjE3MTgyNjY2NDcsImlhdCI6MTcxODI2NjEwNywianRpIjoiMjI3MTI2MTItZDBkNi00MGMwLWIwNWEtNzIzNDQzOWI1NDg4IiwiaXNzIjoiaHR0cHM6Ly9zc28ub25oZXhhZ29uZS5jb20vcmVhbG1zL09OSEVYQUdPTkUiLCJhdWQiOlsibGlucGhvbmUiLCJyZWFsbS1tYW5hZ2VtZW50IiwiYWNjb3VudCJdLCJzdWIiOiIzMjk4Zjc0Zi04Y2NkLTQ4YzQtYWI2My1kNWUxNzU0YzY2NmEiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJsaW5waG9uZSIsInNlc3Npb25fc3RhdGUiOiJhN2RkYjViZi0wOWFkLTRiODctYmE4Zi1kOTc4MDNjMzY0NTUiLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtb25oZXhhZ29uZSIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJyZWFsbS1tYW5hZ2VtZW50Ijp7InJvbGVzIjpbIm1hbmFnZS11c2VycyJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgZW1haWwgZmxleGlzaXAgcHJvZmlsZSIsInNpZCI6ImE3ZGRiNWJmLTA5YWQtNGI4Ny1iYThmLWQ5NzgwM2MzNjQ1NSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJuYW1lIjoiUGVyY2V2YWwiLCJncm91cHMiOlsiZGVmYXVsdC1yb2xlcy1vbmhleGFnb25lIiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdLCJzaXBfaWRlbnRpdHkiOiJzaXA6dGVzdF9jY21wXzAyQHNpcC5saW5waG9uZS5vcmciLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwZXJjZXZhbCIsImdpdmVuX25hbWUiOiJQZXJjZXZhbCIsImVtYWlsIjoiYWxleGFuZHJlLmpvcmdlbnNlbkBiZWxsZWRvbm5lLWNvbW11bmljYXRpb25zLmNvbSJ9.eBmvk-6Jl_TVv5nTyM-I2oXCPb3bTl8L1MMfE0og2fegxB6MXaA0YJiSociCGmzEDc-bL4-AO2y5Ty5QVseGfJYmU5aG2hyP9Mvz2twKZhaZQydvwSDeMeKs98aV8gv0fCwBoAl7B8mzDE84J2S5nOIRE_JpcvKFnWUDcvokYbpLQnJMkxx7R3aJrWxHRPK_ctfYNy2U1phfwLUsXWlm8ogKEpQqX3XymW7PvpiaoBqq3P_8zmFG_tDBMFKes9VT6eQqHeRtOpBY98PuPWKhIT3--CzovBVW6_jImsj8-V4-yj4oXEpfIlfeVBTWbctEyluZPHuQjV5Pfp3z6PTshA
+
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpRequest
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpRequest
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-request-message-type">
+        <confUserID>xcon-userid:test_ccmp_02@sip.linphone.org</confUserID>
+        <operation>create</operation>
+        <ccmp:confRequest>
+            <confInfo entity="xcon:AUTO_GENERATE_1@sip.linphone.org">
+                <info:conference-description>
+                    <info:subject>My third test conference</info:subject>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:20280224T100000Z
+DTEND:20280224T140000Z
+END:VEVENT
+END:VCALENDAR
+                            </xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:join-handling>allow</xcon:join-handling>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org" method="dial-out"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_alice@sip.linphone.org" method="dial-out"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_bob@sip.linphone.org" method="dial-out"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:test_ccmp_02@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>organizer</info:entry>
+                        </info:roles>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confRequest>
+    </ccmpRequest>
+</ccmp:ccmpRequest>
+
+### Create conference - Not in conference
+
+POST http://127.0.0.1:8000/xml/
+Content-Type: application/ccmp+xml
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVjJtM0IwRU01RkpxOUdENkZadU1FeDlGVkRrZDBvU2Y4MGdLT01JIn0.eyJleHAiOjE3MTgyNjU0ODMsImlhdCI6MTcxODI2NDk0MywianRpIjoiMThlMDA2NTUtNDkzYS00MzUzLTg2NTMtMTZhNWU1MmI5ZjkwIiwiaXNzIjoiaHR0cHM6Ly9zc28ub25oZXhhZ29uZS5jb20vcmVhbG1zL09OSEVYQUdPTkUiLCJhdWQiOlsibGlucGhvbmUiLCJyZWFsbS1tYW5hZ2VtZW50IiwiYWNjb3VudCJdLCJzdWIiOiIzMjk4Zjc0Zi04Y2NkLTQ4YzQtYWI2My1kNWUxNzU0YzY2NmEiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJsaW5waG9uZSIsInNlc3Npb25fc3RhdGUiOiJhZDRjZGRmYy0yNTEyLTQ5NWEtYTA2Zi03YjIyYmMzMWE4NjYiLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtb25oZXhhZ29uZSIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJyZWFsbS1tYW5hZ2VtZW50Ijp7InJvbGVzIjpbIm1hbmFnZS11c2VycyJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJvcGVuaWQgZW1haWwgZmxleGlzaXAgcHJvZmlsZSIsInNpZCI6ImFkNGNkZGZjLTI1MTItNDk1YS1hMDZmLTdiMjJiYzMxYTg2NiIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJuYW1lIjoiUGVyY2V2YWwiLCJncm91cHMiOlsiZGVmYXVsdC1yb2xlcy1vbmhleGFnb25lIiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdLCJzaXBfaWRlbnRpdHkiOiJzaXA6dGVzdF9jY21wXzAyQHNpcC5saW5waG9uZS5vcmciLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwZXJjZXZhbCIsImdpdmVuX25hbWUiOiJQZXJjZXZhbCIsImVtYWlsIjoiYWxleGFuZHJlLmpvcmdlbnNlbkBiZWxsZWRvbm5lLWNvbW11bmljYXRpb25zLmNvbSJ9.YbIkG3PeMeaWTD_Y8nTwkHfBjauSYjASbOlbTAdB2IQnRlQ7w7Ka_6OB6yqfL8qareS5HRzav3XORZWJUKhVldVctx_CiNWtOtPH7SvVqs--4GUgAq1OfabYtRiVbes-euY0iD-k5uy1xB8n3Jb5Iip2aIidHUesaxzypsAG6I4oviWkdgq0yD1i-yTCy1IWGCwHd95ZCC7YfYIiD2b1HsgbtV4Xk6pkEPv4Ii2Mqc4677x0lTni27U23O4Z2Trdiq7qCg4DMFDyY4X9j2TFR2mafn1YGCqkKai3yfPYdf8V1ml1BvUXnV-sP_3REdtJVkKl0U4kmTIwMz4eQ8NDpA
+
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpRequest
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpRequest
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-request-message-type">
+        <confUserID>xcon-userid:test_ccmp_02@sip.linphone.org</confUserID>
+        <operation>create</operation>
+        <ccmp:confRequest>
+            <confInfo entity="xcon:AUTO_GENERATE_1@sip.linphone.org">
+                <info:conference-description>
+                    <info:subject>Not in conference</info:subject>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:20500101T120000Z
+DTEND:20500101T140000Z
+END:VEVENT
+END:VCALENDAR
+                            </xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:join-handling>allow</xcon:join-handling>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:test_ccmp_alice@sip.linphone.org" method="dial-out"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:test_ccmp_alice@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:test_ccmp_02@sip.linphone.org">
+                        <info:roles>
+                            <info:entry>organizer</info:entry>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confRequest>
+    </ccmpRequest>
+</ccmp:ccmpRequest>

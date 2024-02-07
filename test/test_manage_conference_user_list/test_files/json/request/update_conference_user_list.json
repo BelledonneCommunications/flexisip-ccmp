@@ -1,0 +1,14 @@
+[
+	{
+		"id": "xcon-userid:ccmp_test_01@sip.linphone.org",
+		"role": "0",
+		"isParticipant": true,
+		"isOrganizer": false
+	},
+	{
+		"id": "xcon-userid:ccmp_test_02@sip.linphone.org",
+		"role": "0",
+		"isParticipant": true,
+		"isOrganizer": false
+	}
+]

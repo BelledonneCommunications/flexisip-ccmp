@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["flexisipccmp/main"]
+
+[project]
+name = "flexisip-ccmp"
+version = "0.1.0"
+dependencies = [
+    "fastapi>=0.112.0,<0.113.0",
+    "fastapi-utils>=0.2.0,<0.3.0",
+    "starlette>=0.38.0,<0.39.0",
+    "pydantic>=1.10.0,<1.11.0",
+    "gunicorn>=23.0.0,<24.0.0",
+    "uvicorn-worker>=0.2.0,<0.3.0",
+    "icalendar>=5.0.0,<5.1.0",
+    "lxml>=5.1.0,<5.2.0",
+    "python-keycloak>=3.9.0,<3.10.0",
+    "PyJWT>=2.3.0",
+    "linphone @ https://download.linphone.org/snapshots/linphone-python/5.4/linux-x86_64/linphone-5.4.0a352+git.6b1e7e4c-cp311-cp311-linux_x86_64.whl",
+]
+requires-python = ">= 3.10"
+authors = [
+    {name = "Alexandre Jörgensen", email = "alexandre.jorgensen@belledonne-communications.com"},
+]
+description = "Python fastapi server for Linphone providing module for conferences management."
+readme = "README.md"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python"
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest",
+  "coverage",
+  "httpx",
+  "requests_mock",
+  "pytest-asyncio"
+]
+
+[project.urls]
+Repository = "https://gitlab.linphone.org/BC/private/flexisip-ccmp"

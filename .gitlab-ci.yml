@@ -1,0 +1,29 @@
+
+#################################################
+# Base configuration
+#################################################
+
+#https://docs.gitlab.com/ee/ci/yaml/index.html#workflow
+workflow:
+  rules:
+    # Allow merge request pipelines
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE !~ /^Draft:.*/
+    # Allow scheduled pipelines
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    # Allow pipeline on main
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+include:
+  # Utils
+  - '.gitlab-ci-files/caches.yml'
+  - '.gitlab-ci-files/images.yml'
+  - '.gitlab-ci-files/rules.yml'
+  # Actual jobs
+  - '.gitlab-ci-files/jobs.yml'
+
+stages:
+  - build 🏗
+  - test 🧪
+  - coverage 📑
+  - package 📦
+  - deploy 🚀

@@ -1,0 +1,24 @@
+{
+	"confInfo": {
+		"confId": "xcon:AUTO_GENERATE_1@sip.linphone.org",
+		"subject": "My Conference",
+		"description": "A more detailed description about the daily",
+		"conferenceTime": 2711879200,
+		"duration": 390,
+		"organizer": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
+		"users":[
+			{
+				"id": "xcon-userid:test_ccmp_alice@sip.linphone.org",
+				"role": "2",
+				"isOrganizer": false,
+				"isParticipant": false
+			},
+			{
+				"id": "xcon-userid:test_ccmp_bob@sip.linphone.org",
+				"role": "2",
+				"isOrganizer": false,
+				"isParticipant": true
+			}
+		]
+	}
+}

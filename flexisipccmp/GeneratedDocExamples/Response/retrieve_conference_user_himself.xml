@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-user-response-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+		<response-code>200</response-code>
+        <confObjID>xcon:oH1p_WnulPNBv4T4_Ts3gRU9mzOI_a3wbXBDUM8N1FCEyRcqcJ2pj2Bjabf_h4CV@sip.linphone.org</confObjID>
+		<operation>retrieve</operation>
+		<ccmp:userResponse>
+            <info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+                <info:roles>
+                    <info:entry>participant</info:entry>
+                </info:roles>
+            </info:user>
+        </ccmp:userResponse>
+	</ccmpResponse>
+</ccmp:ccmpResponse>

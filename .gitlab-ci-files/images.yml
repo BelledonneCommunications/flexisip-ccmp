@@ -1,0 +1,3 @@
+.docker-image:
+  image:
+    name: gitlab.linphone.org:4567/bc/private/flexisip-ccmp/bc-flexisip-ccmp-rocky9:20241106_init

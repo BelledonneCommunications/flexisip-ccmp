@@ -1,0 +1,24 @@
+{
+	"confUserID": "toto",
+	"confInfo": {
+		"subject": "Daily for toto's developper",
+		"description": "A more detailed description about the daily",
+		"conferenceTime": 1711879200,
+		"duration": 390,
+		"organizer": "alice",
+		"users":[
+			{
+				"address": "alice",
+				"role": "2"
+			},
+			{
+				"address": "bob83",
+				"role": "2"
+			},
+			{
+				"address": "carol",
+				"role": "2"
+			}
+		]
+	}
+}

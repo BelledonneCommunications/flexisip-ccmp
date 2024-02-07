@@ -1,0 +1,13 @@
+[Unit]
+Description=flexisip-ccmp
+After=syslog.target network.service network.target mysqld.service mariadb.service
+
+[Service]
+User=root
+WorkingDirectory=/var/www/flexisip-ccmp
+ExecStart=/venv/flexisip-ccmp-run-venv/bin/gunicorn -k uvicorn.workers.UvicornWorker flexisipccmp.main:app -b :3333
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

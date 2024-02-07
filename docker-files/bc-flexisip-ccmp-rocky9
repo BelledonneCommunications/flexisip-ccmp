@@ -1,0 +1,35 @@
+FROM rockylinux:9
+
+LABEL org.opencontainers.image.authors="Alexandre Jörgensen <alexandre.jorgensen@belledonne-communications.com>"
+
+# Update
+RUN dnf makecache --refresh && dnf -y update
+
+# Install common general tools
+RUN dnf install -y sudo
+
+# Configure additional repositories
+RUN dnf install -y 'dnf-command(config-manager)' && \
+    dnf config-manager -y --set-enabled crb
+
+# Install development tools
+RUN dnf install -y mysql-libs alsa-lib pulseaudio-libs libv4l
+
+# Install packaging tools
+RUN dnf install -y make rpmdevtools systemd-rpm-macros git rsync
+
+# Install python3.11 and pip
+RUN dnf -y install python3.11-devel
+RUN dnf -y install python3.11-pip
+
+# Configure user bc
+RUN useradd -ms /bin/bash bc && \
+    echo 'bc:cotcot' | chpasswd && \
+    echo 'bc ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+
+# Switch to 'bc' user
+USER bc
+WORKDIR /home/bc
+
+# Add python packages to PATH
+ENV PATH="$PATH:/home/bc/.local/lib/python3.11/site-packages:/home/bc/.local/bin"

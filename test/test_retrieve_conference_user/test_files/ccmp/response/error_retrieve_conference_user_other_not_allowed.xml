@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+		<response-code>426</response-code>
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+        <confObjID>xcon:StaRcEzn-4XSZcws18qhsa.VvxZREtx7f5.H8k6xLsKN-yGkQdV2yG7sukyI6rNT@sip.linphone.org</confObjID>
+		<operation>retrieve</operation>
+		<response-string>You are not allowed to perform this action</response-string>
+	</ccmpResponse>
+</ccmp:ccmpResponse>

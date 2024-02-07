@@ -1,0 +1,90 @@
+# -*- rpm-spec -*-
+
+%global python3_pkgversion 3.11
+
+%define build_number MAKE_FILE_BUILD_NUMBER_SEARCH
+%define var_dir /var/opt/belledonne-communications
+%define opt_dir /opt/belledonne-communications/share/flexisip-ccmp
+%define etc_dir /etc/flexisip-ccmp
+
+%define web_user apache
+
+%define __python %__python3
+
+#https://wiki.mageia.org/en/Packaging_problems_and_solutions#Empty_Debug_Files
+%define debug_package %{nil}
+
+Name:       bc-flexisip-ccmp
+Version:        MAKE_FILE_VERSION_SEARCH
+Release:        %{build_number}%{?dist}
+Summary:        REST API to manage Flexisip conferences.
+
+Group:          Applications/Communications
+License:        GPL
+URL:            http://www.linphone.org
+Source0:        flexisip-ccmp.tar.gz
+
+
+Requires: python%{python3_pkgversion}, python%{python3_pkgversion}-pip, alsa-lib, pulseaudio-libs, rsync, libv4l, mysql-libs, logrotate
+
+BuildRequires: systemd-rpm-macros
+
+%global _description %{expand:
+Python fastapi server for Linphone providing module for conferences management.}
+
+%description %_description
+
+# --- Prepare the sources for building
+%prep
+%setup -n flexisip-ccmp # Set the name of the build directory
+
+# --- Create the software
+%install
+rm -rf "$RPM_BUILD_ROOT"
+mkdir -p "$RPM_BUILD_ROOT%{opt_dir}"
+mkdir -p "$RPM_BUILD_ROOT%{_unitdir}"
+mkdir -p "$RPM_BUILD_ROOT%{etc_dir}"
+mkdir -p $RPM_BUILD_ROOT/etc/logrotate.d
+
+cp -R flexisipccmp "$RPM_BUILD_ROOT%{opt_dir}" # Copy the src files
+cp -R xml_schema "$RPM_BUILD_ROOT%{opt_dir}" # Copy the xml_schema files
+cp README* "$RPM_BUILD_ROOT%{opt_dir}/" # Copy the readme
+cp pyproject.toml "$RPM_BUILD_ROOT%{opt_dir}/" # Copy the pyproject
+
+cp flexisip-ccmp.service "$RPM_BUILD_ROOT%{_unitdir}" # Copy the service file
+
+cp flexisipCCMP.conf "$RPM_BUILD_ROOT%{etc_dir}/" # Copy the configuration file
+
+cp logrotate.d/flexisip-ccmp "$RPM_BUILD_ROOT/etc/logrotate.d/" # Copy the logrotate file
+
+# --- Post install
+%post
+mkdir -p %{var_dir}/log/flexisip-ccmp # Create the log folder 
+chown -R %{web_user}:%{web_user} %{var_dir}/log
+chown -R %{web_user}:%{web_user} %{var_dir}/log/flexisip-ccmp
+mkdir -p /root/.local/share/linphone # Create the database folder when using local database
+chown -R %{web_user}:%{web_user} /root/.local/share/linphone
+%systemd_post flexisip-ccmp.service
+
+# Create the venv
+mkdir -p %{opt_dir}/flexisip-ccmp-venv # Create the folder where to put the venv
+python%{python3_pkgversion} -m venv %{opt_dir}/flexisip-ccmp-venv
+source %{opt_dir}/flexisip-ccmp-venv/bin/activate
+python%{python3_pkgversion} -m pip install %{opt_dir}/.
+deactivate
+
+%preun
+%systemd_preun flexisip-ccmp.service
+
+%postun
+%systemd_postun_with_restart flexisip-ccmp.service
+
+# --- Install paquet files
+%files
+%{opt_dir}/*
+%config /etc/logrotate.d/flexisip-ccmp
+%config(noreplace) %{etc_dir}/flexisipCCMP.conf
+%{_unitdir}/flexisip-ccmp.service
+
+%clean
+rm -rf "$RPM_BUILD_ROOT"

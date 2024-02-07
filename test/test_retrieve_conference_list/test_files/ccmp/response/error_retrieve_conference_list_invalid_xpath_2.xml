@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+		<response-code>400</response-code>
+		<response-string>xpathFilter user='xcon-userid:ajorgensen_test_01@sip.linphone.org' does not match with the regexp ^\/\/conference\-info\[(contains\(info:conference\-description\/info:subject,'(.*)'\)|info:users\/user\/@entity='(xcon-userid:([a-z0-9\+_\.\-%~]+)@([a-z0-9\.\-]+))')( and (contains\(info:conference\-description\/info:subject,'(.*)'\))| and (info:users\/user\/@entity='(xcon-userid:([a-z0-9\+_\.\-%~]+)@([a-z0-9\.\-]+))'))?\]$</response-string>
+	</ccmpResponse>
+</ccmp:ccmpResponse>

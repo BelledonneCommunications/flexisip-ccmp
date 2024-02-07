@@ -1,0 +1,13 @@
+**/__pycache__/**
+linphonerc
+**/.linphonerc
+src/logs/*
+Draft/*
+.vscode/*
+**/*.log
+**/*.DS_Store
+.coverage
+coverage.xml
+build
+test_database/*
+my-venv

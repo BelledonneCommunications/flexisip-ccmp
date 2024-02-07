@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+		<response-code>400</response-code>
+		<response-string>XML in the body request is not a validate CCMP (cf RFC6503):
+ l.13: Element '{urn:ietf:params:xml:ns:xcon-ccmp}blueprintRequest': This element is not expected. Expected is ( {urn:ietf:params:xml:ns:xcon-ccmp}confRequest ).</response-string>
+	</ccmpResponse>
+</ccmp:ccmpResponse>

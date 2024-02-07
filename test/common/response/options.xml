@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ccmp:ccmpResponse
+	xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+	xmlns:info="urn:ietf:params:xml:ns:conference-info"
+	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
+	<ccmpResponse
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-options-response-message-type">
+		<response-code>200</response-code>
+		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+		<ccmp:confResponse>
+			<options>
+				<standard-message-list>
+					<standardMessage>
+						<name>confRequest</name>
+						<operations>
+							<operation>retrieve</operation>
+							<operation>create</operation>
+							<operation>delete</operation>
+							<operation>update</operation>
+						</operations>
+					</standardMessage>
+					<standardMessage>
+						<name>confsRequest</name>
+					</standardMessage>
+					<standardMessage>
+						<name>userRequest</name>
+						<operations>
+							<operation>retrieve</operation>
+							<operation>create</operation>
+							<operation>delete</operation>
+							<operation>update</operation>
+						</operations>
+					</standardMessage>
+					<standardMessage>
+						<name>usersRequest</name>
+						<operations>
+							<operation>retrieve</operation>
+							<operation>update</operation>
+						</operations>
+					</standardMessage>
+					<standardMessage>
+						<name>optionsRequest</name>
+					</standardMessage>
+				</standard-message-list>
+				<extended-message-list/>
+			</options>
+		</ccmp:confResponse>
+	</ccmpResponse>
+</ccmp:ccmpResponse>
