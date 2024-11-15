@@ -45,4 +45,4 @@ test = [
 ]
 
 [project.urls]
-Repository = "https://gitlab.linphone.org/BC/private/flexisip-ccmp"
+Repository = "https://gitlab.linphone.org/BC/public/flexisip-ccmp"

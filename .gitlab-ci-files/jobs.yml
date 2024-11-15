@@ -81,7 +81,7 @@ package:
   needs:
     - test
   before_script:
-    - git config --global --add safe.directory /builds/BC/private/flexisip-ccmp
+    - git config --global --add safe.directory /builds/BC/public/flexisip-ccmp
   script:
     - git describe --long
     - echo $CI_COMMIT_TAG
