@@ -7,6 +7,8 @@
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-confs-response-message-type">
         <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<response-code>200</response-code>
-		<ccmp:confsResponse/>
+		<ccmp:confsResponse>
+			<info:confsInfo/>
+		</ccmp:confsResponse>
 	</ccmpResponse>
 </ccmp:ccmpResponse>

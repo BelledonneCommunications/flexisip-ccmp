@@ -185,8 +185,8 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     filters, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
                 )
                 confsResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confsResponse")
-                for summary in confListResponse:
-                    confsResponse.append(conferenceListToXML(summary, config))
+                confsResponse.append(conferenceListToXML(confListResponse, config))
+                
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,

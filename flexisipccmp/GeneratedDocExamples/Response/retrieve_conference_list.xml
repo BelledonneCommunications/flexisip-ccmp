@@ -8,11 +8,11 @@
 		<response-code>200</response-code>
 		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<ccmp:confsResponse>
-			<info:entry>
-				<info:uri>xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org</info:uri>
-				<info:subject>My second test conference</info:subject>
-				<info:purpose>Again a description</info:purpose>
-			</info:entry>
+			<info:confsInfo>
+				<info:entry>
+					<info:uri>xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org</info:uri>
+				</info:entry>
+			</info:confsInfo>
         </ccmp:confsResponse>
     </ccmpResponse>
 </ccmp:ccmpResponse>

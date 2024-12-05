@@ -514,35 +514,30 @@ def getConferenceListSearchFiltersFromXML(xml: LET._Element, config: AppConfig) 
 
 
 # -------------------------------------
-# --- ConferenceInfoSummary -> XML ---
+# --- ConferenceInfoSummaryList -> XML ---
 # -------------------------------------
-def conferenceListToXML(conferenceInfoSummary: ConferenceInfoSummary, config: AppConfig) -> LET._Element:
+def conferenceListToXML(conferenceInfoSummaryList: list[ConferenceInfoSummary], config: AppConfig) -> LET._Element:
     """
-    Convert and return a XML following the CCMP representation from a conferenceInfoSummary element
+    Convert and return a XML following the CCMP representation from a list of conferenceInfoSummary elements
 
     Parameters:
-    - conferenceInfoSummary: The ConferenceInfoSummary object to convert
+    - conferenceInfoSummaryList: A list of ConferenceInfoSummary object to convert
     - config: The configuration of the application
 
     Return: The XML in a etree.Element object
     """
-    logger.debug("Convert a Conference Info Summary to an XML Element")
+    logger.debug("Convert a Conference Info Summary List to an XML Element")
 
-    # --- Create entry XML element
-    returnElement: LET._Element = LET.Element(f"{{{INFO_NAMESPACE}}}entry")
+    # --- Create the confsInfo element
+    returnElement: LET._Element = LET.Element(f"{{{INFO_NAMESPACE}}}confsInfo")
 
-    # --- Set conference ID
-    uriElement = LET.SubElement(returnElement, f"{{{INFO_NAMESPACE}}}uri")
-    uriElement.text = conferenceInfoSummary.confId
+    for summary in conferenceInfoSummaryList:
+        # --- Create entry XML element
+        entryElement: LET._Element = LET.SubElement(returnElement, f"{{{INFO_NAMESPACE}}}entry")
 
-    # --- Set subject
-    conferenceSubjectElement = LET.SubElement(returnElement, f"{{{INFO_NAMESPACE}}}subject")
-    conferenceSubjectElement.text = conferenceInfoSummary.subject
-
-    # -- Set description
-    if conferenceInfoSummary.description:
-        conferencePurposeElement = LET.SubElement(returnElement, f"{{{INFO_NAMESPACE}}}purpose")
-        conferencePurposeElement.text = conferenceInfoSummary.description
+        # --- Set conference ID
+        uriElement = LET.SubElement(entryElement, f"{{{INFO_NAMESPACE}}}uri")
+        uriElement.text = summary.confId
 
     return returnElement
 

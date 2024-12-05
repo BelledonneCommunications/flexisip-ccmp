@@ -420,10 +420,9 @@ class XMLRouter:
                                     "- confObjID: The xcon id of the conference\n"
                                     f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
                                     "- ccmp:confsResponse: One entry for each conference\n"
-                                    "\t- info:entry\n"
-                                    "\t\t- info:uri: The xcon obj id of the conference\n"
-                                    "\t\t- info:subject: The title of the conference\n"
-                                    "\t\t- info:purpose: A description of the conference",
+                                    "\t- info:confsInfo"
+                                    "\t\t- info:entry\n"
+                                    "\t\t\t- info:uri: The xcon obj id of the conference\n",
                                 },
                                 "Get user information in a conference": {
                                     "summary": "Get user information in a conference",

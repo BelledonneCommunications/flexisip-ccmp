@@ -20,18 +20,18 @@ config: AppConfig = AppConfig(
         use_local_conference_database=True,
         lime_server_url="",
         conference_factory_user="conference-focus",
-        conference_factory_server_domain="sip.linphone.org",
+        conference_factory_server_domain="conf.example.org",
         local_database_path=None,
         conference_database="",
     ),
     keycloak=KeycloakConfig(
-        server_url="https://sso.onhexagone.com/",
+        server_url="https://keycloak.linphone.org:8443/",
         client_id="linphone",
-        realm_name="ONHEXAGONE",
+        realm_name="belledonne-communications",
         update_certs_time=10,
         update_certs_error_time=0.5,
         sip_id_clim="sip_identity",
-        audience="linphone",
+        audience="account",
     ),
 )
 
@@ -63,14 +63,14 @@ def test_AuthenticatePayloadChecker_new():
     well_known = ""
     AuthenticatePayloadChecker._instance = None
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
             AuthenticatePayloadChecker(config)
 
     # Step 2
     AuthenticatePayloadChecker._instance = None
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", text="toto")
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", text="toto")
         with pytest.raises(Exception):
             AuthenticatePayloadChecker(config)
 
@@ -78,7 +78,7 @@ def test_AuthenticatePayloadChecker_new():
     AuthenticatePayloadChecker._instance = None
     well_known = {"issuer": "http://issuer.mock"}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
             AuthenticatePayloadChecker(config)
 
@@ -86,7 +86,7 @@ def test_AuthenticatePayloadChecker_new():
     AuthenticatePayloadChecker._instance = None
     well_known = {"token_endpoint": ["http://token.mock"], "issuer": "http://issuer.mock"}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
             AuthenticatePayloadChecker(config)
 
@@ -94,7 +94,7 @@ def test_AuthenticatePayloadChecker_new():
     AuthenticatePayloadChecker._instance = None
     well_known = {"token_endpoint": "http://token.mock"}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
             AuthenticatePayloadChecker(config)
 
@@ -102,7 +102,7 @@ def test_AuthenticatePayloadChecker_new():
     AuthenticatePayloadChecker._instance = None
     well_known = {"token_endpoint": "http://token.mock", "issuer": {"url": "http://issuer.mock"}}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
             AuthenticatePayloadChecker(config)
 
@@ -110,7 +110,7 @@ def test_AuthenticatePayloadChecker_new():
     AuthenticatePayloadChecker._instance = None
     well_known = {"token_endpoint": "http://token.mock", "issuer": "http://issuer.mock"}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         authenticate = AuthenticatePayloadChecker(config)
         assert authenticate._tokenURL == "http://token.mock"
         assert authenticate._issuerURL == "http://issuer.mock"
@@ -140,8 +140,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = "toto"
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", text=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", text=certs)
         authenticate = AuthenticatePayloadChecker(config)
         with pytest.raises(Exception):
             authenticate.updateCerts()
@@ -150,8 +150,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         with pytest.raises(Exception):
             authenticate.updateCerts()
@@ -160,8 +160,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"toto": "tata"}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         with pytest.raises(Exception):
             authenticate.updateCerts()
@@ -170,8 +170,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": {"tata": "tutu"}}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         with pytest.raises(Exception):
             authenticate.updateCerts()
@@ -180,8 +180,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": ["test"]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -190,8 +190,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"toto": "tata", "x5c": [A_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -200,8 +200,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": ["aKID"], "x5c": [A_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -210,8 +210,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "use": "sig"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -220,8 +220,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "x5c": A_KEY, "use": "sig"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -230,8 +230,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "x5c": [A_KEY]}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -240,8 +240,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "x5c": [A_KEY], "use": "exp"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -250,8 +250,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "x5c": ["a_key"], "use": "sig"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -260,8 +260,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
     AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "eKID", "x5c": [E_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {}
@@ -278,8 +278,8 @@ def test_AuthenticatePayloadChecker_updateCerts():
         ]
     }
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/.well-known/openid-configuration", json=well_known)
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         authenticate = AuthenticatePayloadChecker(config)
         authenticate.updateCerts()
         assert authenticate._certs == {
@@ -303,11 +303,18 @@ async def test_AuthenticatePayloadChecker_getCertForKID():
         "aKID": A_KEY,
         "cKID": C_KEY,
     }
-    assert (
-        await authenticate.getCertForKID("cKID") == "-----BEGIN CERTIFICATE-----\n"
-        f"{C_KEY}"
-        "\n-----END CERTIFICATE-----"
-    )
+    certs = {"keys": [{"kid": "bKID", "x5c": [B_KEY], "use": "sig"}, {"kid": "cKID", "x5c": [C_KEY], "use": "sig"}]}
+    with requests_mock.Mocker() as m:
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
+        assert (
+            await authenticate.getCertForKID("cKID") == "-----BEGIN CERTIFICATE-----\n"
+            f"{C_KEY}"
+            "\n-----END CERTIFICATE-----"
+        )
+        assert authenticate._certs == {
+            "aKID": A_KEY,
+            "cKID": C_KEY,
+        }
 
     # Step 2
     AuthenticatePayloadChecker._instance = None
@@ -319,7 +326,7 @@ async def test_AuthenticatePayloadChecker_getCertForKID():
     }
     certs = {"keys": [{"kid": "bKID", "x5c": [B_KEY], "use": "sig"}, {"kid": "cKID", "x5c": [C_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         assert (
             await authenticate.getCertForKID("bKID") == "-----BEGIN CERTIFICATE-----\n"
             f"{B_KEY}"
@@ -340,7 +347,7 @@ async def test_AuthenticatePayloadChecker_getCertForKID():
     }
     certs = {"keys": [{"kid": "bKID", "x5c": [B_KEY], "use": "sig"}, {"kid": "cKID", "x5c": [C_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
-        m.get("https://sso.onhexagone.com/realms/ONHEXAGONE/protocol/openid-connect/certs", json=certs)
+        m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         assert await authenticate.getCertForKID("dKID") == None
         assert authenticate._certs == {
             "bKID": B_KEY,

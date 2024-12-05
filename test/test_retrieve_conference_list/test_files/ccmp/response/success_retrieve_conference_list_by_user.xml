@@ -8,20 +8,17 @@
 		<response-code>200</response-code>
 		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<ccmp:confsResponse>
-			<info:entry>
-				<info:uri>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</info:uri>
-				<info:subject>My test conference</info:subject>
-				<info:purpose>A more detailed description about the conference</info:purpose>
-			</info:entry>
-			<info:entry>
-				<info:uri>xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org</info:uri>
-				<info:subject>My second test conference</info:subject>
-				<info:purpose>Again a description</info:purpose>
-			</info:entry>
-			<info:entry>
-				<info:uri>xcon:oH1p_WnulPNBv4T4_Ts3gRU9mzOI_a3wbXBDUM8N1FCEyRcqcJ2pj2Bjabf_h4CV@sip.linphone.org</info:uri>
-				<info:subject>My third test conference</info:subject>
-			</info:entry>
+			<info:confsInfo>
+				<info:entry>
+					<info:uri>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</info:uri>
+				</info:entry>
+				<info:entry>
+					<info:uri>xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org</info:uri>
+				</info:entry>
+				<info:entry>
+					<info:uri>xcon:oH1p_WnulPNBv4T4_Ts3gRU9mzOI_a3wbXBDUM8N1FCEyRcqcJ2pj2Bjabf_h4CV@sip.linphone.org</info:uri>
+				</info:entry>
+			</info:confsInfo>
 		</ccmp:confsResponse>
     </ccmpResponse>
 </ccmp:ccmpResponse>
