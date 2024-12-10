@@ -21,6 +21,9 @@ def test_compareTwoXMLStr():
     - Case 10 : First elements does not have the same attributes
     - Case 11 : One element have text, the other not
     - Case 12 : One element have text, the other childrens
+    - Case 13 : Multiple line text not the same
+    - Case 14 : Mutilple line text not the same with ignore a line
+    - Case 15 : Multiple line text same except one with ignore line
     - Case 98: Not same order of attributes
     - Case 99 : Not same indentation
     """
@@ -114,7 +117,7 @@ def test_compareTwoXMLStr():
 
     with pytest.raises(AssertionError) as aerr:
         compareTwoXMLStr(firstXML, secondXML)
-    assert aerr.value.args == ("toto elements does have both text or both not text: salut != None",)
+    assert aerr.value.args == ("toto elements does have both text or both not text",)
 
     # Case 12
     firstXML = """<my><toto>salut</toto></my>"""
@@ -122,7 +125,50 @@ def test_compareTwoXMLStr():
 
     with pytest.raises(AssertionError) as aerr:
         compareTwoXMLStr(firstXML, secondXML)
-    assert aerr.value.args == ("toto elements does have both text or both not text: salut != None",)
+    assert aerr.value.args == ("toto elements does have both text or both not text",)
+
+    # Case 13
+    firstXML = """<my><toto>salut
+    comment
+    ca va ?</toto></my>"""
+    secondXML = """<my><toto>salut
+    comment ca
+    va ?</toto></my>"""
+
+    with pytest.raises(AssertionError) as aerr:
+        compareTwoXMLStr(firstXML, secondXML)
+    assert aerr.value.args == ("toto elements does not have the same text: 'salut\n"
+        '    comment\n'
+        "    ca va ?' != 'salut\n"
+        '    comment ca\n'
+        "    va ?'",)
+
+    # Case 14
+    firstXML = """<my><toto>salut
+    comment
+    ca va ?</toto></my>"""
+    secondXML = """<my><toto>salut
+    comment ca
+    NOT_TO_COMPARE</toto></my>"""
+
+    with pytest.raises(AssertionError) as aerr:
+        compareTwoXMLStr(firstXML, secondXML)
+    assert aerr.value.args == ("toto elements does not have the same text: 'salut\n"
+        '    comment\n'
+        "    ca va ?' != 'salut\n"
+        '    comment ca\n'
+        "    NOT_TO_COMPARE'",)
+
+    # Case 15
+    firstXML = """<my><toto>salut
+    comment ca
+    va ?</toto></my>"""
+    secondXML = """<my><toto>salut
+    NOT_TO_COMPARE ca
+    va?</toto></my>"""
+
+    compareTwoXMLStr(firstXML, secondXML)
+    
 
     # Case 98
     firstXML = """

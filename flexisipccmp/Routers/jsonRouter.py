@@ -103,6 +103,7 @@ class JSONRouter:
                                     "description": "A more detailed description about the daily",
                                     "conferenceTime": 1995876000,
                                     "duration": 390,
+                                    "icsUID" : "20330331T100000Z@sip.linphone.org",
                                     "users": [
                                         {
                                             "id": "xcon-userid:test_ccmp_alice@sip.linphone.org",
@@ -231,6 +232,7 @@ class JSONRouter:
                             "description": "Again change the description",
                             "conferenceTime": 16740925200,
                             "duration": 45,
+                            "icsUID" : "25000701T170000Z@sip.linphone.org",
                             "users": [
                                 {
                                     "id": "xcon-userid:test_ccmp_bob@sip.linphone.org",
@@ -442,6 +444,7 @@ class JSONRouter:
                     (
                         UserInfo(
                             id=getUserID,
+                            sipURI=None,
                             role=ParticipantRole.ParticipantRoleUnknown,
                             isOrganizer=False,
                             isParticipant=True,
@@ -553,6 +556,7 @@ class JSONRouter:
                 await deleteConferenceUser(
                     UserInfo(
                         id=deleteUserID,
+                        sipURI=None,
                         role=ParticipantRole.ParticipantRoleUnknown,
                         isOrganizer=False,
                         isParticipant=False,

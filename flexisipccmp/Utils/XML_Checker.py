@@ -3,24 +3,33 @@
 from fastapi import HTTPException
 from lxml import etree as LET
 import logging
+from threading import Lock
 
 logger = logging.getLogger(__name__)
 
 
-class XMLChecker:
+class XMLChecker(object):
     """
     Class to check an XML representation with XML schema
     """
 
+    _instance = None
+    _ccmpValidator: LET.XMLSchema
+    _lock: Lock = Lock()
+    
     XSD_XCON_CCMP_PATH = "xml_schema/xcon-ccmp.xsd"
 
-    def __init__(self):
-        logger.debug("Create a new XML Checker")
-        try:
-            self._ccmpValidator = LET.XMLSchema(file=self.XSD_XCON_CCMP_PATH)
-        except:
-            logger.error(f"Could load XML Schema at path '{self.XSD_XCON_CCMP_PATH}'")
-            raise HTTPException(detail="Error while loading XML Schema for verification", status_code=500)
+    def __new__(cls):
+        with cls._lock:
+            if cls._instance is None:
+                logger.debug("Create a new XML Checker")
+                cls._instance = super(XMLChecker, cls).__new__(cls)
+                try:
+                    cls._ccmpValidator = LET.XMLSchema(file=cls.XSD_XCON_CCMP_PATH)
+                except:
+                    logger.error(f"Could load XML Schema at path '{self.XSD_XCON_CCMP_PATH}'")
+                    raise HTTPException(detail="Error while loading XML Schema for verification", status_code=500)
+        return cls._instance
 
     def check_xml_etree(self, xml: LET._Element) -> tuple[bool, str]:
         """

@@ -9,19 +9,30 @@
 		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<confObjID>xcon:eoFFNgzH~u_vZbE-6eFVLiMi4OpzdVn7VYgVQ~xjk-SIeSN1elJy._5zDNaW~u-n@sip.linphone.org</confObjID>
 		<operation>retrieve</operation>
+		<version>1</version>
 		<ccmp:usersResponse>
             <info:users>
                 <xcon:allowed-users-list>
-                     <xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org"/>
-                     <xcon:target uri="xcon-userid:test_ccmp_02@sip.linphone.org"/>
+                     <xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org" method="dial-in"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_02@sip.linphone.org" method="dial-in"/>
                 </xcon:allowed-users-list>
                 <info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+                    <info:associated-aors>
+                        <info:entry>
+                            <info:uri>sip:ajorgensen_test_01@sip.linphone.org</info:uri>
+                        </info:entry>
+                    </info:associated-aors>
                     <info:roles>
                         <info:entry>organizer</info:entry>
                         <info:entry>participant</info:entry>
                     </info:roles>
                 </info:user>
                 <info:user entity="xcon-userid:test_ccmp_02@sip.linphone.org">
+                    <info:associated-aors>
+                        <info:entry>
+                            <info:uri>sip:test_ccmp_02@sip.linphone.org</info:uri>
+                        </info:entry>
+                    </info:associated-aors>
                     <info:roles>
                         <info:entry>participant</info:entry>
                     </info:roles>

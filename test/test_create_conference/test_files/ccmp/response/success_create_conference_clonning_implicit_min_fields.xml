@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<ccmp:ccmpResponse
+    xmlns:info="urn:ietf:params:xml:ns:conference-info"
+    xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
+    xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info"
+>
+    <ccmpResponse
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:type="ccmp:ccmp-conf-response-message-type">
+        <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
+        <confObjID>xcon:my_xcon_value@sip.linphone.org</confObjID>
+        <operation>create</operation>
+        <response-code>200</response-code>
+        <version>1</version>
+        <ccmp:confResponse>
+            <confInfo entity="xcon:my_xcon_value@sip.linphone.org">
+                <info:conference-description>
+                    <info:subject>My Conference</info:subject>
+                    <info:conf-uris>
+                        <info:entry>
+                            <info:uri>NOT_TO_COMPARE</info:uri>
+                        </info:entry>
+                    </info:conf-uris>
+                    <info:available-media>
+                        <info:entry label="audio">
+                            <info:display-text>audio</info:display-text>
+                                <info:type>audio</info:type>
+                            <info:status>sendrecv</info:status>
+                        </info:entry>
+                        <info:entry label="video">
+                            <info:display-text>video</info:display-text>
+                                <info:type>video</info:type>
+                            <info:status>sendrecv</info:status>
+                        </info:entry>
+                        <info:entry label="chat">
+                            <info:display-text>text</info:display-text>
+                                <info:type>text</info:type>
+                            <info:status>inactive</info:status>
+                        </info:entry>
+                    </info:available-media>
+                    <info:free-text/>
+                    <xcon:conference-time>
+                      <xcon:entry>
+                          <xcon:base>
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:flexisip-ccmp
+METHOD:CREATE
+BEGIN:VEVENT
+DTSTART:33330331T100000Z
+DTEND:33330331T163000Z
+DTSTAMP:NOT_TO_COMPARE
+UID:33331218T160900Z@sip.linphone.org
+END:VEVENT
+END:VCALENDAR</xcon:base>
+                        </xcon:entry>
+                    </xcon:conference-time>
+                </info:conference-description>
+                <info:users>
+                  <xcon:allowed-users-list>
+                     <xcon:target uri="xcon-userid:test_ccmp_alice@sip.linphone.org" method="dial-in"/>
+                     <xcon:target uri="xcon-userid:test_ccmp_bob@sip.linphone.org" method="dial-in"/>
+                   </xcon:allowed-users-list>
+                    <info:user entity="xcon-userid:test_ccmp_alice@sip.linphone.org">
+                        <info:associated-aors>
+                            <info:entry>
+                                <info:uri>sip:test_ccmp_alice@sip.linphone.org</info:uri>
+                            </info:entry>
+                        </info:associated-aors>
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:test_ccmp_bob@sip.linphone.org">
+                        <info:associated-aors>
+                            <info:entry>
+                                <info:uri>sip:test_ccmp_bob@sip.linphone.org</info:uri>
+                            </info:entry>
+                        </info:associated-aors>
+                        <info:roles>
+                            <info:entry>participant</info:entry>
+                        </info:roles>
+                    </info:user>
+                    <info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+                        <info:associated-aors>
+                            <info:entry>
+                                <info:uri>sip:ajorgensen_test_01@sip.linphone.org</info:uri>
+                            </info:entry>
+                        </info:associated-aors>
+                        <info:roles>
+                            <info:entry>organizer</info:entry>
+                        </info:roles>
+                    </info:user>
+               </info:users>
+            </confInfo>
+        </ccmp:confResponse>
+    </ccmpResponse>
+</ccmp:ccmpResponse>

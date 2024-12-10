@@ -9,6 +9,7 @@
 		<response-code>200</response-code>
         <confObjID>xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org</confObjID>
 		<operation>create</operation>
+		<version>1</version>
 		<ccmp:userResponse/>
 	</ccmpResponse>
 </ccmp:ccmpResponse>

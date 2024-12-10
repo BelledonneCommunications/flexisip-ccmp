@@ -9,6 +9,7 @@
 		<response-code>200</response-code>
         <confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
 		<operation>delete</operation>
+		<version>1</version>
 		<ccmp:userResponse/>
 	</ccmpResponse>
 </ccmp:ccmpResponse>

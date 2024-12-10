@@ -12,8 +12,8 @@ install:
     - .rules-mr-and-main
     - .python_cache
   script:
-    - python3.9 -m venv ccmp-venv
-    - source ccmp-venv/bin/activate
+    - python3.9 -m venv flexisip-ccmp-venv
+    - source flexisip-ccmp-venv/bin/activate
     - pip3.9 install .[test]
 
 
@@ -32,7 +32,7 @@ test:
   - install
   allow_failure: true
   script:
-    - source ccmp-venv/bin/activate
+    - source flexisip-ccmp-venv/bin/activate
     - coverage run -m pytest
   artifacts:
     when: always
@@ -55,7 +55,7 @@ coverage:
   needs:
     - test
   script:
-    - source ccmp-venv/bin/activate
+    - source flexisip-ccmp-venv/bin/activate
     - coverage xml
     - coverage report 
   coverage: '/TOTAL.*\s+(\d+%)$/'

@@ -106,7 +106,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                 )
                 confIdResponse = confInfoResponse.confId
                 confResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confResponse")
-                confResponse.append(conferenceInfoToXML(confInfoResponse, config))
+                confResponse.append(conferenceInfoToXML(confInfoResponse, ccmpRequest.operation, config))
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,
@@ -114,13 +114,14 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=confIdResponse,
                     operation=ccmpRequest.operation,
                     response=confResponse,
+                    version=1,
                 )
 
             elif ccmpRequest.operation ==  CCMPOperation.retrieve:  # Retrieve operation
                 logger.info("CCMP Operation is retrieve conference")
                 confInfo = getConference(ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config)
                 confResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confResponse")
-                confResponse.append(conferenceInfoToXML(confInfo, config))
+                confResponse.append(conferenceInfoToXML(confInfo, ccmpRequest.operation, config))
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,
@@ -128,6 +129,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=ccmpRequest.confObjId,
                     operation=ccmpRequest.operation,
                     response=confResponse,
+                    version=1,
                 )
 
             elif ccmpRequest.operation ==  CCMPOperation.delete:  # Delete operation
@@ -156,7 +158,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
                 )
                 confResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confResponse")
-                confResponse.append(conferenceInfoToXML(confInfoResponse, config))
+                confResponse.append(conferenceInfoToXML(confInfoResponse, ccmpRequest.operation, config))
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,
@@ -164,6 +166,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=ccmpRequest.confObjId,
                     operation=ccmpRequest.operation,
                     response=confResponse,
+                    version=1,
                 )
 
         # --- confsRequest
@@ -223,6 +226,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=ccmpRequest.confObjId,
                     operation=ccmpRequest.operation,
                     response=userResponse,
+                    version=1,
                 )
 
             elif ccmpRequest.operation ==  CCMPOperation.retrieve:  # Retrieve operation
@@ -238,6 +242,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=ccmpRequest.confObjId,
                     operation=ccmpRequest.operation,
                     response=userResponse,
+                    version=1,
                 )
 
             elif ccmpRequest.operation ==  CCMPOperation.update:  # Update operation
@@ -258,6 +263,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=ccmpRequest.confObjId,
                     operation=ccmpRequest.operation,
                     response=userResponse,
+                    version=1,
                 )
 
             elif ccmpRequest.operation ==  CCMPOperation.delete:  # Delete operation
@@ -272,6 +278,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=ccmpRequest.confObjId,
                     operation=ccmpRequest.operation,
                     response=userResponse,
+                    version=1,
                 )
 
         # --- usersRequest
@@ -321,6 +328,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=ccmpRequest.confObjId,
                     operation=ccmpRequest.operation,
                     response=usersResponse,
+                    version=1,
                 )
 
             elif ccmpRequest.operation == CCMPOperation.update:  # Update operation
@@ -343,6 +351,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     confObjID=ccmpRequest.confObjId,
                     operation=ccmpRequest.operation,
                     response=usersResponse,
+                    version=1,
                 )
 
         # --- optionsRequest

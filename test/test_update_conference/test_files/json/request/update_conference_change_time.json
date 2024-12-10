@@ -6,5 +6,6 @@
         "conferenceTime": 1766995980,
         "duration": 60,
         "organizer": null,
-        "users": []
+        "users": [],
+        "icsUID" : "20251229T081300Z@sip.linphone.org"
 }

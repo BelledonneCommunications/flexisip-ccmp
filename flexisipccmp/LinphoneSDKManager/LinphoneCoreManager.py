@@ -250,6 +250,7 @@ class SDKCoreManager:
             participant_infos = conference.participant_infos
             users: list[UserInfo] = []
             organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(organizerURI)
+            icsUID : str | None = conference.ics_uid
             participants: list[str] = []
             (users, participants) = self.getUsersInfoAndUsersIDFromLinphoneParticipantList(
                 participant_infos, fieldsUtils, organizerID
@@ -271,6 +272,7 @@ class SDKCoreManager:
                 conferenceTime=conferenceTime,
                 duration=duration,
                 users=users,
+                icsUID=icsUID
             )
 
             logger.info(f"Founded conference : {conferenceInfo}")
@@ -311,6 +313,7 @@ class SDKCoreManager:
             creationConferenceInfo.ccmp_uri = fieldsUtils.generateXCONObjID(
                 fieldsUtils.getServerDomainFromAutogenerateXCONObjID(confInfo.confId)
             )
+            creationConferenceInfo.ics_uid = confInfo.icsUID
             # Create the participants
             for user in confInfo.users:
                 participantURI = fieldsUtils.createSIPUserURIFromXCONUserID(user.id)
@@ -337,6 +340,7 @@ class SDKCoreManager:
             description: Union[str, None] = str(conference.description) if conference.description else None
             conferenceTime: int = int(conference.date_time)
             duration: int = int(conference.duration)
+            icsUID : str | None = conference.ics_uid
             participant_infos = conference.participant_infos
             users: list[UserInfo] = []
             organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(organizerURI)
@@ -353,6 +357,7 @@ class SDKCoreManager:
                 conferenceTime=conferenceTime,
                 duration=duration,
                 users=users,
+                icsUID=icsUID
             )
 
             logger.info(f"Created conference : {conferenceInfo}")
@@ -466,6 +471,8 @@ class SDKCoreManager:
                 conference.subject = confInfo.subject
             if confInfo.conferenceTime is not None:
                 conference.date_time = confInfo.conferenceTime
+            if confInfo.icsUID is not None:
+                conference.ics_uid = confInfo.icsUID
             if confInfo.duration is not None:
                 conference.duration = confInfo.duration
             if confInfo.description is not None:
@@ -491,6 +498,7 @@ class SDKCoreManager:
             description: Union[str, None] = str(conference.description) if conference.description else None
             conferenceTime: int = int(conference.date_time)
             duration: int = int(conference.duration)
+            icsUID : str | None = conference.ics_uid
             participant_infos = conference.participant_infos
             users: list[UserInfo] = []
             organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(organizerURI)
@@ -506,7 +514,7 @@ class SDKCoreManager:
                 conferenceTime=conferenceTime,
                 duration=duration,
                 users=users,
-            )
+                icsUID=icsUID            )
             logger.info(f"Updated conference : {conferenceInfo}")
             return conferenceInfo
 
@@ -664,19 +672,22 @@ class SDKCoreManager:
                 logger.warning(f"Could not find conference for URI '{confID}'")
                 raise HTTPException(detail=f"Could not find conference for URI '{confID}'", status_code=404)
             participant_infos = conference.participant_infos
+            conferenceOrganizerSIPURI =  str(conference.organizer.as_string_uri_only())
             conferenceOrganizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(
-                str(conference.organizer.as_string_uri_only())
+               conferenceOrganizerSIPURI
             )
             returnParticipant: Union[UserInfo, None] = None
             participants: list[str] = []
             for participant_info in participant_infos:
+                foundedUserSIPURI = str(participant_info.address.as_string_uri_only())
                 foundedUserID = fieldsUtils.createXCONUserIDFromSIPUserURI(
-                    str(participant_info.address.as_string_uri_only())
+                    foundedUserSIPURI
                 )
                 participants.append(foundedUserID)
                 if foundedUserID == searchUserID:
                     returnParticipant = UserInfo(
                         id=foundedUserID,
+                        sipURI=foundedUserSIPURI,
                         role=linphoneParticipantRoleToParticipantRole(participant_info.role),
                         isParticipant=True,
                         isOrganizer=False,
@@ -685,6 +696,7 @@ class SDKCoreManager:
                 isParticipant: bool = userID in participants
                 returnParticipant = UserInfo(
                     id=conferenceOrganizerID,
+                    sipURI=conferenceOrganizerSIPURI,
                     role=linphoneParticipantRoleToParticipantRole(participant_info.role),
                     isParticipant=isParticipant,
                     isOrganizer=True,
@@ -872,7 +884,8 @@ class SDKCoreManager:
                 raise HTTPException(detail=f"Could not find conference for URI '{confID}'", status_code=404)
             participant_infos = conference.participant_infos
             users: list[UserInfo] = []
-            organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(str(conference.organizer.as_string_uri_only()))
+            organizerSIPURI = str(conference.organizer.as_string_uri_only())
+            organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(organizerSIPURI)
             participants: list[str] = []
             (users, participants) = self.getUsersInfoAndUsersIDFromLinphoneParticipantList(
                 participant_infos, fieldsUtils, organizerID
@@ -947,13 +960,15 @@ class SDKCoreManager:
         doesOrganizerIsParticipant: bool = False
         try:
             for participant in participantList:
-                userID = fieldsUtils.createXCONUserIDFromSIPUserURI(str(participant.address.as_string_uri_only()))
+                userSIPURI=str(participant.address.as_string_uri_only())
+                userID = fieldsUtils.createXCONUserIDFromSIPUserURI(userSIPURI)
                 usersID.append(userID)
                 if userID == organizerID:
                     doesOrganizerIsParticipant = True
                     usersInfo.append(
                         UserInfo(
                             id=userID,
+                            sipURI=userSIPURI,
                             role=linphoneParticipantRoleToParticipantRole(participant.role),
                             isParticipant=True,
                             isOrganizer=True,
@@ -964,6 +979,7 @@ class SDKCoreManager:
                     usersInfo.append(
                         UserInfo(
                             id=userID,
+                            sipURI=userSIPURI,
                             role=linphoneParticipantRoleToParticipantRole(participant.role),
                             isParticipant=True,
                             isOrganizer=False,
@@ -973,6 +989,7 @@ class SDKCoreManager:
                 usersInfo.append(
                     UserInfo(
                         id=organizerID,
+                        sipURI=fieldsUtils.createSIPUserURIFromXCONUserID(organizerID),
                         role=ParticipantRole.ParticipantRoleUnknown,
                         isParticipant=False,
                         isOrganizer=True,

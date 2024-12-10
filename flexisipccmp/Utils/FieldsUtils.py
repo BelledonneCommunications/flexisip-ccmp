@@ -12,33 +12,32 @@ from flexisipccmp.Conference.Conference import ConferenceListSearchFilters
 
 logger = logging.getLogger(__name__)
 
+XCON_VALUE_LENGTH = 64
+XCON_ALLOWED_CHAR = string.ascii_letters + string.digits + "-._~"
+
+USERNAME_REGEXP = r"[a-z0-9\+_\.\-%~]+"
+CONF_SHORT_ID_REGEXP = r"[a-zA-Z0-9\.~\-_]+"
+SERVER_DOMAIN_REGEXP = r"[a-z0-9\.\-]+"
+GRUU_ID_REGEXP = r"[a-fA-F0-9\-]+"
+USER_ID_REGEXP = rf"({USERNAME_REGEXP})@({SERVER_DOMAIN_REGEXP})"
+CONF_ID_REGEXP = rf"({CONF_SHORT_ID_REGEXP})@({SERVER_DOMAIN_REGEXP})"
+AUTOGENERATE_REGEXP = r"AUTO_GENERATE_[0-9]+"
+AUTOGENERATE_USER_ID_REGEXP = rf"{AUTOGENERATE_REGEXP}@{SERVER_DOMAIN_REGEXP}"
+AUTOGENERATE_CONF_ID_REGEXP = rf"{AUTOGENERATE_REGEXP}@({SERVER_DOMAIN_REGEXP})"
+AUTOGENERATE_XCON_OBJ_ID_REGEXP = rf"xcon:{AUTOGENERATE_CONF_ID_REGEXP}"
+AUTOGENERATE_XCON_USER_ID_REGEXP = rf"xcon-userid:{AUTOGENERATE_USER_ID_REGEXP}"
+XCON_USER_ID_REGEXP = rf"^xcon-userid:({USER_ID_REGEXP}|{AUTOGENERATE_USER_ID_REGEXP})$"
+XCON_OBJ_ID_REGEXP = rf"^xcon:({CONF_ID_REGEXP}|{AUTOGENERATE_CONF_ID_REGEXP})$"
+SIP_USER_URI_REGEXP = rf"^sip:(({USERNAME_REGEXP})@{SERVER_DOMAIN_REGEXP})(;gr=urn:uuid:{GRUU_ID_REGEXP})?$"
+SIP_CONF_URI_REGEXP = rf"^sip:{CONF_SHORT_ID_REGEXP}@({SERVER_DOMAIN_REGEXP})(;gr={GRUU_ID_REGEXP})?;conf-id=({CONF_SHORT_ID_REGEXP})(;gr={GRUU_ID_REGEXP})?$"
+XPATH_FILTER_USER_ID_REGEXP = rf"info:users\/user\/@entity='(xcon-userid:{USER_ID_REGEXP})'"
+XPATHFILTER_TITLE_REGEXP = r"contains\(info:conference\-description\/info:subject,'(.*)'\)"
+XPATH_FILTER_REGEXP = rf"^\/\/conference\-info\[({XPATHFILTER_TITLE_REGEXP}|{XPATH_FILTER_USER_ID_REGEXP})( and ({XPATHFILTER_TITLE_REGEXP})| and ({XPATH_FILTER_USER_ID_REGEXP}))?\]$"
 
 class FieldsUtils(object):
     _instance = None
     _config: AppConfig
     _lock: Lock = Lock()
-
-    XCON_VALUE_LENGTH = 64
-    XCON_ALLOWED_CHAR = string.ascii_letters + string.digits + "-._~"
-
-    USERNAME_REGEXP = r"[a-z0-9\+_\.\-%~]+"
-    CONF_SHORT_ID_REGEXP = r"[a-zA-Z0-9\.~\-_]+"
-    SERVER_DOMAIN_REGEXP = r"[a-z0-9\.\-]+"
-    GRUU_ID_REGEXP = r"[a-fA-F0-9\-]+"
-    USER_ID_REGEXP = rf"({USERNAME_REGEXP})@({SERVER_DOMAIN_REGEXP})"
-    CONF_ID_REGEXP = rf"({CONF_SHORT_ID_REGEXP})@({SERVER_DOMAIN_REGEXP})"
-    AUTOGENERATE_REGEXP = r"AUTO_GENERATE_[0-9]+"
-    AUTOGENERATE_USER_ID_REGEXP = rf"{AUTOGENERATE_REGEXP}@{SERVER_DOMAIN_REGEXP}"
-    AUTOGENERATE_CONF_ID_REGEXP = rf"{AUTOGENERATE_REGEXP}@({SERVER_DOMAIN_REGEXP})"
-    AUTOGENERATE_XCON_OBJ_ID_REGEXP = rf"xcon:{AUTOGENERATE_CONF_ID_REGEXP}"
-    AUTOGENERATE_XCON_USER_ID_REGEXP = rf"xcon-userid:{AUTOGENERATE_USER_ID_REGEXP}"
-    XCON_USER_ID_REGEXP = rf"^xcon-userid:({USER_ID_REGEXP}|{AUTOGENERATE_USER_ID_REGEXP})$"
-    XCON_OBJ_ID_REGEXP = rf"^xcon:({CONF_ID_REGEXP}|{AUTOGENERATE_CONF_ID_REGEXP})$"
-    SIP_USER_URI_REGEXP = rf"^sip:(({USERNAME_REGEXP})@{SERVER_DOMAIN_REGEXP})(;gr=urn:uuid:{GRUU_ID_REGEXP})?$"
-    SIP_CONF_URI_REGEXP = rf"^sip:{CONF_SHORT_ID_REGEXP}@({SERVER_DOMAIN_REGEXP})(;gr={GRUU_ID_REGEXP})?;conf-id=({CONF_SHORT_ID_REGEXP})(;gr={GRUU_ID_REGEXP})?$"
-    XPATH_FILTER_USER_ID_REGEXP = rf"info:users\/user\/@entity='(xcon-userid:{USER_ID_REGEXP})'"
-    XPATHFILTER_TITLE_REGEXP = r"contains\(info:conference\-description\/info:subject,'(.*)'\)"
-    XPATH_FILTER_REGEXP = rf"^\/\/conference\-info\[({XPATHFILTER_TITLE_REGEXP}|{XPATH_FILTER_USER_ID_REGEXP})( and ({XPATHFILTER_TITLE_REGEXP})| and ({XPATH_FILTER_USER_ID_REGEXP}))?\]$"
 
     def __new__(cls, config: AppConfig):
         with cls._lock:
@@ -62,7 +61,7 @@ class FieldsUtils(object):
 
         Return: true if the userID is correct, false otherwise
         """
-        return re.match(f"^{self.USER_ID_REGEXP}$", userID) != None
+        return re.match(f"^{USER_ID_REGEXP}$", userID) != None
 
     def checkUsername(self, username: str) -> bool:
         """
@@ -73,7 +72,7 @@ class FieldsUtils(object):
 
         Return: true if the userID is correct, false otherwise
         """
-        return re.match(f"^{self.USERNAME_REGEXP}$", username) != None
+        return re.match(f"^{USERNAME_REGEXP}$", username) != None
 
     def checkConfID(self, confID: str) -> bool:
         """
@@ -84,7 +83,7 @@ class FieldsUtils(object):
 
         Return: true if the confID is correct, false otherwise
         """
-        return re.match(f"^{self.CONF_ID_REGEXP}$", confID) != None
+        return re.match(f"^{CONF_ID_REGEXP}$", confID) != None
 
     def checkConfShortID(self, confShortID: str) -> bool:
         """
@@ -95,7 +94,7 @@ class FieldsUtils(object):
 
         Return: true if the confShortID is correct, false otherwise
         """
-        return re.match(f"^{self.CONF_SHORT_ID_REGEXP}$", confShortID) != None
+        return re.match(f"^{CONF_SHORT_ID_REGEXP}$", confShortID) != None
 
     def checkSIPUserURI(self, sipUserURI: str) -> bool:
         """
@@ -106,7 +105,7 @@ class FieldsUtils(object):
 
         Return: true if the sipUserURI is correct, false otherwise
         """
-        return re.match(self.SIP_USER_URI_REGEXP, sipUserURI) != None
+        return re.match(SIP_USER_URI_REGEXP, sipUserURI) != None
 
     def checkSIPConfURI(self, sipConfURI: str) -> bool:
         """
@@ -117,7 +116,7 @@ class FieldsUtils(object):
 
         Return: true if the sipConfURI is correct, false otherwise
         """
-        return re.match(self.SIP_CONF_URI_REGEXP, sipConfURI) != None
+        return re.match(SIP_CONF_URI_REGEXP, sipConfURI) != None
 
     def checkXCONUserID(self, xconUserID: str) -> bool:
         """
@@ -128,7 +127,7 @@ class FieldsUtils(object):
 
         Return: true if the xconUserID is correct, false otherwise
         """
-        return re.match(self.XCON_USER_ID_REGEXP, xconUserID) != None
+        return re.match(XCON_USER_ID_REGEXP, xconUserID) != None
 
     def checkXCONObjID(self, xconObjID: str) -> bool:
         """
@@ -139,7 +138,7 @@ class FieldsUtils(object):
 
         Return: true if the xconObjID is correct, false otherwise
         """
-        return re.match(self.XCON_OBJ_ID_REGEXP, xconObjID) != None
+        return re.match(XCON_OBJ_ID_REGEXP, xconObjID) != None
 
     def isAutoGenerateValue(self, value: str) -> bool:
         """
@@ -150,7 +149,7 @@ class FieldsUtils(object):
 
         Return: true if the value is autoGenerate, false otherwise
         """
-        return re.match(f"^{self.AUTOGENERATE_REGEXP}$", value) != None
+        return re.match(f"^{AUTOGENERATE_REGEXP}$", value) != None
 
     def isAutoGenerateConfID(self, confID: str) -> bool:
         """
@@ -161,7 +160,7 @@ class FieldsUtils(object):
 
         Return: true if the confID is autoGenerate, false otherwise
         """
-        return re.match(f"^{self.AUTOGENERATE_CONF_ID_REGEXP}$", confID) != None
+        return re.match(f"^{AUTOGENERATE_CONF_ID_REGEXP}$", confID) != None
 
     def isAutoGenerateUserID(self, userID: str) -> bool:
         """
@@ -172,7 +171,7 @@ class FieldsUtils(object):
 
         Return: true if the userID is autoGenerate, false otherwise
         """
-        return re.match(f"^{self.AUTOGENERATE_USER_ID_REGEXP}$", userID) != None
+        return re.match(f"^{AUTOGENERATE_USER_ID_REGEXP}$", userID) != None
 
     def isAutoGenerateXCONObjID(self, xconObjID: str) -> bool:
         """
@@ -183,7 +182,7 @@ class FieldsUtils(object):
 
         Return: true if the xconObjID is autoGenerate, false otherwise
         """
-        return re.match(f"^{self.AUTOGENERATE_XCON_OBJ_ID_REGEXP}$", xconObjID) != None
+        return re.match(f"^{AUTOGENERATE_XCON_OBJ_ID_REGEXP}$", xconObjID) != None
 
     def isAutoGenerateXCONUserID(self, xconUserID: str) -> bool:
         """
@@ -194,7 +193,7 @@ class FieldsUtils(object):
 
         Return: true if the xconUserID is autoGenerate, false otherwise
         """
-        return re.match(f"^{self.AUTOGENERATE_XCON_USER_ID_REGEXP}$", xconUserID) != None
+        return re.match(f"^{AUTOGENERATE_XCON_USER_ID_REGEXP}$", xconUserID) != None
 
     # ------------------------------
     # ------------ XCON ------------
@@ -211,10 +210,10 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the xconUserID format is incorrect
         """
-        matchingResult = re.match(self.XCON_USER_ID_REGEXP, xconUserID)
+        matchingResult = re.match(XCON_USER_ID_REGEXP, xconUserID)
         if matchingResult is None:
             logger.warning(
-                f"Could not extract an userID in '{xconUserID}' using the regexp '{self.XCON_USER_ID_REGEXP}'"
+                f"Could not extract an userID in '{xconUserID}' using the regexp '{XCON_USER_ID_REGEXP}'"
             )
             raise HTTPException(
                 detail=f"Could not extract the userID from the XCON User ID value : '{xconUserID}'", status_code=400
@@ -232,10 +231,10 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the xconUserID format is incorrect
         """
-        matchingResult = re.match(self.XCON_USER_ID_REGEXP, xconUserID)
+        matchingResult = re.match(XCON_USER_ID_REGEXP, xconUserID)
         if matchingResult is None:
             logger.warning(
-                f"Could not extract an username in '{xconUserID}' using the regexp '{self.XCON_USER_ID_REGEXP}'"
+                f"Could not extract an username in '{xconUserID}' using the regexp '{XCON_USER_ID_REGEXP}'"
             )
             raise HTTPException(
                 detail=f"Could not extract the username from the XCON User ID value : '{xconUserID}'", status_code=400
@@ -253,9 +252,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the xconObjID format is incorrect
         """
-        matchingResult = re.match(self.XCON_OBJ_ID_REGEXP, xconObjID)
+        matchingResult = re.match(XCON_OBJ_ID_REGEXP, xconObjID)
         if matchingResult is None:
-            logger.warning(f"Could not extract a confID in '{xconObjID}' using the regexp '{self.XCON_OBJ_ID_REGEXP}'")
+            logger.warning(f"Could not extract a confID in '{xconObjID}' using the regexp '{XCON_OBJ_ID_REGEXP}'")
             raise HTTPException(
                 detail=f"Could not extract the confID from the XCON Obj ID value : '{xconObjID}'", status_code=400
             )
@@ -272,10 +271,10 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the xconObjID format is incorrect
         """
-        matchingResult = re.match(self.XCON_OBJ_ID_REGEXP, xconObjID)
+        matchingResult = re.match(XCON_OBJ_ID_REGEXP, xconObjID)
         if matchingResult is None:
             logger.warning(
-                f"Could not extract an confShortID in '{xconObjID}' using the regexp '{self.XCON_OBJ_ID_REGEXP}'"
+                f"Could not extract an confShortID in '{xconObjID}' using the regexp '{XCON_OBJ_ID_REGEXP}'"
             )
             raise HTTPException(
                 detail=f"Could not extract the confShortID from the XCON Obj ID value : '{xconObjID}'", status_code=400
@@ -332,7 +331,7 @@ class FieldsUtils(object):
 
         Return : The generated XCON Obj ID
         """
-        return f"xcon:{''.join(secrets.choice(self.XCON_ALLOWED_CHAR) for _ in range(self.XCON_VALUE_LENGTH))}@{domain if domain else self._config.conferenceServer.conference_factory_server_domain}"
+        return f"xcon:{''.join(secrets.choice(XCON_ALLOWED_CHAR) for _ in range(XCON_VALUE_LENGTH))}@{domain if domain else self._config.conferenceServer.conference_factory_server_domain}"
 
     def createXCONUserIDFromSIPUserURI(self, sipUserID: str) -> str:
         """
@@ -373,9 +372,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the SIP user URI format is incorrect
         """
-        matchingResult = re.match(self.SIP_USER_URI_REGEXP, uri)
+        matchingResult = re.match(SIP_USER_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract an userID in '{uri}' using the regexp '{self.SIP_USER_URI_REGEXP}'")
+            logger.warning(f"Could not extract an userID in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'")
             raise HTTPException(detail=f"Could not extract the userID from the SIP User URI : '{uri}'", status_code=400)
         return matchingResult.group(1)
 
@@ -390,9 +389,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the SIP user URI format is incorrect
         """
-        matchingResult = re.match(self.SIP_USER_URI_REGEXP, uri)
+        matchingResult = re.match(SIP_USER_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract an username in '{uri}' using the regexp '{self.SIP_USER_URI_REGEXP}'")
+            logger.warning(f"Could not extract an username in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'")
             raise HTTPException(
                 detail=f"Could not extract the username from the SIP User URI : '{uri}'", status_code=400
             )
@@ -409,9 +408,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the SIP conf URI format is incorrect
         """
-        matchingResult = re.match(self.SIP_CONF_URI_REGEXP, uri)
+        matchingResult = re.match(SIP_CONF_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract a confID in '{uri}' using the regexp '{self.SIP_CONF_URI_REGEXP}'")
+            logger.warning(f"Could not extract a confID in '{uri}' using the regexp '{SIP_CONF_URI_REGEXP}'")
             raise HTTPException(detail=f"Could not extract the confID from the SIP Conf URI : '{uri}'", status_code=400)
         return f"{matchingResult.group(3)}@{matchingResult.group(1)}"
 
@@ -426,9 +425,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the SIP conf URI format is incorrect
         """
-        matchingResult = re.match(self.SIP_CONF_URI_REGEXP, uri)
+        matchingResult = re.match(SIP_CONF_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract a confShortID in '{uri}' using the regexp '{self.SIP_CONF_URI_REGEXP}'")
+            logger.warning(f"Could not extract a confShortID in '{uri}' using the regexp '{SIP_CONF_URI_REGEXP}'")
             raise HTTPException(
                 detail=f"Could not extract the confShortID from the SIP Conf URI : '{uri}'", status_code=400
             )
@@ -529,17 +528,17 @@ class FieldsUtils(object):
         """
         searchTitle: Union[str, None] = None
         searchUserID: Union[str, None] = None
-        matchingResult = re.match(self.XPATH_FILTER_REGEXP, xpathFilter)
+        matchingResult = re.match(XPATH_FILTER_REGEXP, xpathFilter)
         if matchingResult is None:
-            logger.warning(f"xpathFilter {xpathFilter} does not match with the regexp {self.XPATH_FILTER_REGEXP}")
+            logger.warning(f"xpathFilter {xpathFilter} does not match with the regexp {XPATH_FILTER_REGEXP}")
             raise HTTPException(
-                detail=f"xpathFilter {xpathFilter} does not match with the regexp {self.XPATH_FILTER_REGEXP}",
+                detail=f"xpathFilter {xpathFilter} does not match with the regexp {XPATH_FILTER_REGEXP}",
                 status_code=400,
             )
         for group in matchingResult.groups():
             if isinstance(group, str):
-                matchTitle = re.match(self.XPATHFILTER_TITLE_REGEXP, group)
-                matchUserID = re.match(self.XPATH_FILTER_USER_ID_REGEXP, group)
+                matchTitle = re.match(XPATHFILTER_TITLE_REGEXP, group)
+                matchUserID = re.match(XPATH_FILTER_USER_ID_REGEXP, group)
                 if matchTitle:
                     searchTitle = matchTitle.group(1)
                 elif matchUserID:
@@ -561,9 +560,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the userID format is incorrect
         """
-        matchingResult = re.match(f"^{self.USER_ID_REGEXP}$", userID)
+        matchingResult = re.match(f"^{USER_ID_REGEXP}$", userID)
         if matchingResult is None:
-            logger.warning(f"Could not extract an username in '{userID}' using the regexp '{self.USER_ID_REGEXP}'")
+            logger.warning(f"Could not extract an username in '{userID}' using the regexp '{USER_ID_REGEXP}'")
             raise HTTPException(
                 detail=f"Could not extract the username from the user ID value : '{userID}'", status_code=400
             )
@@ -580,9 +579,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the userID format is incorrect
         """
-        matchingResult = re.match(f"^{self.USER_ID_REGEXP}$", userID)
+        matchingResult = re.match(f"^{USER_ID_REGEXP}$", userID)
         if matchingResult is None:
-            logger.warning(f"Could not extract a server domain in '{userID}' using the regexp '{self.USER_ID_REGEXP}'")
+            logger.warning(f"Could not extract a server domain in '{userID}' using the regexp '{USER_ID_REGEXP}'")
             raise HTTPException(
                 detail=f"Could not extract a server domain from the user ID value : '{userID}'", status_code=400
             )
@@ -599,9 +598,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the confID format is incorrect
         """
-        matchingResult = re.match(f"^{self.CONF_ID_REGEXP}$", confID)
+        matchingResult = re.match(f"^{CONF_ID_REGEXP}$", confID)
         if matchingResult is None:
-            logger.warning(f"Could not extract a conf short ID in '{confID}' using the regexp '{self.CONF_ID_REGEXP}'")
+            logger.warning(f"Could not extract a conf short ID in '{confID}' using the regexp '{CONF_ID_REGEXP}'")
             raise HTTPException(
                 detail=f"Could not extract a conf short ID from the conf ID value : '{confID}'", status_code=400
             )
@@ -618,9 +617,9 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the confID format is incorrect
         """
-        matchingResult = re.match(f"^{self.CONF_ID_REGEXP}$", confID)
+        matchingResult = re.match(f"^{CONF_ID_REGEXP}$", confID)
         if matchingResult is None:
-            logger.warning(f"Could not extract a server domain in '{confID}' using the regexp '{self.CONF_ID_REGEXP}'")
+            logger.warning(f"Could not extract a server domain in '{confID}' using the regexp '{CONF_ID_REGEXP}'")
             raise HTTPException(
                 detail=f"Could not extract a server domain from the conf ID value : '{confID}'", status_code=400
             )
@@ -637,10 +636,10 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the confID format is incorrect
         """
-        matchingResult = re.match(f"^{self.AUTOGENERATE_CONF_ID_REGEXP}$", confID)
+        matchingResult = re.match(f"^{AUTOGENERATE_CONF_ID_REGEXP}$", confID)
         if matchingResult is None:
             logger.warning(
-                f"Could not extract a server domain in '{confID}' using the regexp '{self.AUTOGENERATE_CONF_ID_REGEXP}'"
+                f"Could not extract a server domain in '{confID}' using the regexp '{AUTOGENERATE_CONF_ID_REGEXP}'"
             )
             raise HTTPException(
                 detail=f"Could not extract a server domain from the conf ID value : '{confID}'", status_code=400
@@ -658,10 +657,10 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the xconObjID format is incorrect
         """
-        matchingResult = re.match(f"^{self.AUTOGENERATE_XCON_OBJ_ID_REGEXP}$", xconObjID)
+        matchingResult = re.match(f"^{AUTOGENERATE_XCON_OBJ_ID_REGEXP}$", xconObjID)
         if matchingResult is None:
             logger.warning(
-                f"Could not extract a server domain in '{xconObjID}' using the regexp '{self.AUTOGENERATE_XCON_OBJ_ID_REGEXP}'"
+                f"Could not extract a server domain in '{xconObjID}' using the regexp '{AUTOGENERATE_XCON_OBJ_ID_REGEXP}'"
             )
             raise HTTPException(
                 detail=f"Could not extract a server domain from the conf ID value : '{xconObjID}'", status_code=400

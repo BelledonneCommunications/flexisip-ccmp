@@ -6,24 +6,28 @@
     "conferenceTime": 43019895600,
     "duration": 390,
     "organizer": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
+    "icsUID" : "33330331T110000Z@sip.linphone.org",
     "users":[
         {
             "id": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
             "role": "0",
             "isOrganizer": true,
-            "isParticipant": true
+            "isParticipant": true,
+	        "sipURI": "sip:ajorgensen_test_01@sip.linphone.org"
         },
         {
             "id": "xcon-userid:test_ccmp_alice@sip.linphone.org",
             "role": "0",
             "isOrganizer": false,
-            "isParticipant": true
+            "isParticipant": true,
+	        "sipURI": "sip:test_ccmp_alice@sip.linphone.org"
         },
         {
             "id": "xcon-userid:test_ccmp_bob@sip.linphone.org",
             "role": "0",
             "isOrganizer": false,
-            "isParticipant": true
+            "isParticipant": true,
+	        "sipURI": "sip:test_ccmp_bob@sip.linphone.org"
         }
     ]
 }

@@ -9,8 +9,14 @@
 		<response-code>200</response-code>
         <confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
 		<operation>retrieve</operation>
+		<version>1</version>
 		<ccmp:userResponse>
             <info:user entity="xcon-userid:test_ccmp_alice@sip.linphone.org">
+				<info:associated-aors>
+					<info:entry>
+						<info:uri>sip:test_ccmp_alice@sip.linphone.org</info:uri>
+					</info:entry>
+				</info:associated-aors>
                 <info:roles>
                     <info:entry>participant</info:entry>
                 </info:roles>

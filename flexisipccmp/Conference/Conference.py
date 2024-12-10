@@ -16,12 +16,14 @@ class UserInfo(BaseModel):
     """
     Define the information for a Conference user
     - id : ID of the user
+    - sipURI: URI of the user
     - role : Role of the user
     - isParticipant : does the user is a participant
     - isOrganizer : does the user is the organizer
     """
 
     id: str
+    sipURI: Union[str, None]
     role: ParticipantRole
     isParticipant: bool
     isOrganizer: bool
@@ -37,6 +39,7 @@ class ConferenceInfo(BaseModel):
     - description: (Optional) Description with more information than the subject
     - conferenceTime: (Optional) Timestamp start time of the conference
     - duration: Duration of the conference in minutes
+    - icsUID: UID of the associated ics
     - users: List of the user that will be in the conference
     """
 
@@ -47,6 +50,7 @@ class ConferenceInfo(BaseModel):
     description: Union[str, None] = None
     conferenceTime: Union[int, None] = None
     duration: Union[int, None] = None
+    icsUID: Union[str, None] = None
     users: list[UserInfo]
 
 

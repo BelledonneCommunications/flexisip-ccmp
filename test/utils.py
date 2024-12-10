@@ -58,13 +58,26 @@ def compareTwoXMLElement(first: LET._Element, second: LET._Element) -> tuple[boo
     ):
         return (
             False,
-            f"{first.tag} elements does have both text or both not text: {first.text} != {second.text}",
+            f"{first.tag} elements does have both text or both not text",
         )
-    if first.text and second.text and first.text.strip() != second.text.strip():
-        return (
-            False,
-            f"{first.tag} elements does not have the same text: '{first.text.strip()}' != '{second.text.strip()}'",
-        )
+    
+    if first.text and second.text:
+        firstTextLines = first.text.strip().splitlines()
+        secondTextLines = second.text.strip().splitlines()
+        if len(firstTextLines) != len(secondTextLines):
+            return (
+                False,
+                f"{first.tag} elements does not have the same text: '{first.text}' != '{second.text}'",
+            )
+        for index, firstLine in enumerate(firstTextLines):
+            secondLine = secondTextLines[index]
+            if "NOT_TO_COMPARE" in firstLine or "NOT_TO_COMPARE" in secondLine:
+                break
+            if firstLine.strip() != secondLine.strip() :
+                return (
+                    False,
+                    f"{first.tag} elements does not have the same text: '{first.text}' != '{second.text}'",
+                )
 
     # Compare childrens
     firstChildrens = list(first)

@@ -9,6 +9,7 @@
 		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<confObjID>xcon:eoFFNgzH~u_vZbE-6eFVLiMi4OpzdVn7VYgVQ~xjk-SIeSN1elJy._5zDNaW~u-n@sip.linphone.org</confObjID>
 		<operation>retrieve</operation>
+		<version>1</version>
 		<ccmp:confResponse>
 			<confInfo entity="xcon:eoFFNgzH~u_vZbE-6eFVLiMi4OpzdVn7VYgVQ~xjk-SIeSN1elJy._5zDNaW~u-n@sip.linphone.org">
 				<info:conference-description>
@@ -38,30 +39,43 @@
 					</info:conf-uris>
 					<xcon:conference-time>
 						<xcon:entry>
-							<xcon:base>BEGIN:VCALENDAR
-VERSION:2.0
-BEGIN:VEVENT
-DTSTART:20240614T110000Z
-DTEND:20240614T120000Z
-DURATION:PT1H
-END:VEVENT
-END:VCALENDAR
+							<xcon:base>BEGIN:VCALENDAR&#13;
+VERSION:2.0&#13;
+PRODID:flexisip-ccmp&#13;
+METHOD:RETRIEVE&#13;
+BEGIN:VEVENT&#13;
+DTSTART:20240614T110000Z&#13;
+DTEND:20240614T120000Z&#13;
+DTSTAMP:NOT_TO_COMPARE&#13;
+UID:20240614T110000Z@sip.linphone.org&#13;
+END:VEVENT&#13;
+END:VCALENDAR&#13;
 </xcon:base>
 						</xcon:entry>
 					</xcon:conference-time>
 				</info:conference-description>
 				<info:users>
 					<xcon:allowed-users-list>
-						<xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org"/>
-						<xcon:target uri="xcon-userid:test_ccmp_02@sip.linphone.org"/>
+						<xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org" method="dial-in"/>
+						<xcon:target uri="xcon-userid:test_ccmp_02@sip.linphone.org" method="dial-in"/>
 					</xcon:allowed-users-list>
 					<info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+						<info:associated-aors>
+							<info:entry>
+								<info:uri>sip:ajorgensen_test_01@sip.linphone.org</info:uri>
+							</info:entry>
+						</info:associated-aors>
 						<info:roles>
 							<info:entry>participant</info:entry>
 							<info:entry>organizer</info:entry>
 						</info:roles>
 					</info:user>
 					<info:user entity="xcon-userid:test_ccmp_02@sip.linphone.org">
+						<info:associated-aors>
+							<info:entry>
+								<info:uri>sip:test_ccmp_02@sip.linphone.org</info:uri>
+							</info:entry>
+						</info:associated-aors>
 						<info:roles>
 							<info:entry>participant</info:entry>
 						</info:roles>

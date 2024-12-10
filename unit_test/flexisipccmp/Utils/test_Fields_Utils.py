@@ -1,6 +1,8 @@
 # Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+
+import pytest
 from flexisipccmp.Utils.ConfigUtils import AppConfig, CCMPBackendConfig, ConferenceServerConfig
 from flexisipccmp.Utils.FieldsUtils import FieldsUtils
 
@@ -26,8 +28,13 @@ config: AppConfig = AppConfig(
     keycloak=None,
 )
 
-FieldsUtils._instance = None
-fieldsUtils = FieldsUtils(config)
+fieldsUtils : FieldsUtils
+
+@pytest.fixture(scope="function", autouse=True)
+def initialize_Fieldsutils(request):
+    global fieldsUtils
+    FieldsUtils._instance = None
+    fieldsUtils = FieldsUtils(config)
 
 
 def test_checkUserID():

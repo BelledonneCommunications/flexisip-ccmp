@@ -2,6 +2,7 @@
 
 import os
 from fastapi.testclient import TestClient
+from flexisipccmp.Utils.FieldsUtils import FieldsUtils
 from flexisipccmp.main import app
 from test.utils import (
     compareTwoXMLStr,
@@ -72,6 +73,12 @@ PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_DEFAULT_CONFERENCE = (
 )
 PATH_CCMP_RESPONSE_CREATE_CONFERENCE_ENTITY_INCORRECT = (
     "/test_files/ccmp/response/error_create_conference_entity_incorrect.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_IMPLICIT_MAX_FIELDS = (
+    "/test_files/ccmp/response/success_create_conference_clonning_implicit_max_fields.xml"
+)
+PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_IMPLICIT_MIN_FIELDS = (
+    "/test_files/ccmp/response/success_create_conference_clonning_implicit_min_fields.xml"
 )
 
 
@@ -168,13 +175,19 @@ def test_CCMP_create_conference_clonning_default_conference():
         assert compareTwoXMLStr(response.text, expectedResponseBody)
         assert response.status_code == 400
 
+def generateXCONObjIDMock(cls, *args, **kwargs):
+    return "xcon:my_xcon_value@sip.linphone.org"
 
 def test_CCMP_create_conference_implicit_with_minimal_fields():
     """CCMP: Create a conference with the minimal fields"""
     with TestClient(app) as client:
         requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MIN_FIELDS)
+        expectedResponseBody = getFileContentAsString(
+            path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_IMPLICIT_MIN_FIELDS
+        )
+        FieldsUtils._instance.generateXCONObjID = generateXCONObjIDMock
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        # assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
         assert response.status_code == 200
 
 
@@ -182,6 +195,10 @@ def test_CCMP_create_conference_implicit_with_all_fields():
     """CCMP: Create a conference with all fields"""
     with TestClient(app) as client:
         requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MAX_FIELDS)
+        expectedResponseBody = getFileContentAsString(
+            path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_CLONNING_IMPLICIT_MAX_FIELDS
+        )
+        FieldsUtils._instance.generateXCONObjID = generateXCONObjIDMock
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        # assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compareTwoXMLStr(response.text, expectedResponseBody)
         assert response.status_code == 200

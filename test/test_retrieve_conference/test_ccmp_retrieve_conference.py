@@ -10,6 +10,7 @@ from test.utils import (
 )
 
 
+
 path = os.path.dirname(os.path.abspath(__file__))
 
 VALID_TOKEN = getValidToken()
@@ -62,7 +63,6 @@ def test_CCMP_retrieve_conference_past():
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
         assert compareTwoXMLStr(response.text, expectedResponseBody)
         assert response.status_code == 200
-
 
 def test_CCMP_retrieve_conference_futur():
     """CCMP: Retrieve a conference that is in the futur"""

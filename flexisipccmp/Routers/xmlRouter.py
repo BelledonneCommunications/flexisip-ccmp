@@ -45,6 +45,9 @@ class XMLRouter:
     CONF_USER_ID_DOC_DESCRIPTION = (
         "- confUserID: Your xcon user id (replace 'sip:' in your sip address by 'xcon-userid:')"
     )
+    CONF_VERSION_DOC_DESCRIPTION = (
+        "- version: Version of the conference - Not used for the moment (automatically set to '1')"
+    )
 
     def __init__(
         self, sdkManager: SDKManager, config: AppConfig, authenticatePayloadChecker: Union[AuthenticatePayloadChecker, None]
@@ -367,6 +370,7 @@ class XMLRouter:
                                     "description": 'Response for a "Get conference information" request.\n'
                                     "- confObjID: The xcon id of the conference to retrieve\n"
                                     f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}\n"
                                     "- ccmp:confResponse\n"
                                     "\t- confInfo\n"
                                     "\t\t- entity : the xcon id of the conference\n"
@@ -381,14 +385,16 @@ class XMLRouter:
                                     "\t\t\t\t- entity: The xcon user id of the user (replace 'sip:' in the sip address by 'xcon-userid:')\n"
                                     "\t\t\t\t- roles: List of roles for each participant. Possible role:\n"
                                     "\t\t\t\t\t- participant: Participant of the conference\n"
-                                    "\t\t\t\t\t- organizer: Organizer of the conference\n",
+                                    "\t\t\t\t\t- organizer: Organizer of the conference\n"
+                                    "\t\t\t\t- associated-aors: List of associated URI for each participant. Should contain one entry with teh SIP URI:\n",
                                 },
                                 "Create a conference": {
                                     "summary": "Create a conference",
                                     "value": createConfSucEx,
                                     "description": 'Response for a "Create a conference" request.\n'
                                     "- confObjID: The xcon id of the created conference\n"
-                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}",
+                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}",
                                 },
                                 "Delete a conference": {
                                     "summary": "Delete a conference",
@@ -403,6 +409,7 @@ class XMLRouter:
                                     "description": 'Response for an "Update a conference" request.\n'
                                     "- confObjID: The xcon id of the updated conference\n"
                                     f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}\n"
                                     "- ccmp:confResponse:\n"
                                     '\t- confInfo: All information about the updated conference. Contain the same fields that the "Get conference information" response',
                                 },
@@ -411,7 +418,8 @@ class XMLRouter:
                                     "value": updateConfUserListSucEx,
                                     "description": 'Response for an "Update a conference users list" request.\n'
                                     "- confObjID: The xcon id of the updated conference\n"
-                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}",
+                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}",
                                 },
                                 "Get list of conference IDs": {
                                     "summary": "Get list of conference IDs",
@@ -430,6 +438,7 @@ class XMLRouter:
                                     "description": 'Response for a "Get conference user information in a conference" request.\n'
                                     "- confObjID: The xcon id of the conference\n"
                                     f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}\n"
                                     "- ccmp:userResponse:\n"
                                     "\t- info:user: Same information that 'info:user' field of \"Create a conference\" response",
                                 },
@@ -438,21 +447,24 @@ class XMLRouter:
                                     "value": createConfUserSucEx,
                                     "description": 'Response for an "Add a user in a conference" request.\n'
                                     "- confObjID: The xcon id of the updated conference\n"
-                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}",
+                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}",
                                 },
                                 "Remove a user from a conference": {
                                     "summary": "Remove a user from a conference",
                                     "value": removeConfUserSucEx,
                                     "description": 'Response for a "Remove a user from a conference" request.\n'
                                     "- confObjID: The xcon id of the updated conference\n"
-                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}",
+                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}",
                                 },
                                 "Update user information in a conference": {
                                     "summary": "Update user information in a conference",
                                     "value": updateConfUserSucEx,
                                     "description": 'Response for an "Update user information in a conference" request.\n'
                                     "- confObjID: The xcon id of the updated conference\n"
-                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}",
+                                    f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}",
                                 },
                                 "Get the users list from a conference": {
                                     "summary": "Get the users list from a conference",
@@ -460,6 +472,7 @@ class XMLRouter:
                                     "description": 'Response for a "Get the users list from a conference" request.\n'
                                     "- confObjID: The xcon id of the updated conference\n"
                                     f"{self.CONF_USER_ID_DOC_DESCRIPTION}\n"
+                                    f"{self.CONF_VERSION_DOC_DESCRIPTION}\n"
                                     "- ccmp:usersResponse:\n"
                                     "\t- info:users: Same information that 'info:users' field of \"Create a conference\" response",
                                 },
@@ -555,7 +568,7 @@ class XMLRouter:
                 # --- Encode the XML into a string and return the response
                 f = BytesIO()
                 et = LET.ElementTree(ccmpResponseXML)
-                et.write(f, encoding="utf-8", xml_declaration=True)
+                et.write(f, encoding="utf-8", xml_declaration=True, pretty_print=True)
                 returnBody = f.getvalue().decode()
                 logger.info(f"Respond with a {response.responseCode} status. Body : {returnBody}")
                 return Response(content=returnBody, status_code=response.responseCode)

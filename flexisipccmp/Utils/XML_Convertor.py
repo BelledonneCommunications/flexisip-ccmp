@@ -52,6 +52,10 @@ def participantInfoToXML(participantInfo: UserInfo, config: AppConfig) -> LET._E
         f"{{{INFO_NAMESPACE}}}user",
         attrib={"entity": participantInfo.id},
     )
+    userAssociatedAors = LET.SubElement(userElement, f"{{{INFO_NAMESPACE}}}associated-aors")
+    userAssociatedAorsEntry = LET.SubElement(userAssociatedAors, f"{{{INFO_NAMESPACE}}}entry")
+    userAssociatedAorsEntryURI = LET.SubElement(userAssociatedAorsEntry, f"{{{INFO_NAMESPACE}}}uri")
+    userAssociatedAorsEntryURI.text = participantInfo.sipURI
     userRolesElement = LET.SubElement(userElement, f"{{{INFO_NAMESPACE}}}roles")
     if participantInfo.isParticipant:
         userParticipantRoleEntry = LET.SubElement(userRolesElement, f"{{{INFO_NAMESPACE}}}entry")
@@ -93,6 +97,7 @@ def XMLToUserInfo(xml: LET._Element, config: AppConfig) -> UserInfo:
         userIsOrganizer = True
     participantInfo = UserInfo(
         id=userEntity,
+        sipURI = None,
         role=ParticipantRole.ParticipantRoleUnknown,
         isParticipant=userIsParticipant,
         isOrganizer=userIsOrganizer,
@@ -126,7 +131,7 @@ def participantsInfoToXML(participantsInfo: list[UserInfo], config: AppConfig) -
             LET.SubElement(
                 allowedUsersListElement,
                 f"{{{XCON_NAMESPACE}}}target",
-                {"uri": user.id},
+                {"uri": user.id, "method": "dial-in"},
             )
 
         # Create the user in users
@@ -176,6 +181,7 @@ def XMLToUsersInfo(xml: LET._Element, config: AppConfig) -> list[UserInfo]:
         else:
             participantsInfoDict[targetID] = UserInfo(
                 id=targetID,
+                sipURI=None,
                 role=ParticipantRole.ParticipantRoleSpeaker,
                 isParticipant=True,
                 isOrganizer=False,
@@ -188,7 +194,7 @@ def XMLToUsersInfo(xml: LET._Element, config: AppConfig) -> list[UserInfo]:
 # -------------------------------------
 # ---     XML <-> ConferenceInfo    ---
 # -------------------------------------
-def conferenceInfoToXML(conferenceInfo: ConferenceInfo, config: AppConfig) -> LET._Element:
+def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperation, config: AppConfig) -> LET._Element:
     """
     Convert and return a XML following the CCMP representation from a conferenceInfo element
 
@@ -273,25 +279,24 @@ def conferenceInfoToXML(conferenceInfo: ConferenceInfo, config: AppConfig) -> LE
         raise HTTPException(detail="Could not create a confInfo xml element without a duration", status_code=500)
     calendar = icalendar.Calendar()
     calendar.add("version", "2.0")
+    calendar.add("method", operation.upper())
+    calendar.add("prodid", "flexisip-ccmp")
     event = icalendar.Event()
+    if conferenceInfo.icsUID:
+        event.add("uid", conferenceInfo.icsUID)
     event.add("dtstart", datetime.datetime.fromtimestamp(conferenceInfo.conferenceTime, datetime.timezone.utc))
-    event.add(
-        "duration",
-        datetime.timedelta(seconds=float(conferenceInfo.duration * 60)),
-    )
     event.add(
         "dtend",
         datetime.datetime.fromtimestamp(
             conferenceInfo.conferenceTime + conferenceInfo.duration * 60, datetime.timezone.utc
         ),
     )
+    event.add("dtstamp", datetime.datetime.now())
     calendar.add_component(event)
     conferenceTimeElement = LET.SubElement(conferenceDescriptionElement, f"{{{XCON_NAMESPACE}}}conference-time")
     conferenceTimeEntryElement = LET.SubElement(conferenceTimeElement, f"{{{XCON_NAMESPACE}}}entry")
     conferenceTimeEntryBaseElement = LET.SubElement(conferenceTimeEntryElement, f"{{{XCON_NAMESPACE}}}base")
-    conferenceTimeEntryBaseElement.text = (
-        calendar.to_ical().decode(encoding="utf-8").replace("\r", "")
-    )  # Delete "\r" char to avoid have "&#13;"
+    conferenceTimeEntryBaseElement.text = calendar.to_ical().decode(encoding="utf-8")
 
     # --- Set the users
     returnElement.append(participantsInfoToXML(conferenceInfo.users, config))
@@ -325,6 +330,7 @@ def XMLToConferenceInfo(
     duration: Union[int, None] = None
     # localAccount: object
     users: list[UserInfo] = []
+    icsUID : str | None = None
 
     try:
         # --- Get conference ID
@@ -371,7 +377,7 @@ def XMLToConferenceInfo(
                     logger.info(conferenceURIElement.text)
                     uri = conferenceURIElement.text
 
-            # --- Get conference start time and duration
+            # --- Get conference start time, duration and ICS UID
             conferenceTimeElement = confDescriptionInformation.find(f"{{{XCON_NAMESPACE}}}conference-time")
             if conferenceTimeElement is not None:
                 conferenceTimeEntryElements = conferenceTimeElement.findall(f"{{{XCON_NAMESPACE}}}entry")
@@ -430,6 +436,10 @@ def XMLToConferenceInfo(
                                 endDate = datetime.datetime.timestamp(component.decoded("dtend"))
                             except:
                                 pass
+                            try:
+                                icsUID = component.decoded("uid")
+                            except:
+                                pass
                     if startDate is None:
                         logger.warning("Could not find start date in icalendar element")
                         raise HTTPException(detail="Could not find start date in icalendar element", status_code=400)
@@ -467,6 +477,7 @@ def XMLToConferenceInfo(
         duration=duration,
         # localAccount=localAccount,
         users=users,
+        icsUID=icsUID
     )
     logger.debug(f"Extract the following Conference Info : {conferenceInfo}")
 

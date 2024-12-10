@@ -9,6 +9,7 @@
 		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
 		<operation>update</operation>
+		<version>1</version>
 		<ccmp:usersResponse/>
     </ccmpResponse>
 </ccmp:ccmpResponse>

@@ -2,7 +2,7 @@
 
 from typing import Union
 from fastapi import HTTPException
-from flexisipccmp.Utils.FieldsUtils import FieldsUtils
+from flexisipccmp.Utils.FieldsUtils import CONF_ID_REGEXP, USER_ID_REGEXP, FieldsUtils
 from flexisipccmp.Utils.ConfigUtils import AppConfig
 from flexisipccmp.Conference.Conference import (
     ConferenceInfo,
@@ -22,15 +22,15 @@ logger = logging.getLogger(__name__)
 
 ERROR_CONFOBJID_NULL = "confObjID could not be None"
 ERROR_CONFOBJID_NOT_NULL = "confObjID should be None"
-ERROR_CONFOBJID_NOT_REGEXP = f"confObjID is not matching the regexp {FieldsUtils.CONF_ID_REGEXP}"
+ERROR_CONFOBJID_NOT_REGEXP = f"confObjID is not matching the regexp {CONF_ID_REGEXP}"
 ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE = "ConfObjID could not be an autogenerate value"
 
 ERROR_CONFUSERID_NULL = "confUserID could not be None"
 ERROR_CONFUSERID_NOT_NULL = "confUserID should be None"
-ERROR_CONFUSERID_NOT_REGEXP = f"confUserID is not matching the regexp {FieldsUtils.USER_ID_REGEXP}"
+ERROR_CONFUSERID_NOT_REGEXP = f"confUserID is not matching the regexp {USER_ID_REGEXP}"
 ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE = "ConfUserID could not be an autogenerate value"
 
-ERROR_USERINFO_URI_NOT_REGEXP = f"URI of userInfo is not matching the regexp {FieldsUtils.USER_ID_REGEXP}"
+ERROR_USERINFO_URI_NOT_REGEXP = f"URI of userInfo is not matching the regexp {USER_ID_REGEXP}"
 ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE = "URI of userInfo could not be an autogenerate value"
 
 

@@ -9,6 +9,7 @@
 		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
 		<operation>retrieve</operation>
+		<version>1</version>
 		<ccmp:confResponse>
 			<confInfo entity="xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org">
 				<info:conference-description>
@@ -24,9 +25,13 @@
 							<xcon:base>BEGIN:VCALENDAR
 VERSION:2.0
 BEGIN:VEVENT
+PRODID:flexisip-ccmp
+METHOD:REQUEST
 DTSTART:33330331T110000Z
 DTEND:33330331T174500Z
 DURATION:DT6H45M
+DTSTAMP:20241218T160900Z
+UID:33331218T160900Z@sip.linphone.org
 END:VEVENT
 END:VCALENDAR
 </xcon:base>
@@ -35,21 +40,36 @@ END:VCALENDAR
 				</info:conference-description>
 				<info:users>
 					<xcon:allowed-users-list>
-						<xcon:target uri="xcon-userid:test_ccmp_alice@sip.linphone.org"/>
-						<xcon:target uri="xcon-userid:test_ccmp_bob@sip.linphone.org"/>
-						<xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org"/>
+						<xcon:target uri="xcon-userid:test_ccmp_alice@sip.linphone.org" method="dial-in"/>
+						<xcon:target uri="xcon-userid:test_ccmp_bob@sip.linphone.org" method="dial-in"/>
+						<xcon:target uri="xcon-userid:ajorgensen_test_01@sip.linphone.org" method="dial-in"/>
 					</xcon:allowed-users-list>
 					<info:user entity="xcon-userid:test_ccmp_alice@sip.linphone.org">
+						<info:associated-aors>
+							<info:entry>
+								<info:uri>sip:test_ccmp_alice@sip.linphone.org</info:uri>
+							</info:entry>
+						</info:associated-aors>
 						<info:roles>
 							<info:entry>participant</info:entry>
 						</info:roles>
 					</info:user>
 					<info:user entity="xcon-userid:test_ccmp_bob@sip.linphone.org">
+						<info:associated-aors>
+							<info:entry>
+								<info:uri>sip:test_ccmp_bob@sip.linphone.org</info:uri>
+							</info:entry>
+						</info:associated-aors>
 						<info:roles>
 							<info:entry>participant</info:entry>
 						</info:roles>
 					</info:user>
 					<info:user entity="xcon-userid:ajorgensen_test_01@sip.linphone.org">
+						<info:associated-aors>
+							<info:entry>
+								<info:uri>sip:ajorgensen_test_01@sip.linphone.org</info:uri>
+							</info:entry>
+						</info:associated-aors>
 						<info:roles>
 							<info:entry>participant</info:entry>
 							<info:entry>organizer</info:entry>

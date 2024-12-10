@@ -1,7 +1,7 @@
 .python_cache:
   cache: &python_cache
     paths:
-      - ccmp-venv/
+      - flexisip-ccmp-venv/
     key:
       files:
         - pyproject.toml

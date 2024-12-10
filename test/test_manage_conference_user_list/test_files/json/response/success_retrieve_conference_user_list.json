@@ -3,18 +3,21 @@
 		"id": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
 		"role": "0",
 		"isParticipant": true,
-		"isOrganizer": true
+		"isOrganizer": true,
+            "sipURI": "sip:ajorgensen_test_01@sip.linphone.org"
 	},
 	{
 		"id": "xcon-userid:test_ccmp_alice@sip.linphone.org",
 		"role": "0",
 		"isParticipant": true,
-		"isOrganizer": false
+		"isOrganizer": false,
+            "sipURI": "sip:test_ccmp_alice@sip.linphone.org"
 	},
 	{
 		"id": "xcon-userid:test_ccmp_bob@sip.linphone.org",
 		"role": "0",
 		"isParticipant": true,
-		"isOrganizer": false
+		"isOrganizer": false,
+            "sipURI": "sip:test_ccmp_bob@sip.linphone.org"
 	}
 ]

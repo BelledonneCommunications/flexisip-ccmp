@@ -2,5 +2,6 @@
 	"id": "xcon-userid:test_ccmp_02@sip.linphone.org",
 	"role": "0",
 	"isParticipant": true,
-	"isOrganizer": false
+	"isOrganizer": false,
+	"sipURI": "sip:test_ccmp_02@sip.linphone.org"
 }

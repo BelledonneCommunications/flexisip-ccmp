@@ -81,7 +81,7 @@ deactivate
 
 # --- Install paquet files
 %files
-%{opt_dir}/*
+%{opt_dir}
 %config /etc/logrotate.d/flexisip-ccmp
 %config(noreplace) %{etc_dir}/flexisipCCMP.conf
 %{_unitdir}/flexisip-ccmp.service
