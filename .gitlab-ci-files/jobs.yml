@@ -12,9 +12,9 @@ install:
     - .rules-mr-and-main
     - .python_cache
   script:
-    - python3.11 -m venv ccmp-venv
+    - python3.9 -m venv ccmp-venv
     - source ccmp-venv/bin/activate
-    - pip3.11 install .[test]
+    - pip3.9 install .[test]
 
 
 ################################

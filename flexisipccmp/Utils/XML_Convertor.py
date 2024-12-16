@@ -1,6 +1,7 @@
 # Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import datetime
+from typing import Union
 import icalendar
 import logging
 from fastapi import HTTPException
@@ -299,7 +300,7 @@ def conferenceInfoToXML(conferenceInfo: ConferenceInfo, config: AppConfig) -> LE
 
 
 def XMLToConferenceInfo(
-    confInfo: LET._Element, confUserId: str | None, confObjId: str | None, config: AppConfig
+    confInfo: LET._Element, confUserId: Union[str, None], confObjId: Union[str, None], config: AppConfig
 ) -> ConferenceInfo:
     """
     Convert and return a ConferenceInfo using the information in a XML following the CCMP representation
@@ -315,13 +316,13 @@ def XMLToConferenceInfo(
     """
     logger.debug("Convert an XML Element to a Conference Info object")
 
-    confId: str | None = None
-    subject: str | None = None
-    uri: str | None = None
-    organizer: str | None = None
-    description: str | None = None
-    conferenceTime: int | None = None
-    duration: int | None = None
+    confId: Union[str, None] = None
+    subject: Union[str, None] = None
+    uri: Union[str, None] = None
+    organizer: Union[str, None] = None
+    description: Union[str, None] = None
+    conferenceTime: Union[int, None] = None
+    duration: Union[int, None] = None
     # localAccount: object
     users: list[UserInfo] = []
 
@@ -412,9 +413,9 @@ def XMLToConferenceInfo(
                 try:
 
                     # Read calendar to find values
-                    startDate: float | None = None
-                    endDate: float | None = None
-                    delta: datetime.timedelta | None = None
+                    startDate: Union[float, None] = None
+                    endDate: Union[float, None] = None
+                    delta: Union[datetime.timedelta, None] = None
                     for component in calendarInstance.walk():
                         if component.name == "VEVENT":
                             try:
@@ -491,9 +492,9 @@ def getConferenceListSearchFiltersFromXML(xml: LET._Element, config: AppConfig) 
     """
     logger.debug("Get the conferenceListSearch from an XML")
     fieldUtils = FieldsUtils(config)
-    searchTitle: str | None = None
-    searchUserId: str | None = None
-    conferenceListSearch: ConferenceListSearchFilters | None = None
+    searchTitle: Union[str, None] = None
+    searchUserId: Union[str, None] = None
+    conferenceListSearch: Union[ConferenceListSearchFilters, None] = None
 
     try:
         # get the xpaths parameters
@@ -559,12 +560,12 @@ def getCCMPRequestFromXML(xml: LET._Element, config: AppConfig) -> CCMPRequest:
     logger.debug("Convert the XML Element to a CCMP Request Object")
 
     typeOfRequest: CCMPRequestType
-    operation: CCMPOperation | None
-    subject: LET._Element | None
-    confUserId: str | None
-    confObjId: str | None
-    conferencePassword: str | None
-    request: LET._Element | None = None
+    operation: Union[CCMPOperation, None]
+    subject: Union[LET._Element, None]
+    confUserId: Union[str, None]
+    confObjId: Union[str, None]
+    conferencePassword: Union[str, None]
+    request: Union[LET._Element, None] = None
 
     try:
         ccmpRequest = findUniqueXMLNotNullElement(xml, "ccmpRequest")

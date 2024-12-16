@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from enum import Enum
+from typing import Union
 from lxml import etree as LET
 from flexisipccmp.Utils.TypeUtils import TwoWayUniqueMap
 
@@ -75,12 +76,12 @@ class CCMPRequest:
     """
 
     typeOfRequest: CCMPRequestType
-    request: LET._Element | None = None
-    operation: CCMPOperation | None = None
-    subject: LET._Element | None = None
-    confUserId: str | None = None
-    confObjId: str | None = None
-    conferencePassword: str | None = None
+    request: Union[LET._Element, None] = None
+    operation: Union[CCMPOperation, None] = None
+    subject: Union[LET._Element, None] = None
+    confUserId: Union[str, None] = None
+    confObjId: Union[str, None] = None
+    conferencePassword: Union[str, None] = None
 
     def __str__(self) -> str:
         return f"{'{'}typeOfRequest: {self.typeOfRequest}; request: {self.request.__str__()}; operation: {self.operation.value if self.operation else None}; subject: {self.subject}; confUserId: {self.confUserId}; confObjId: {self.confObjId}; conferencePassword: {self.conferencePassword}{'}'}"
@@ -100,14 +101,14 @@ class CCMPResponse:
     - response : (optional) lxml element representation of the response
     """
 
-    confUserID: str | None
+    confUserID: Union[str, None]
     responseCode: int
-    typeOfRequest: CCMPRequestType | None
-    responseString: str | None = None
-    confObjID: str | None = None
-    operation: CCMPOperation | None = None
-    version: int | None = None
-    response: LET._Element | None = None
+    typeOfRequest: Union[CCMPRequestType, None]
+    responseString: Union[str, None] = None
+    confObjID: Union[str, None] = None
+    operation: Union[CCMPOperation, None] = None
+    version: Union[int, None] = None
+    response: Union[LET._Element, None] = None
 
     def __str__(self) -> str:
         return f"{'{'}confUserID: {self.confUserID}; responseCode: {self.responseCode}; typeOfRequest: {self.typeOfRequest}; responseString: {self.responseString}; confObjID: {self.confObjID}; operation: {self.operation.__str__()}; version: {self.version}; response: {self.response}{'}'}"

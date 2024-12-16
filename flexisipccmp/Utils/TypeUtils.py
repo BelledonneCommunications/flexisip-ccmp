@@ -1,6 +1,6 @@
 # Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
-from typing import Generic, Iterable, Iterator, TypeVar
+from typing import Generic, Iterable, Iterator, TypeVar, Union
 from typing_extensions import Self
 
 T = TypeVar("T")
@@ -13,7 +13,7 @@ class TwoWayUniqueMap(Generic[T, U]):
     You can access this map by the key or the value (put, update, delete, ...)
     """
 
-    def __init__(self, values: dict[T, U] | None = None):
+    def __init__(self, values: Union[dict[T, U], None] = None):
         self._dict: dict[T, U] = {}
         self._reverseDict: dict[U, T] = {}
         if values is not None:

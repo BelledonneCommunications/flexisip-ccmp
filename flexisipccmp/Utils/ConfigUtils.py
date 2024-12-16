@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 import configparser
 import logging
+from typing import Union
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +24,7 @@ class ConferenceServerConfig:
     lime_server_url: str
     conference_factory_user: str
     conference_factory_server_domain: str
-    local_database_path: str | None
+    local_database_path: Union[str, None]
     conference_database: str
 
 
@@ -43,7 +44,7 @@ class AppConfig:
     path: str
     flexisipCCMP: CCMPBackendConfig
     conferenceServer: ConferenceServerConfig
-    keycloak: KeycloakConfig | None
+    keycloak: Union[KeycloakConfig, None]
 
 
 CONFIG_FILE_NAME = "flexisipCCMP.conf"
@@ -149,7 +150,7 @@ def readConfig(path: str) -> AppConfig:
     )
 
     # Get the keycloak config
-    keycloakConfig: KeycloakConfig | None = None
+    keycloakConfig: Union[KeycloakConfig, None] = None
     if flexisipCCMPConfig.enable_authentication == True:
         section_name = "keycloak"
         if section_name not in config:

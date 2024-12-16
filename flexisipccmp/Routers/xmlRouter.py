@@ -3,7 +3,7 @@
 import os
 import re
 from io import BytesIO
-from typing import Annotated, Any, Sequence
+from typing import Annotated, Any, Sequence, Union
 from lxml import etree as LET
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, params
 from fastapi_utils.cbv import cbv
@@ -47,7 +47,7 @@ class XMLRouter:
     )
 
     def __init__(
-        self, sdkManager: SDKManager, config: AppConfig, authenticatePayloadChecker: AuthenticatePayloadChecker | None
+        self, sdkManager: SDKManager, config: AppConfig, authenticatePayloadChecker: Union[AuthenticatePayloadChecker, None]
     ):
         path = os.path.dirname(os.path.abspath(__file__))
         logger.debug("Create a new XML Router")
@@ -477,7 +477,7 @@ class XMLRouter:
         async def all_ccmp_request(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(
                     self._authenticatePayloadChecker.get_authenticate_payload(True)
                     if self._authenticatePayloadChecker
@@ -486,7 +486,7 @@ class XMLRouter:
             ],
         ):
             logger.info(f"CCMP request from '{request.client}' to '{request.url}'")
-            ccmpRequest: CCMPRequest | None = None
+            ccmpRequest: Union[CCMPRequest, None] = None
             try:
                 # --- Get body content
                 body = await request.body()

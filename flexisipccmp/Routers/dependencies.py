@@ -4,7 +4,7 @@ import asyncio
 import re
 from threading import Lock
 import datetime
-from typing import Any, Annotated
+from typing import Any, Annotated, Union
 from fastapi import HTTPException, Request, status, Header
 from keycloak import KeycloakGetError, KeycloakOpenID
 import pytz
@@ -207,7 +207,7 @@ class AuthenticatePayloadChecker:
         except Exception as e:
             raise e
 
-    async def getCertForKID(self, kid: str) -> str | None:
+    async def getCertForKID(self, kid: str) -> Union[str, None]:
         """
         Get the certificate for a kid in the cache
         If not found, reload the cache one time

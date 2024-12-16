@@ -66,19 +66,18 @@ class SDKManager:
         # Enable Core's logging service, will be used to add logs to SDK log file
         self._logging_service = linphone.LoggingService.get()
         self._logging_service.domain = "flexisip-ccmp"
-        match config.flexisipCCMP.sdk_log_level:
-            case logging.CRITICAL:
-                logLevel = linphone.LogLevel.LogLevelFatal
-            case logging.ERROR:
-                logLevel = linphone.LogLevel.LogLevelError
-            case logging.WARNING:
-                logLevel = linphone.LogLevel.LogLevelWarning
-            case logging.INFO:
-                logLevel = linphone.LogLevel.LogLevelTrace
-            case logging.DEBUG:
-                logLevel = linphone.LogLevel.LogLevelDebug
-            case _:
-                logLevel = linphone.LogLevel.LogLevelDebug
+        if config.flexisipCCMP.sdk_log_level == logging.CRITICAL:
+            logLevel = linphone.LogLevel.LogLevelFatal
+        elif config.flexisipCCMP.sdk_log_level == logging.ERROR:
+            logLevel = linphone.LogLevel.LogLevelError
+        elif config.flexisipCCMP.sdk_log_level == logging.WARNING:
+            logLevel = linphone.LogLevel.LogLevelWarning
+        elif config.flexisipCCMP.sdk_log_level == logging.INFO:
+            logLevel = linphone.LogLevel.LogLevelTrace
+        elif config.flexisipCCMP.sdk_log_level == logging.DEBUG:
+            logLevel = linphone.LogLevel.LogLevelDebug
+        else:
+            logLevel = linphone.LogLevel.LogLevelDebug
 
         # Enable Core's logging service, will be used to add logs to SDK log file
         self._logging_service.set_log_level(logLevel)

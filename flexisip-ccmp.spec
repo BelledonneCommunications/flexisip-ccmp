@@ -1,6 +1,6 @@
 # -*- rpm-spec -*-
 
-%global python3_pkgversion 3.11
+%global python3_pkgversion 3.9
 
 %define build_number MAKE_FILE_BUILD_NUMBER_SEARCH
 %define var_dir /var/opt/belledonne-communications

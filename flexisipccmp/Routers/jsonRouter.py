@@ -1,6 +1,6 @@
 # Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Union
 from fastapi import APIRouter, Body, Depends, HTTPException, Header, Path, Request
 from fastapi_utils.cbv import cbv
 from urllib import parse
@@ -44,7 +44,7 @@ class JSONRouter:
     """
 
     def __init__(
-        self, sdkManager: SDKManager, config: AppConfig, authenticatePayloadChecker: AuthenticatePayloadChecker | None
+        self, sdkManager: SDKManager, config: AppConfig, authenticatePayloadChecker: Union[AuthenticatePayloadChecker, None]
     ):
         logger.debug("Create a new JSON Router")
         self._config = config
@@ -54,7 +54,7 @@ class JSONRouter:
 
         async def checkTokenAndIdentity(
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(
                     self._authenticatePayloadChecker.get_authenticate_payload(False)
                     if self._authenticatePayloadChecker
@@ -62,7 +62,7 @@ class JSONRouter:
                 ),
             ],
             confUserID: Annotated[str, Header()],
-        ) -> dict[Any, Any] | None:
+        ) -> Union[dict[Any, Any], None]:
             if token is None:
                 return None
             # Check the sip identity of the token with the confUserID
@@ -133,12 +133,12 @@ class JSONRouter:
         async def create_new_conference(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             confUserID: Annotated[str, Header()],
-            confObjID: Annotated[str | None, Body()] = None,
-            confInfo: Annotated[ConferenceInfo | None, Body()] = None,
+            confObjID: Annotated[Union[str, None], Body()] = None,
+            confInfo: Annotated[Union[ConferenceInfo, None], Body()] = None,
         ):
             logger.info(f"JSON create conference request from '{request.client}' to '{request.url}'")
             try:
@@ -166,7 +166,7 @@ class JSONRouter:
         def get_conference_information(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             confObjID: Annotated[
@@ -205,7 +205,7 @@ class JSONRouter:
         async def update_conference_information(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             confObjID: Annotated[
@@ -220,7 +220,7 @@ class JSONRouter:
             ],
             confUserID: Annotated[str, Header()],
             confInfo: Annotated[
-                ConferenceInfo | None,
+                Union[ConferenceInfo, None],
                 Body(
                     examples=[
                         {
@@ -282,7 +282,7 @@ class JSONRouter:
         async def delete_conference(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             confObjID: Annotated[
@@ -324,7 +324,7 @@ class JSONRouter:
         def get_conference_list(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             confUserID: Annotated[str, Header()],
@@ -357,7 +357,7 @@ class JSONRouter:
         async def add_user_in_conference(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             confObjID: Annotated[
@@ -372,7 +372,7 @@ class JSONRouter:
             ],
             confUserID: Annotated[str, Header()],
             userInfo: Annotated[
-                UserInfo | None,
+                Union[UserInfo, None],
                 Body(
                     examples=[
                         {
@@ -410,14 +410,14 @@ class JSONRouter:
         def get_conference_user(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             getUserID: Annotated[
                 str, Path(openapi_examples={"default": {"value": "xcon-userid:test_ccmp_alice@sip.linphone.org"}})
             ],
             confObjID: Annotated[
-                str | None,
+                Union[str, None],
                 Path(
                     openapi_examples={
                         "default": {
@@ -469,7 +469,7 @@ class JSONRouter:
         async def update_conference_user(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             userInfo: Annotated[
@@ -486,7 +486,7 @@ class JSONRouter:
                 ),
             ],
             confObjID: Annotated[
-                str | None,
+                Union[str, None],
                 Path(
                     openapi_examples={
                         "default": {
@@ -522,7 +522,7 @@ class JSONRouter:
         async def remove_user_from_conference(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             confObjID: Annotated[
@@ -579,12 +579,12 @@ class JSONRouter:
         def get_conference_user_list(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             confUserID: Annotated[str, Header()],
             confObjID: Annotated[
-                str | None,
+                Union[str, None],
                 Path(
                     openapi_examples={
                         "default": {
@@ -617,7 +617,7 @@ class JSONRouter:
         async def update_conference_user_list(
             request: Request,
             token: Annotated[
-                dict[Any, Any] | None,
+                Union[dict[Any, Any], None],
                 Depends(checkTokenAndIdentity),
             ],
             users: Annotated[
@@ -648,7 +648,7 @@ class JSONRouter:
                 ),
             ],
             confObjID: Annotated[
-                str | None,
+                Union[str, None],
                 Path(
                     openapi_examples={
                         "default": {

@@ -18,9 +18,9 @@ RUN dnf install -y mysql-libs alsa-lib pulseaudio-libs libv4l
 # Install packaging tools
 RUN dnf install -y make rpmdevtools systemd-rpm-macros git rsync
 
-# Install python3.11 and pip
-RUN dnf -y install python3.11-devel
-RUN dnf -y install python3.11-pip
+# Install python3.9 and pip
+RUN dnf -y install python3.9-devel
+RUN dnf -y install python3.9-pip
 
 # Configure user bc
 RUN useradd -ms /bin/bash bc && \
@@ -32,4 +32,4 @@ USER bc
 WORKDIR /home/bc
 
 # Add python packages to PATH
-ENV PATH="$PATH:/home/bc/.local/lib/python3.11/site-packages:/home/bc/.local/bin"
+ENV PATH="$PATH:/home/bc/.local/lib/python3.9/site-packages:/home/bc/.local/bin"

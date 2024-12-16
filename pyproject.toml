@@ -22,9 +22,9 @@ dependencies = [
     "lxml>=5.1.0,<5.2.0",
     "python-keycloak>=3.9.0,<3.10.0",
     "PyJWT>=2.3.0",
-    "linphone @ https://download.linphone.org/snapshots/linphone-python/5.4/linux-x86_64/linphone-5.4.0a352+git.6b1e7e4c-cp311-cp311-linux_x86_64.whl",
+    "linphone @ https://download.linphone.org/snapshots/linphone-python/5.4/linux-x86_64/linphone-5.4.0a501+git.06d1284b-cp39-cp39-linux_x86_64.whl",
 ]
-requires-python = ">= 3.10"
+requires-python = ">= 3.9"
 authors = [
     {name = "Alexandre Jörgensen", email = "alexandre.jorgensen@belledonne-communications.com"},
 ]

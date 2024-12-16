@@ -2,6 +2,7 @@
 
 import os
 import logging
+from typing import Union
 from fastapi.concurrency import asynccontextmanager
 from lxml import etree as LET
 from fastapi import FastAPI, Request, Response
@@ -29,7 +30,7 @@ class CCMPException(Exception):
     - httpErrorCode : (optional) http error to return
     """
 
-    def __init__(self, description: str, httpErrorCode: int | None = None):
+    def __init__(self, description: str, httpErrorCode: Union[int, None] = None):
         self.description = description
         self.httpErrorCode = httpErrorCode
 

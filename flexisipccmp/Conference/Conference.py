@@ -1,7 +1,7 @@
 # Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 from enum import Enum
-from typing import Any
+from typing import Any, Union
 from pydantic import BaseModel
 import linphone
 
@@ -40,13 +40,13 @@ class ConferenceInfo(BaseModel):
     - users: List of the user that will be in the conference
     """
 
-    confId: str | None = None
-    uri: str | None = None
-    subject: str | None = None
-    organizer: str | None = None  # organizer = address
-    description: str | None = None
-    conferenceTime: int | None = None
-    duration: int | None = None
+    confId: Union[str, None] = None
+    uri: Union[str, None] = None
+    subject: Union[str, None] = None
+    organizer: Union[str, None] = None  # organizer = address
+    description: Union[str, None] = None
+    conferenceTime: Union[int, None] = None
+    duration: Union[int, None] = None
     users: list[UserInfo]
 
 
@@ -57,8 +57,8 @@ class ConferenceListSearchFilters(BaseModel):
     - searchUserID: (Optional) The exact userId of a user (ex: toto)
     """
 
-    searchTitle: str | None = None
-    searchUserId: str | None = None
+    searchTitle: Union[str, None] = None
+    searchUserId: Union[str, None] = None
 
 
 class ConferenceInfoSummary(BaseModel):
@@ -71,7 +71,7 @@ class ConferenceInfoSummary(BaseModel):
 
     confId: str
     subject: str
-    description: str | None = None
+    description: Union[str, None] = None
 
 
 def linphoneParticipantRoleToParticipantRole(role: Any) -> ParticipantRole:

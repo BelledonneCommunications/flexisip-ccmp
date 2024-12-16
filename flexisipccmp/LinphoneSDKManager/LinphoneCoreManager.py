@@ -3,7 +3,7 @@
 import asyncio
 from fastapi import HTTPException, status
 import linphone
-from typing import Any, Tuple
+from typing import Any, Tuple, Union
 from flexisipccmp.LinphoneSDKManager.LinphoneConferenceSchedulerManager import LinphoneConferenceSchedulerManager
 from flexisipccmp.Utils.ConfigUtils import AppConfig
 from flexisipccmp.Utils.FieldsUtils import FieldsUtils
@@ -33,19 +33,18 @@ class SDKCoreManager:
     def on_message_written(
         self, log_service: linphone.LoggingService, domain: str, level: linphone.LogLevel, message: str
     ):
-        match level:
-            case linphone.LogLevel.LogLevelDebug:
-                logger.debug(message)
-            case linphone.LogLevel.LogLevelTrace:
-                logger.info(message)
-            case linphone.LogLevel.LogLevelMessage:
-                logger.info(message)
-            case linphone.LogLevel.LogLevelWarning:
-                logger.warning(message)
-            case linphone.LogLevel.LogLevelError:
-                logger.error(message)
-            case linphone.LogLevel.LogLevelFatal:
-                logger.fatal(message)
+        if level == linphone.LogLevel.LogLevelDebug:
+            logger.debug(message)
+        elif level == linphone.LogLevel.LogLevelTrace:
+            logger.info(message)
+        elif level == linphone.LogLevel.LogLevelMessage:
+            logger.info(message)
+        elif level == linphone.LogLevel.LogLevelWarning:
+            logger.warning(message)
+        elif level == linphone.LogLevel.LogLevelError:
+            logger.error(message)
+        elif level == linphone.LogLevel.LogLevelFatal:
+            logger.fatal(message)
 
     coreIsOK = False
 
@@ -88,19 +87,18 @@ class SDKCoreManager:
 
     def setCoreLogging(self, config: AppConfig) -> None:
         logger.debug("Set the logging service for Core")
-        match config.flexisipCCMP.sdk_log_level:
-            case logging.CRITICAL:
-                logLevel = linphone.LogLevel.LogLevelFatal
-            case logging.ERROR:
-                logLevel = linphone.LogLevel.LogLevelError
-            case logging.WARNING:
-                logLevel = linphone.LogLevel.LogLevelWarning
-            case logging.INFO:
-                logLevel = linphone.LogLevel.LogLevelTrace
-            case logging.DEBUG:
-                logLevel = linphone.LogLevel.LogLevelDebug
-            case _:
-                logLevel = linphone.LogLevel.LogLevelDebug
+        if config.flexisipCCMP.sdk_log_level == logging.CRITICAL:
+            logLevel = linphone.LogLevel.LogLevelFatal
+        elif config.flexisipCCMP.sdk_log_level == logging.ERROR:
+            logLevel = linphone.LogLevel.LogLevelError
+        elif config.flexisipCCMP.sdk_log_level == logging.WARNING:
+            logLevel = linphone.LogLevel.LogLevelWarning
+        elif config.flexisipCCMP.sdk_log_level == logging.INFO:
+            logLevel = linphone.LogLevel.LogLevelTrace
+        elif config.flexisipCCMP.sdk_log_level == logging.DEBUG:
+            logLevel = linphone.LogLevel.LogLevelDebug
+        else:
+            logLevel = linphone.LogLevel.LogLevelDebug
 
         # Enable Core's logging service, will be used to add logs to SDK log file
         self._logging_service = linphone.LoggingService.get()
@@ -246,7 +244,7 @@ class SDKCoreManager:
             confIDReturn: str = xconIDReturn
             subject: str = str(conference.subject)
             organizerURI: str = str(conference.organizer.as_string_uri_only())
-            description: str | None = str(conference.description) if conference.description else None
+            description: Union[str, None] = str(conference.description) if conference.description else None
             conferenceTime: int = int(conference.date_time)
             duration: int = int(conference.duration)
             participant_infos = conference.participant_infos
@@ -336,7 +334,7 @@ class SDKCoreManager:
             confIDReturn: str = xconIDReturn
             subject: str = str(conference.subject)
             organizerURI: str = str(conference.organizer.as_string_uri_only())
-            description: str | None = str(conference.description) if conference.description else None
+            description: Union[str, None] = str(conference.description) if conference.description else None
             conferenceTime: int = int(conference.date_time)
             duration: int = int(conference.duration)
             participant_infos = conference.participant_infos
@@ -490,7 +488,7 @@ class SDKCoreManager:
             confIDReturn: str = xconIDReturn
             subject: str = str(conference.subject)
             organizerURI: str = str(conference.organizer.as_string_uri_only())
-            description: str | None = str(conference.description) if conference.description else None
+            description: Union[str, None] = str(conference.description) if conference.description else None
             conferenceTime: int = int(conference.date_time)
             duration: int = int(conference.duration)
             participant_infos = conference.participant_infos
@@ -669,7 +667,7 @@ class SDKCoreManager:
             conferenceOrganizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(
                 str(conference.organizer.as_string_uri_only())
             )
-            returnParticipant: UserInfo | None = None
+            returnParticipant: Union[UserInfo, None] = None
             participants: list[str] = []
             for participant_info in participant_infos:
                 foundedUserID = fieldsUtils.createXCONUserIDFromSIPUserURI(

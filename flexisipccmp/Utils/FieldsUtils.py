@@ -5,6 +5,7 @@ import string
 import re
 import logging
 from threading import Lock
+from typing import Union
 from fastapi import HTTPException
 from flexisipccmp.Utils.ConfigUtils import AppConfig
 from flexisipccmp.Conference.Conference import ConferenceListSearchFilters
@@ -325,7 +326,7 @@ class FieldsUtils(object):
         xconObjID = f"xcon:{confID}"
         return xconObjID
 
-    def generateXCONObjID(self, domain: str | None = None) -> str:
+    def generateXCONObjID(self, domain: Union[str, None] = None) -> str:
         """
         Generate a new XCON Obj ID
 
@@ -526,8 +527,8 @@ class FieldsUtils(object):
 
         Raise: An HTTPException if the xPathFilter format is incorrect
         """
-        searchTitle: str | None = None
-        searchUserID: str | None = None
+        searchTitle: Union[str, None] = None
+        searchUserID: Union[str, None] = None
         matchingResult = re.match(self.XPATH_FILTER_REGEXP, xpathFilter)
         if matchingResult is None:
             logger.warning(f"xpathFilter {xpathFilter} does not match with the regexp {self.XPATH_FILTER_REGEXP}")

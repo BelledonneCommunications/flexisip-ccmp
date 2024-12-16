@@ -1,5 +1,6 @@
 # Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
+from typing import Union
 from fastapi import HTTPException
 from flexisipccmp.Utils.FieldsUtils import FieldsUtils
 from flexisipccmp.Utils.ConfigUtils import AppConfig
@@ -34,9 +35,9 @@ ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE = "URI of userInfo could not be an aut
 
 
 async def createConference(
-    confInfo: ConferenceInfo | None,
-    confObjId: str | None,
-    confUserId: str | None,
+    confInfo: Union[ConferenceInfo, None],
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> ConferenceInfo:
@@ -147,7 +148,7 @@ async def createConference(
 
 
 def getConference(
-    confObjId: str | None, confUserId: str | None, coreManager: SDKCoreManager, config: AppConfig
+    confObjId: Union[str, None], confUserId: Union[str, None], coreManager: SDKCoreManager, config: AppConfig
 ) -> ConferenceInfo:
     """
     Get a conference from the conference manager
@@ -203,8 +204,8 @@ def getConference(
 
 
 async def deleteConference(
-    confObjId: str | None,
-    confUserId: str | None,
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> None:
@@ -257,9 +258,9 @@ async def deleteConference(
 
 
 async def updateConference(
-    confInfo: ConferenceInfo | None,
-    confObjId: str | None,
-    confUserId: str | None,
+    confInfo: Union[ConferenceInfo, None],
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> ConferenceInfo:
@@ -375,8 +376,8 @@ async def updateConference(
 
 def getConferenceList(
     filters: ConferenceListSearchFilters,
-    confObjId: str | None,
-    confUserId: str | None,
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> list[ConferenceInfoSummary]:
@@ -434,7 +435,7 @@ def getConferenceList(
 
 
 def getConferenceUsersList(
-    confObjId: str | None, confUserId: str | None, coreManager: SDKCoreManager, config: AppConfig
+    confObjId: Union[str, None], confUserId: Union[str, None], coreManager: SDKCoreManager, config: AppConfig
 ) -> list[UserInfo]:
     """
     Retrieve the users information that are all in a conference
@@ -492,8 +493,8 @@ def getConferenceUsersList(
 
 async def updateConferenceUsersList(
     usersList: list[UserInfo],
-    confObjId: str | None,
-    confUserId: str | None,
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> None:
@@ -572,9 +573,9 @@ async def updateConferenceUsersList(
 
 
 async def createConferenceUser(
-    userInfo: UserInfo | None,
-    confObjId: str | None,
-    confUserId: str | None,
+    userInfo: Union[UserInfo, None],
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> None:
@@ -659,9 +660,9 @@ async def createConferenceUser(
 
 
 def getConferenceUser(
-    userInfo: UserInfo | None,
-    confObjId: str | None,
-    confUserId: str | None,
+    userInfo: Union[UserInfo, None],
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> UserInfo:
@@ -739,8 +740,8 @@ def getConferenceUser(
 
 async def updateConferenceUser(
     userInfo: UserInfo,
-    confObjId: str | None,
-    confUserId: str | None,
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> None:
@@ -807,9 +808,9 @@ async def updateConferenceUser(
 
 
 async def deleteConferenceUser(
-    userInfo: UserInfo | None,
-    confObjId: str | None,
-    confUserId: str | None,
+    userInfo: Union[UserInfo, None],
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
     coreManager: SDKCoreManager,
     config: AppConfig,
 ) -> None:
