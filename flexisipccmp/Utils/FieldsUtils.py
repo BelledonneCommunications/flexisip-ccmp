@@ -29,7 +29,7 @@ AUTOGENERATE_XCON_USER_ID_REGEXP = rf"xcon-userid:{AUTOGENERATE_USER_ID_REGEXP}"
 XCON_USER_ID_REGEXP = rf"^xcon-userid:({USER_ID_REGEXP}|{AUTOGENERATE_USER_ID_REGEXP})$"
 XCON_OBJ_ID_REGEXP = rf"^xcon:({CONF_ID_REGEXP}|{AUTOGENERATE_CONF_ID_REGEXP})$"
 SIP_USER_URI_REGEXP = rf"^sip:(({USERNAME_REGEXP})@{SERVER_DOMAIN_REGEXP})(;gr=urn:uuid:{GRUU_ID_REGEXP})?$"
-SIP_CONF_URI_REGEXP = rf"^sip:{CONF_SHORT_ID_REGEXP}@({SERVER_DOMAIN_REGEXP})(;gr={GRUU_ID_REGEXP})?;conf-id=({CONF_SHORT_ID_REGEXP})(;gr={GRUU_ID_REGEXP})?$"
+SIP_CONF_URI_REGEXP = rf"^sip:({CONF_SHORT_ID_REGEXP})@({SERVER_DOMAIN_REGEXP})(;gr={GRUU_ID_REGEXP})?;conf-id=({CONF_SHORT_ID_REGEXP})(;gr={GRUU_ID_REGEXP})?$"
 XPATH_FILTER_USER_ID_REGEXP = rf"info:users\/user\/@entity='(xcon-userid:{USER_ID_REGEXP})'"
 XPATHFILTER_TITLE_REGEXP = r"contains\(info:conference\-description\/info:subject,'(.*)'\)"
 XPATH_FILTER_REGEXP = rf"^\/\/conference\-info\[({XPATHFILTER_TITLE_REGEXP}|{XPATH_FILTER_USER_ID_REGEXP})( and ({XPATHFILTER_TITLE_REGEXP})| and ({XPATH_FILTER_USER_ID_REGEXP}))?\]$"
@@ -412,7 +412,7 @@ class FieldsUtils(object):
         if matchingResult is None:
             logger.warning(f"Could not extract a confID in '{uri}' using the regexp '{SIP_CONF_URI_REGEXP}'")
             raise HTTPException(detail=f"Could not extract the confID from the SIP Conf URI : '{uri}'", status_code=400)
-        return f"{matchingResult.group(3)}@{matchingResult.group(1)}"
+        return f"{matchingResult.group(4)}@{matchingResult.group(2)}"
 
     def getConfShortIDFromSIPConfURI(self, uri: str) -> str:
         """
@@ -431,7 +431,7 @@ class FieldsUtils(object):
             raise HTTPException(
                 detail=f"Could not extract the confShortID from the SIP Conf URI : '{uri}'", status_code=400
             )
-        return f"{matchingResult.group(3)}"
+        return f"{matchingResult.group(4)}"
 
     def createSIPConfURIFromConfID(self, confID: str) -> str:
         """
@@ -666,3 +666,44 @@ class FieldsUtils(object):
                 detail=f"Could not extract a server domain from the conf ID value : '{xconObjID}'", status_code=400
             )
         return matchingResult.group(1)
+    
+
+    # ------------------------------
+    # --------- URI HANDLER --------
+    # ------------------------------
+
+    def generateURIHandlerURIFromSIPURI(self, sipURI: str, uriHandlerURL: str) -> str:
+        """
+        Generate the uri handler url from a sip uri
+
+        Parameters:
+        - sipURI: SIP URI of the conference
+        - uriHandlerURL: URL of the URI Handler server
+
+        Return: The URL to access to the conference throw the uri handler server
+
+        Raise: An HTTPException if the sip uri format is incorrect or if uriHandlerURL format is None
+        """
+        matchingResult = re.match(f"^{SIP_CONF_URI_REGEXP}$", sipURI)
+        if matchingResult is None:
+            logger.warning(
+                f"Could not extract the URI Handler url from the sipURI: '{sipURI}' using the regexp '{AUTOGENERATE_XCON_OBJ_ID_REGEXP}'"
+            )
+            raise HTTPException(
+                detail=f"Could not extract the URI Handler url from the sipURI: '{sipURI}'", status_code=400
+            )
+        if not uriHandlerURL:
+            logger.warning(
+                f"Could not create the URI Handler url from with a null uriHandlerURL"
+            )
+            raise HTTPException(
+                detail=f"Could not create the URI Handler url from with a null uriHandlerURL", status_code=400
+            )
+        serverDomain = matchingResult.group(2)
+        conferenceFactoryUsername=matchingResult.group(1)
+        confID=matchingResult.group(4)
+        logger.info(f"serverDomain: {serverDomain}, conferenceFactoryUsername: {conferenceFactoryUsername}, confID: {confID}")
+        return f"{uriHandlerURL}conf?confId={confID}&serverDomain={serverDomain}&confFactoryUser={conferenceFactoryUsername}"
+
+
+        

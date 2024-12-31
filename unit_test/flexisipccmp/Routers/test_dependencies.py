@@ -33,6 +33,7 @@ config: AppConfig = AppConfig(
         sip_id_clim="sip_identity",
         audience="account",
     ),
+    uriHandler=None
 )
 
 # Valid until Wed Oct 14 2043 15:58:37 GMT+0200

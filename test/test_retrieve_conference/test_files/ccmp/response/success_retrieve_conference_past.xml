@@ -36,6 +36,9 @@
 						<info:entry>
 							<info:uri>sip:conference-focus@conf.example.org;conf-id=27dKPxu5~1VqjsZ-dpd4HCWqxc66LCZ</info:uri>
 						</info:entry>
+						<info:entry>
+							<info:uri>http://localhost:3000/conf?confId=vkWOxT9jXFyH4eykf4o-i3t6LJcY5Tt&amp;serverDomain=sip.linphone.org&amp;confFactoryUser=ajorgensen_test_01</info:uri>
+						</info:entry>
 					</info:conf-uris>
 					<xcon:conference-time>
 						<xcon:entry>

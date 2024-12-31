@@ -26,6 +26,7 @@ config: AppConfig = AppConfig(
         use_local_conference_database=True,
     ),
     keycloak=None,
+    uriHandler=None
 )
 
 fieldsUtils : FieldsUtils
@@ -562,3 +563,8 @@ def test_createSIPUserURIFromXCONUserID():
 def test_getServerDomainFromAutogenerateXCONObjID():
     xcon_obj_id = "xcon:AUTO_GENERATE_01@example.com"
     assert fieldsUtils.getServerDomainFromAutogenerateXCONObjID(xcon_obj_id) == "example.com"
+
+
+def test_generateURIHandlerURIFromSIPURI():
+    sip_uri = "sip:conference-focus@sip.linphone.org;conf-id=Rfwms9ayH;gr=0ee3f37f-6df2-0071-bb9a-a4e24be30135"
+    assert fieldsUtils.generateURIHandlerURIFromSIPURI(sip_uri, "http://localhost:3000/") == "http://localhost:3000/conf?confId=Rfwms9ayH&serverDomain=sip.linphone.org&confFactoryUser=conference-focus"

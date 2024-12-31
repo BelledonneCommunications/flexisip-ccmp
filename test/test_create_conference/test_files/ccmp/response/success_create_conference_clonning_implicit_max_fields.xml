@@ -21,6 +21,9 @@
                         <info:entry>
                             <info:uri>NOT_TO_COMPARE</info:uri>
                         </info:entry>
+                        <info:entry>
+                            <info:uri>NOT_TO_COMPARE</info:uri>
+                        </info:entry>
                     </info:conf-uris>
                     <info:available-media>
 						<info:entry label="audio">

@@ -38,6 +38,10 @@ class KeycloakConfig:
     sip_id_clim: str
     audience: str
 
+@dataclass
+class UriHandlerConfig:
+    uri_handler_url: Union[str, None]
+
 
 @dataclass
 class AppConfig:
@@ -45,6 +49,7 @@ class AppConfig:
     flexisipCCMP: CCMPBackendConfig
     conferenceServer: ConferenceServerConfig
     keycloak: Union[KeycloakConfig, None]
+    uriHandler: Union[UriHandlerConfig, None]
 
 
 CONFIG_FILE_NAME = "flexisipCCMP.conf"
@@ -172,11 +177,20 @@ def readConfig(path: str) -> AppConfig:
             audience=config[section_name].get("audience"),
         )
 
+    # Get the uri handler config
+    uriHandlerConfig: Union[UriHandlerConfig, None] = None
+    section_name = "uriHandler"
+    uriHandlerConfig = None
+    if section_name in config:
+        if "uri_handler_url" in config[section_name]:
+            uriHandlerConfig = UriHandlerConfig(uri_handler_url=config[section_name].get("uri_handler_url"),)
+
     appConfig = AppConfig(
         path=path,
         flexisipCCMP=flexisipCCMPConfig,
         conferenceServer=conferenceServerConfig,
         keycloak=keycloakConfig,
+        uriHandler=uriHandlerConfig
     )
 
     logger.info(f"Loaded config: {appConfig}")
