@@ -54,6 +54,7 @@ cp pyproject.toml "$RPM_BUILD_ROOT%{opt_dir}/" # Copy the pyproject
 cp flexisip-ccmp.service "$RPM_BUILD_ROOT%{_unitdir}" # Copy the service file
 
 cp flexisipCCMP.conf "$RPM_BUILD_ROOT%{etc_dir}/" # Copy the configuration file
+cp flexisipCCMP-gunicorn.conf.py "$RPM_BUILD_ROOT%{etc_dir}/" # Copy the configuration file of the gunicorn server
 
 cp logrotate.d/flexisip-ccmp "$RPM_BUILD_ROOT/etc/logrotate.d/" # Copy the logrotate file
 
@@ -84,6 +85,7 @@ deactivate
 %{opt_dir}
 %config /etc/logrotate.d/flexisip-ccmp
 %config(noreplace) %{etc_dir}/flexisipCCMP.conf
+%config(noreplace) %{etc_dir}/flexisipCCMP-gunicorn.conf.py
 %{_unitdir}/flexisip-ccmp.service
 
 %clean

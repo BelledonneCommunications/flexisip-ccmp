@@ -64,7 +64,11 @@ A documentation automatically generated about the API is available at the URL `<
 
 ## Configuration
 
-The application is configurable using the flexisipCCMP.conf file :
+Application and service running application are separated in two configuration file.
+
+The service running application is configurable using the flexisipCCMP-gunicorn.conf.py file. You can see how to modify it on this link: https://docs.gunicorn.org/en/latest/settings.html#settings
+
+The application is configurable using the flexisipCCMP.conf file:
 - **flexisipCCMP**
   - *enable_authentication*: Is bearer authentication is required for user requests - possible values: `true`, `false`
   - *log_level*: Log level of the server, except for linphone SDK log - Possible values: `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`

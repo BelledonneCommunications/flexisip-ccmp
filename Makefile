@@ -44,6 +44,7 @@ package-common:
 	find flexisipccmp -name '*.xml' -exec cp --parents -prv '{}' '$(OUTPUT_DIR)/flexisip-ccmp/' ';'
 	cp -R flexisipCCMP.conf.run $(OUTPUT_DIR)/flexisip-ccmp/flexisipCCMP.conf
 	cp -R --parents xml_schema/* $(OUTPUT_DIR)/flexisip-ccmp/
+	cp flexisipCCMP-gunicorn.conf.py $(OUTPUT_DIR)/flexisip-ccmp/
 	cp README.md $(OUTPUT_DIR)/flexisip-ccmp/
 	cp pyproject.toml.run $(OUTPUT_DIR)/flexisip-ccmp/pyproject.toml
 	cp flexisip-ccmp.service.run $(OUTPUT_DIR)/flexisip-ccmp/flexisip-ccmp.service

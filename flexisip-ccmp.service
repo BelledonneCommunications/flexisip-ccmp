@@ -5,7 +5,7 @@ After=syslog.target network.service network.target mysqld.service mariadb.servic
 [Service]
 User=root
 WorkingDirectory=
-ExecStart=/venv/flexisip-ccmp-run-venv/bin/gunicorn -k uvicorn.workers.UvicornWorker flexisipccmp.main:app -b :3333
+ExecStart=/venv/flexisip-ccmp-run-venv/bin/gunicorn -c /etc/flexisip-ccmp/flexisipCCMP-gunicorn.conf.py flexisipccmp.main:app
 Restart=on-failure
 RestartSec=5s
 
