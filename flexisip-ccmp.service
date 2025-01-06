@@ -1,6 +1,6 @@
 [Unit]
-Description=flexisip-ccmp
-After=syslog.target network.service network.target mysqld.service mariadb.service
+Description=Flexisip CCMP
+After=syslog.target network.service network.target mysqld.service mariadb.service redis.service
 
 [Service]
 User=root
