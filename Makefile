@@ -56,6 +56,12 @@ package-common:
 	tar cvf flexisip-ccmp.tar.gz -C $(OUTPUT_DIR) flexisip-ccmp
 	mv flexisip-ccmp.tar.gz $(OUTPUT_DIR)/rpmbuild/SOURCES/flexisip-ccmp.tar.gz
 
+package-el8-only:
+	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 39' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+
+package-el9-only:
+	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 3.9' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+
 package-end-common:
 	rm -rf $(OUTPUT_DIR)/flexisip-ccmp
 	rm -rf $(OUTPUT_DIR)/rpmbuild/SPECS $(OUTPUT_DIR)/rpmbuild/SOURCES $(OUTPUT_DIR)/rpmbuild/SRPMS $(OUTPUT_DIR)/rpmbuild/BUILD $(OUTPUT_DIR)/rpmbuild/BUILDROOT
@@ -65,6 +71,10 @@ rpm-el9-only:
 	rpmbuild -v -bb --define 'dist .el9' --define '_topdir $(OUTPUT_DIR)/rpmbuild' --define "_rpmdir $(OUTPUT_DIR)/rpmbuild" $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
 	@echo "📦✅ RPM el9 Package Created"
 
+rpm-el8-only:
+	rpmbuild -v -bb --define 'dist .el8' --define '_topdir $(OUTPUT_DIR)/rpmbuild' --define "_rpmdir $(OUTPUT_DIR)/rpmbuild" $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	@echo "📦✅ RPM el8 Package Created"
+
 rpm-cleanup:
 	@echo "🧹 Cleanup"
 	mv rpmbuild/*/*.rpm build/.
@@ -72,7 +82,9 @@ rpm-cleanup:
 
 
 
-rpm-el9: package-semvers package-common rpm-el9-only rpm-cleanup cleanup-package-semvers package-end-common
+rpm-el9: package-semvers package-common package-el9-only rpm-el9-only rpm-cleanup cleanup-package-semvers package-end-common
+
+rpm-el8: package-semvers package-common package-el8-only rpm-el8-only rpm-cleanup cleanup-package-semvers package-end-common
 
 
 .PHONY: rpm

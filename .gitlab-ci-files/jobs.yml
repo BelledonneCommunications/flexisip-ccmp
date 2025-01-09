@@ -8,7 +8,7 @@ install:
   stage: build 🏗
   tags: [ "docker" ]
   extends:
-    - .docker-image
+    - .docker-rocky8-image
     - .rules-mr-and-main
     - .python_cache
   script:
@@ -25,7 +25,7 @@ test:
   stage: test 🧪
   tags: [ "docker" ]
   extends:
-    - .docker-image
+    - .docker-rocky8-image
     - .rules-mr-and-main
     - .python_cache_pull_only
   needs:
@@ -49,7 +49,7 @@ coverage:
   stage: coverage 📑
   tags: [ "docker" ]
   extends:
-    - .docker-image
+    - .docker-rocky8-image
     - .rules-mr-and-main
     - .python_cache_pull_only
   needs:
@@ -71,11 +71,10 @@ coverage:
 ########## PACKAGES ############
 ################################
 
-package:
+.package:
   stage: package 📦
   tags: [ "docker" ]
   extends:
-    - .docker-image
     - .rules-mr-and-main
     - .python_cache_pull_only
   needs:
@@ -86,24 +85,37 @@ package:
     - git describe --long
     - echo $CI_COMMIT_TAG
     - echo $CI_COMMIT_REF_SLUG
-    - make rpm-el9
   artifacts:
     paths :
       - build/*.rpm
     expire_in: 2 days
 
+package-rocky9:
+  extends:
+    - .package
+    - .docker-rocky9-image
+  script:
+    - make rpm-el9
+
+
+package-rocky8:
+  extends:
+    - .package
+    - .docker-rocky8-image
+  script:
+    - make rpm-el8
+
 ################################
 ########### DEPLOYS ############
 ################################
 
-deploy:
+.deploy:
   stage: deploy 🚀
   tags: [ "docker" ]
   extends:
-    - .docker-image
     - .rules-manual
   needs:
-    - package
+    - .package
   script:
     - ./deploy_packages.sh rockylinux
 
@@ -121,3 +133,17 @@ deploy:
   after_script:
     - rm -rf ~/.ssh || true
     - rm -rf deploy_packages.sh || true
+
+deploy-rocky9:
+  extends:
+    - .deploy
+    - .docker-rocky9-image
+  needs:
+    - package-rocky9
+
+deploy-rocky8:
+  extends:
+    - .deploy
+    - .docker-rocky8-image
+  needs:
+    - package-rocky8

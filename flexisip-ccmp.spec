@@ -1,6 +1,7 @@
 # -*- rpm-spec -*-
 
-%global python3_pkgversion 3.9
+%global python3_pkgversion 39
+%global python3_cmdversion 3.9
 
 %define build_number MAKE_FILE_BUILD_NUMBER_SEARCH
 %define var_dir /var/opt/belledonne-communications
@@ -69,9 +70,9 @@ chown -R %{web_user}:%{web_user} /root/.local/share/linphone
 
 # Create the venv
 mkdir -p %{opt_dir}/flexisip-ccmp-venv # Create the folder where to put the venv
-python%{python3_pkgversion} -m venv %{opt_dir}/flexisip-ccmp-venv
+python%{python3_cmdversion} -m venv %{opt_dir}/flexisip-ccmp-venv
 source %{opt_dir}/flexisip-ccmp-venv/bin/activate
-python%{python3_pkgversion} -m pip install %{opt_dir}/.
+python%{python3_cmdversion} -m pip install %{opt_dir}/.
 deactivate
 
 %preun
