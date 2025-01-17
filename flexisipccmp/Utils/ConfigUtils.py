@@ -22,8 +22,8 @@ class CCMPBackendConfig:
 class ConferenceServerConfig:
     use_local_conference_database: bool
     lime_server_url: str
-    conference_factory_user: str
-    conference_factory_server_domain: str
+    conference_focus_user: str
+    conference_focus_server_domain: str
     local_database_path: Union[str, None]
     conference_database: str
 
@@ -132,8 +132,8 @@ def readConfig(path: str) -> AppConfig:
     for value_name in [
         "use_local_conference_database",
         "lime_server_url",
-        "conference_factory_user",
-        "conference_factory_server_domain",
+        "conference_focus_user",
+        "conference_focus_server_domain",
         "local_database_path",
         "conference_database",
     ]:
@@ -143,8 +143,8 @@ def readConfig(path: str) -> AppConfig:
     conferenceServerConfig = ConferenceServerConfig(
         use_local_conference_database=config[section_name].getboolean("use_local_conference_database"),
         lime_server_url=config[section_name].get("lime_server_url"),
-        conference_factory_user=config[section_name].get("conference_factory_user"),
-        conference_factory_server_domain=config[section_name].get("conference_factory_server_domain"),
+        conference_focus_user=config[section_name].get("conference_focus_user"),
+        conference_focus_server_domain=config[section_name].get("conference_focus_server_domain"),
         local_database_path=local_database_path if local_database_path else None,
         conference_database=config[section_name].get("conference_database"),
     )

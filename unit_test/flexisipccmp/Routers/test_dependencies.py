@@ -19,8 +19,8 @@ config: AppConfig = AppConfig(
     conferenceServer=ConferenceServerConfig(
         use_local_conference_database=True,
         lime_server_url="",
-        conference_factory_user="conference-focus",
-        conference_factory_server_domain="conf.example.org",
+        conference_focus_user="conference-focus",
+        conference_focus_server_domain="conf.example.org",
         local_database_path=None,
         conference_database="",
     ),

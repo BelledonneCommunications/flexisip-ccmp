@@ -19,8 +19,8 @@ config: AppConfig = AppConfig(
     ),
     conferenceServer=ConferenceServerConfig(
         lime_server_url="",
-        conference_factory_server_domain="sip.linphone.org",
-        conference_factory_user="conference-focus",
+        conference_focus_server_domain="sip.linphone.org",
+        conference_focus_user="conference-focus",
         conference_database="",
         local_database_path=None,
         use_local_conference_database=True,

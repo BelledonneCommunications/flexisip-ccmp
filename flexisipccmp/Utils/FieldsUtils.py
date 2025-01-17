@@ -331,7 +331,7 @@ class FieldsUtils(object):
 
         Return : The generated XCON Obj ID
         """
-        return f"xcon:{''.join(secrets.choice(XCON_ALLOWED_CHAR) for _ in range(XCON_VALUE_LENGTH))}@{domain if domain else self._config.conferenceServer.conference_factory_server_domain}"
+        return f"xcon:{''.join(secrets.choice(XCON_ALLOWED_CHAR) for _ in range(XCON_VALUE_LENGTH))}@{domain if domain else self._config.conferenceServer.conference_focus_server_domain}"
 
     def createXCONUserIDFromSIPUserURI(self, sipUserID: str) -> str:
         """
@@ -459,7 +459,7 @@ class FieldsUtils(object):
         gr = confIDToGRMapping[confID] if confIDToGRMapping.get(confID) else "0ee3f37f-6df2-0071-bb9a-a4e24be30135"
         conf_short_id = self.getConfShortIDFromConfID(confID)
         server_domain = self.getServerDomainFromConfID(confID)
-        conferenceURI = f"sip:{self._config.conferenceServer.conference_factory_user}@{server_domain};conf-id={conf_short_id};gr={gr}"
+        conferenceURI = f"sip:{self._config.conferenceServer.conference_focus_user}@{server_domain};conf-id={conf_short_id};gr={gr}"
 
         return conferenceURI
 

@@ -128,7 +128,7 @@ class SDKCoreManager:
             # Creates an AccountParams object that represents our SIP account
             account_params = self._core.create_account_params()
             account_params.identity_address = self._core.create_address(
-                f"sip:{self._config.conferenceServer.conference_factory_user}@{self._config.conferenceServer.conference_factory_server_domain}"
+                f"sip:{self._config.conferenceServer.conference_focus_user}@{self._config.conferenceServer.conference_focus_server_domain}"
             )
             account_params.server_address = self._core.create_address(f"sip:{domain};transport={transport}")
             account_params.avpf_mode = linphone.AVPFMode.AVPFModeEnabled

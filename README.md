@@ -77,8 +77,8 @@ The application is configurable using the flexisipCCMP.conf file:
   - *use_xml_endpoints*: Add or not CCMP XML endpoints to the server - possible values: `true`, `false`
 - **conferenceServer**
   - *lime_server_url*: URL of the lime server (e.g. `https://lime.example.com`)
-  - *conference_factory_user*: Username of the conference factory that the user will use to call the conference (e.g. `conference-focus`)
-  - *conference_factory_server_domain*: Domain of the server (e.g. `sip.example.com`)
+  - *conference_focus_user*: Username of the conference focus that the user will use to call the conference (e.g. `conference-focus`)
+  - *conference_focus_server_domain*: Domain of the server (e.g. `sip.example.com`)
   - *use_local_conference_server*: Use the local database or the remote database - Possible value: `true`, `false`
   - *conference_database*: Credentials to connect to the remove database that will store the created conference (should be the same as the conference focus)
 - **keycloak** (not needed if enable_authentication=false)
