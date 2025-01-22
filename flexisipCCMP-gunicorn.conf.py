@@ -10,7 +10,7 @@ proc_name = "gunicorn process for flexisip-ccmp"
 
 # --- SERVER SOCKET : https://docs.gunicorn.org/en/latest/settings.html#server-socket
 # bind = "<ip>:<port>"
-bind = ":3333" 
+bind = ["[::]:3333"]
 
 # workers : The number of worker processes for handling requests
 # possible to use calc like `workers = multiprocessing.cpu_count() * 2 + 1`
