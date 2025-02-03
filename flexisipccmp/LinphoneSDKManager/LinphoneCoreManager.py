@@ -321,6 +321,8 @@ class SDKCoreManager:
                 participantInfo = self._factory.create_participant_info(participantAddress)
                 participantInfo.role = linphone.ParticipantRole.ParticipantRoleSpeaker
                 creationConferenceInfo.add_participant(participantInfo)
+            # Add chat capability
+            creationConferenceInfo.set_capability(linphone.StreamType.StreamTypeText, True)
 
             # Create the conference through a conference scheduler
             logger.debug("Create the conference through a conference scheduler")
