@@ -52,7 +52,7 @@ PATH_JSON_RESPONSE_UPDATE_CONFERENCE_MULTIPLE_CHANGE = (
 def test_JSON_update_conference_change_title():
     """JSON: Update the conference by changing title"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         requestBody = getFileContentAsJSONDict(path + PATH_JSON_REQUEST_UPDATE_CONFERENCE_CHANGE_TITLE)
         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_UPDATE_CONFERENCE_CHANGE_TITLE)
         response = client.patch(f"/json/conf/{confID}", headers=VALID_HEADER, json=requestBody)
@@ -63,7 +63,7 @@ def test_JSON_update_conference_change_title():
 def test_JSON_update_conference_change_description():
     """JSON: Update the conference by changing description"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         requestBody = getFileContentAsJSONDict(path + PATH_JSON_REQUEST_UPDATE_CONFERENCE_CHANGE_DESCRIPTION)
         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_UPDATE_CONFERENCE_CHANGE_DESCRIPTION)
         response = client.patch(f"/json/conf/{confID}", headers=VALID_HEADER, json=requestBody)
@@ -73,7 +73,7 @@ def test_JSON_update_conference_change_description():
 def test_JSON_update_conference_remove_description():
     """JSON: Update the conference by removing description"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         requestBody = getFileContentAsJSONDict(path + PATH_JSON_REQUEST_UPDATE_CONFERENCE_REMOVE_DESCRIPTION)
         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_UPDATE_CONFERENCE_REMOVE_DESCRIPTION)
         response = client.patch(f"/json/conf/{confID}", headers=VALID_HEADER, json=requestBody)
@@ -83,7 +83,7 @@ def test_JSON_update_conference_remove_description():
 def test_JSON_update_conference_change_time():
     """JSON: Update the conference by changing time"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         requestBody = getFileContentAsJSONDict(path + PATH_JSON_REQUEST_UPDATE_CONFERENCE_CHANGE_TIME)
         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_UPDATE_CONFERENCE_CHANGE_TIME)
         response = client.patch(f"/json/conf/{confID}", headers=VALID_HEADER, json=requestBody)
@@ -93,7 +93,7 @@ def test_JSON_update_conference_change_time():
 def test_JSON_update_conference_change_users():
     """JSON: Update the conference by changing users"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         requestBody = getFileContentAsJSONDict(path + PATH_JSON_REQUEST_UPDATE_CONFERENCE_CHANGE_USERS)
         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_UPDATE_CONFERENCE_CHANGE_USERS)
         response = client.patch(f"/json/conf/{confID}", headers=VALID_HEADER, json=requestBody)
@@ -103,7 +103,7 @@ def test_JSON_update_conference_change_users():
 def test_JSON_update_conference_multiple_change():
     """JSON: Update the conference by applying multiple change"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         requestBody = getFileContentAsJSONDict(path + PATH_JSON_REQUEST_UPDATE_CONFERENCE_MULTIPLE_CHANGE)
         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_UPDATE_CONFERENCE_MULTIPLE_CHANGE)
         response = client.patch(f"/json/conf/{confID}", headers=VALID_HEADER, json=requestBody)

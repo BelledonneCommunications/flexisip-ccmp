@@ -112,10 +112,6 @@ def readConfig(path: str) -> AppConfig:
             )
         )
     )
-    if log_level is logging.NOTSET:
-        raise Exception(ERROR_LOG_LEVEL.format(log_level_config))
-    if sdk_log_level is logging.NOTSET:
-        raise Exception(ERROR_LOG_LEVEL.format(sdk_log_level_config))
     flexisipCCMPConfig = CCMPBackendConfig(
         enable_authentication=config[section_name].getboolean("enable_authentication"),
         log_path=config[section_name].get("log_path"),

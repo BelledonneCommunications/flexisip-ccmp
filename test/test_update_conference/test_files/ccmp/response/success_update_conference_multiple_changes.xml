@@ -7,11 +7,11 @@
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-conf-response-message-type">
 		<response-code>200</response-code>
 		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
-		<confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
+		<confObjID>xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org</confObjID>
 		<operation>update</operation>
 		<version>1</version>
 		<ccmp:confResponse>
-			<confInfo entity="xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org">
+			<confInfo entity="xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org">
 				<info:conference-description>
                     <info:subject>Again change the title</info:subject>
                     <info:free-text>Again change the description</info:free-text>
@@ -34,7 +34,7 @@
 					</info:available-media>
                     <info:conf-uris>
                         <info:entry>
-                            <info:uri>sip:ajorgensen_test_01@sip.linphone.org;conf-id=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59</info:uri>
+                            <info:uri>sip:conference-focus@conf.example.org;conf-id=qIdkPKlz5FLNkflUO6wr2~uoVUuWT0i</info:uri>
                         </info:entry>
                     </info:conf-uris>
                     <xcon:conference-time>

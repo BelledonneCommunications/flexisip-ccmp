@@ -10,7 +10,7 @@
         <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
         <operation>update</operation>
         <ccmp:confRequest>
-            <confInfo entity="xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org">
+            <confInfo entity="xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org">
                 <info:conference-description>
                     <info:subject>My new title of conference</info:subject>
                 </info:conference-description>

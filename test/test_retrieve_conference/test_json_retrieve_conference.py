@@ -25,7 +25,7 @@ PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_FUTUR = "/test_files/json/response/succes
 def test_JSON_retrieve_conference():
     """JSON: Retrieve a conference"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_FUTUR)
         response = client.get(f"/json/conf/{confID}", headers=VALID_HEADER)
         assert response.json() == expectedResponseBody

@@ -7,7 +7,7 @@
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
         <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<response-code>426</response-code>
-		<confObjID>xcon:oH1p_WnulPNBv4T4_Ts3gRU9mzOI_a3wbXBDUM8N1FCEyRcqcJ2pj2Bjabf_h4CV@sip.linphone.org</confObjID>
+		<confObjID>xcon:A9cXd4VLx9hLYKaQ-PaZquvWSbPkICYIo2aHH9jpflGzXM3Um3ZWKS1~jqa7yLaA@sip.linphone.org</confObjID>
 		<operation>delete</operation>
 		<response-string>You are not allowed to perform this action</response-string>
 	</ccmpResponse>

@@ -8,7 +8,7 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:type="ccmp:ccmp-user-request-message-type">
         <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
-        <confObjID>xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org</confObjID>
+        <confObjID>xcon:pr_fUhLtYFqooaVy4..6xl0eZDIJV52XZR4c0mUvOh8sYWjb3d9mYook7Dohdl5G@sip.linphone.org</confObjID>
         <operation>create</operation>
         <ccmp:userRequest>
             <userInfo entity="xcon-userid:test_ccmp_02@sip.linphone.org">

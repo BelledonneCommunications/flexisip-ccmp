@@ -29,7 +29,7 @@ PATH_JSON_RESPONSE_SIP_IDENTITY_NOT_MATCH_CONFUSERID = (
 # def test_JSON_no_content_type():
 #     """Check JSON request when content-type header is missing"""
 #     with TestClient(app) as client:
-#         confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+#         confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
 #         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_NO_CONTENT_TYPE)
 
 #         headers = {**VALID_HEADER, "Content-type": ""}
@@ -43,7 +43,7 @@ PATH_JSON_RESPONSE_SIP_IDENTITY_NOT_MATCH_CONFUSERID = (
 # def test_JSON_bad_content_type():
 #     """Check JSON request when content-type header is incorrect"""
 #     with TestClient(app) as client:
-#         confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+#         confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
 #         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_BAD_CONTENT_TYPE)
 
 #         headers = {
@@ -60,7 +60,7 @@ PATH_JSON_RESPONSE_SIP_IDENTITY_NOT_MATCH_CONFUSERID = (
 def test_JSON_sip_identity_does_not_match_confUserID():
     """JSON : sip identity of the token does not match with with the confUserID"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_SIP_IDENTITY_NOT_MATCH_CONFUSERID)
         headers = {
             **VALID_HEADER,

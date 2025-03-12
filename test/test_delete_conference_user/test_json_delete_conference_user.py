@@ -24,7 +24,7 @@ VALID_HEADER = {
 def test_JSON_delete_conference_user():
     """JSON: Delete a conference user"""
     with TestClient(app) as client:
-        confID = "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+        confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         userID = "xcon-userid:test_ccmp_bob@sip.linphone.org"
         response = client.delete(f"/json/conf/{confID}/user/{userID}", headers=VALID_HEADER)
         assert response.status_code == 200

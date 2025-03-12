@@ -7,11 +7,11 @@
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-conf-response-message-type">
 		<response-code>200</response-code>
 		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
-		<confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
+		<confObjID>xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org</confObjID>
 		<operation>retrieve</operation>
 		<version>1</version>
 		<ccmp:confResponse>
-			<confInfo entity="xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org">
+			<confInfo entity="xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org">
 				<info:conference-description>
 					<info:subject>My test conference</info:subject>
 					<info:free-text>A more detailed description about the conference</info:free-text>
@@ -24,9 +24,9 @@
 						<xcon:entry>
 							<xcon:base>BEGIN:VCALENDAR
 VERSION:2.0
-BEGIN:VEVENT
 PRODID:flexisip-ccmp
-METHOD:REQUEST
+METHOD:RETRIEVE
+BEGIN:VEVENT
 DTSTART:33330331T110000Z
 DTEND:33330331T174500Z
 DURATION:DT6H45M

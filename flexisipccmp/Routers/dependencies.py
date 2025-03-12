@@ -22,6 +22,9 @@ AUTHORIZATION_BEARER_HEADER_REGEXP = r"Bearer\s([\w-]*\.[\w-]*\.[\w-]*)"
 # --- AUTHENTICATE ---
 
 AUTHENTICATE_FAILED_MESSAGE = "Authenticate failed"
+INVALID_TOKEN_ERROR = 'error="invalid_token"'
+ERROR_DESCRIPTION_TO_FORMAT = 'error_description="{description}"'
+WWW_AUTHENTICATE = "WWW-Authenticate"
 
 
 class AuthenticatePayloadChecker:
@@ -40,6 +43,7 @@ class AuthenticatePayloadChecker:
     _started: bool = False
     _forceUpdateCertsEvent: asyncio.Event = asyncio.Event()
     _certsUpdatedEvent: asyncio.Event = asyncio.Event()
+    _authenticate_failed_minimal_header: str
 
     def __new__(cls, config: AppConfig):
         logger.debug("Create a new AuthenticatePayloadChecker")
@@ -49,9 +53,13 @@ class AuthenticatePayloadChecker:
                 # Initialization
                 cls._config = config
                 if cls._config.keycloak is None:
-                    logger.error("Try to create authenticate dependency but config is none")
+                    logger.error(
+                        "Try to create authenticate dependency but config is none"
+                    )
                     cls._instance = None
-                    raise Exception("Try to create authenticate dependency but config is none")
+                    raise Exception(
+                        "Try to create authenticate dependency but config is none"
+                    )
                 cls._keycloak_openid = KeycloakOpenID(
                     server_url=cls._config.keycloak.server_url,
                     client_id=cls._config.keycloak.client_id,
@@ -67,11 +75,18 @@ class AuthenticatePayloadChecker:
                     or not well_know.get("issuer")
                     or not isinstance(well_know.get("issuer"), str)
                 ):
-                    logger.error(f"Well_know of keycloak {well_know} is not a validate instance")
+                    logger.error(
+                        f"Well_know of keycloak {well_know} is not a validate instance"
+                    )
                     cls._instance = None
-                    raise Exception(f"Well_know of keycloak {well_know} is not a validate instance")
+                    raise Exception(
+                        f"Well_know of keycloak {well_know} is not a validate instance"
+                    )
                 cls._tokenURL = well_know["token_endpoint"]
                 cls._issuerURL = well_know["issuer"]
+                cls._authenticate_failed_minimal_header = (
+                    f'Bearer realm="{cls._config.keycloak.realm_name}"'
+                )
         return cls._instance
 
     def start(self):
@@ -111,14 +126,25 @@ class AuthenticatePayloadChecker:
                     continue
                 kid = key.get("kid")
                 if not kid or not isinstance(kid, str):
-                    logger.warning(f"Certs['keys'] key 'kid' attribute is not a str: {key}")
+                    logger.warning(
+                        f"Certs['keys'] key 'kid' attribute is not a str: {key}"
+                    )
                     continue
                 x5c = key.get("x5c")
-                if not x5c or not isinstance(x5c, list) or not len(x5c) > 0 or not isinstance(x5c[0], str):
-                    logger.warning(f"Certs['keys'] key 'x5c' attribute is not a non-empty list of str : {key}")
+                if (
+                    not x5c
+                    or not isinstance(x5c, list)
+                    or not len(x5c) > 0
+                    or not isinstance(x5c[0], str)
+                ):
+                    logger.warning(
+                        f"Certs['keys'] key 'x5c' attribute is not a non-empty list of str : {key}"
+                    )
                     continue
                 if key.get("use") != "sig":
-                    logger.warning(f"Certs['keys'] key 'use' attribute does not have the value 'sig': {key}")
+                    logger.warning(
+                        f"Certs['keys'] key 'use' attribute does not have the value 'sig': {key}"
+                    )
                     continue
                 x5cValue = x5c[0]
                 try:
@@ -126,20 +152,26 @@ class AuthenticatePayloadChecker:
                         f"-----BEGIN CERTIFICATE-----\n{x5cValue}\n-----END CERTIFICATE-----".encode()
                     )
                 except ValueError:  # Raise if can not decode certificate
-                    logger.warning(f"Certs['keys'] key 'x5c' attribute could not be decoded: '{x5cValue}'")
+                    logger.warning(
+                        f"Certs['keys'] key 'x5c' attribute could not be decoded: '{x5cValue}'"
+                    )
                     continue
                 except Exception as e:
                     raise e
                 utc = pytz.UTC
                 # Check validity of certificate
-                if decoded_cert.not_valid_after_utc < utc.localize(datetime.datetime.now()):
+                if decoded_cert.not_valid_after_utc < utc.localize(
+                    datetime.datetime.now()
+                ):
                     logger.warning(
                         f"Cert ['keys'] key 'x5c' attribute is not valid : '{decoded_cert.not_valid_after_utc}' >= '{utc.localize(datetime.datetime.now())}'"
                     )
                     continue
                 self._certs[kid] = x5cValue
             logger.info(f"New certs : {self._certs}")
-        except KeycloakGetError:  # Raise when could not get the certificates from the keycloak server
+        except (
+            KeycloakGetError
+        ):  # Raise when could not get the certificates from the keycloak server
             logger.warning("Could not update certs")
             self._certs = self.getValidCerts(self._certs)
             raise UpdateCertsException()
@@ -201,7 +233,9 @@ class AuthenticatePayloadChecker:
                     f"-----BEGIN CERTIFICATE-----\n{cert}\n-----END CERTIFICATE-----".encode()
                 )
                 utc = pytz.UTC
-                if decoded_cert.not_valid_after_utc < utc.localize(datetime.datetime.now()):
+                if decoded_cert.not_valid_after_utc < utc.localize(
+                    datetime.datetime.now()
+                ):
                     res.pop(key)
             return res
         except Exception as e:
@@ -228,7 +262,9 @@ class AuthenticatePayloadChecker:
                 self._certsUpdatedEvent.clear()
                 entry = self._certs.get(kid)
                 if entry is None:
-                    logger.warning(f"Could not find certs for {kid} even after reloading certs")
+                    logger.warning(
+                        f"Could not find certs for {kid} even after reloading certs"
+                    )
                     return None
             except Exception as e:
                 raise e
@@ -261,18 +297,20 @@ class AuthenticatePayloadChecker:
             """
             try:
                 if self._config.flexisipCCMP.enable_authentication is False:
-                    logger.error("Could not check authentication if config.flexisipCCMP.enable_authentication is false")
+                    logger.error(
+                        "Could not check authentication if config.flexisipCCMP.enable_authentication is false"
+                    )
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
                     )
                 if self._config.keycloak is None:
-                    logger.error("Could not check authentication if config.keycloak is None")
+                    logger.error(
+                        "Could not check authentication if config.keycloak is None"
+                    )
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
                     )
                 authorization = request.headers.get("Authorization")
                 if authorization is None:
@@ -280,7 +318,9 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 logger.info(f"Check authorization header {authorization}")
                 token = re.match(AUTHORIZATION_BEARER_HEADER_REGEXP, authorization)
@@ -289,7 +329,9 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 token = token.group(1)
                 try:
@@ -324,7 +366,9 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
 
                 # --- Check token validity - cf https://openid.net/specs/openid-connect-core-1_0.html#TokenEndpoint
@@ -335,17 +379,23 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 if type(iss) is not str:
                     logger.warning("Token iss is not a string")
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 if iss != self._issuerURL:
-                    logger.warning(f"Token iss does not match with issuer {self._issuerURL}")
+                    logger.warning(
+                        f"Token iss does not match with issuer {self._issuerURL}"
+                    )
                 # Subject Identifier - Check presence, type, ascii char, len
                 sub = decodedToken.get("sub")
                 if sub is None:
@@ -353,28 +403,38 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 if type(sub) is not str:
                     logger.warning("Token sub is not a string")
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 if not sub.isascii():
-                    logger.warning("Token sub is not composed only of ascii characters")
+                    error_detail = "Token sub is not composed only of ascii characters"
+                    logger.warning(error_detail)
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
-                        detail="Token sub is not composed only of ascii characters",
-                        headers={"WWW-Authenticate": "Bearer"},
+                        detail=error_detail,
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
+                        },
                     )
                 if len(sub) > 255:
-                    logger.warning("Token sub has too many characters")
+                    error_detail = "Token sub is not composed only of ascii characters"
+                    logger.warning(error_detail)
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
-                        detail="Token sub has too many characters",
-                        headers={"WWW-Authenticate": "Bearer"},
+                        detail=error_detail,
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
+                        },
                     )
                 # Audience(s) - Check presence, type
                 aud = decodedToken.get("aud")
@@ -383,7 +443,9 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
+                        },
                     )
                 if type(aud) is list:
                     if not self._config.keycloak.audience in aud:
@@ -391,7 +453,9 @@ class AuthenticatePayloadChecker:
                         raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                             status_code=status.HTTP_401_UNAUTHORIZED,
                             detail=AUTHENTICATE_FAILED_MESSAGE,
-                            headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                         )
                 elif type(aud) is str:
                     if aud != self._config.keycloak.audience:
@@ -399,14 +463,18 @@ class AuthenticatePayloadChecker:
                         raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                             status_code=status.HTTP_401_UNAUTHORIZED,
                             detail=AUTHENTICATE_FAILED_MESSAGE,
-                            headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                         )
                 else:
                     logger.warning("Token aud is not a list or a string")
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
+                        },
                     )
                 # Expiration - Check presence, time validity
                 exp = decodedToken.get("exp")
@@ -415,15 +483,20 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 exp = float(exp)
                 if exp < datetime.datetime.now().timestamp():
-                    logger.warning("Token validity is expired")
+                    error_detail="Token is expired"
+                    logger.warning(error_detail)
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
-                        detail="Token is expired",
-                        headers={"WWW-Authenticate": "Bearer"},
+                        detail=error_detail,
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
+                        },
                     )
                 # Time at which the JWT was issued - Check presence, not in future
                 iat = decodedToken.get("iat")
@@ -432,7 +505,9 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
+                        },
                     )
                 iat = float(iat)
                 if iat > datetime.datetime.now().timestamp():
@@ -440,30 +515,44 @@ class AuthenticatePayloadChecker:
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 # sip_id_clim - Check presence, type, validity
                 sip_id_clim = decodedToken.get(self._config.keycloak.sip_id_clim)
                 if sip_id_clim is None:
-                    logger.warning(f"{self._config.keycloak.sip_id_clim} is not present in token")
+                    logger.warning(
+                        f"{self._config.keycloak.sip_id_clim} is not present in token"
+                    )
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
                     )
                 if type(sip_id_clim) is not str:
-                    logger.warning(f"Token {self._config.keycloak.sip_id_clim} is not a string")
+                    logger.warning(
+                        f"Token {self._config.keycloak.sip_id_clim} is not a string"
+                    )
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
+                        },
                     )
                 if not fieldsUtils.checkSIPUserURI(sip_id_clim):
-                    logger.warning(f"Token {self._config.keycloak.sip_id_clim} is not a valid sip URI")
+                    logger.warning(
+                        f"Token {self._config.keycloak.sip_id_clim} is not a valid sip URI"
+                    )
                     raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         detail=AUTHENTICATE_FAILED_MESSAGE,
-                        headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
+                        },
                     )
 
                 # --- Return the token
@@ -476,7 +565,9 @@ class AuthenticatePayloadChecker:
                 raise (HTTPCCMPException if isCCMPRequest else HTTPException)(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail=str(e),
-                    headers={"WWW-Authenticate": "Bearer"},
+                        headers={
+                            WWW_AUTHENTICATE: f"{self._authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=str(e))}"
+                        },
                 )
 
         return callback
@@ -498,5 +589,7 @@ def check_ccmp_post_header(content_type: Annotated[str, Header()]):
         logger.warning(
             f"Request does not have the content-type header to 'application/ccmp+xml'; received: '{content_type}'"
         )
-        raise HTTPException(400, "Invalid header : 'Content-type' must be 'application/ccmp+xml'")
+        raise HTTPException(
+            400, "Invalid header : 'Content-type' must be 'application/ccmp+xml'"
+        )
     pass

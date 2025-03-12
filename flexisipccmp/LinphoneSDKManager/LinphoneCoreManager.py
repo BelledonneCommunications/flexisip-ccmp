@@ -33,10 +33,10 @@ class SDKCoreManager:
     def on_message_written(
         self, log_service: linphone.LoggingService, domain: str, level: linphone.LogLevel, message: str
     ):
-        if level == linphone.LogLevel.LogLevelDebug:
+        if level == linphone.LogLevel.LogLevelTrace:
             logger.debug(message)
-        elif level == linphone.LogLevel.LogLevelTrace:
-            logger.info(message)
+        elif level == linphone.LogLevel.LogLevelDebug:
+            logger.debug(message)
         elif level == linphone.LogLevel.LogLevelMessage:
             logger.info(message)
         elif level == linphone.LogLevel.LogLevelWarning:
@@ -94,11 +94,13 @@ class SDKCoreManager:
         elif config.flexisipCCMP.sdk_log_level == logging.WARNING:
             logLevel = linphone.LogLevel.LogLevelWarning
         elif config.flexisipCCMP.sdk_log_level == logging.INFO:
-            logLevel = linphone.LogLevel.LogLevelTrace
+            logLevel = linphone.LogLevel.LogLevelMessage
         elif config.flexisipCCMP.sdk_log_level == logging.DEBUG:
             logLevel = linphone.LogLevel.LogLevelDebug
+        elif config.flexisipCCMP.sdk_log_level == logging.NOTSET:
+            logLevel = linphone.LogLevel.LogLevelTrace
         else:
-            logLevel = linphone.LogLevel.LogLevelDebug
+            logLevel = linphone.LogLevel.LogLevelTrace
 
         # Enable Core's logging service, will be used to add logs to SDK log file
         self._logging_service = linphone.LoggingService.get()

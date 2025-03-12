@@ -7,7 +7,7 @@
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
         <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 		<response-code>400</response-code>
-        <confObjID>xcon:-v9.VCEz7x2e0-P51pc1yZ~9ozeB.PCdcHy.TWaBopG31F._5ocmJUXvIKBr.VNU@sip.linphone.org</confObjID>
+        <confObjID>xcon:mWXDTD9uNmy6-oKbiiUd7N7l8d_OyRAHpFTau2Zv8aNt4w4mkgDYE6Tgwvjt1x_l@sip.linphone.org</confObjID>
 		<operation>update</operation>
 		<response-string>Conference should have at least one participant</response-string>
 	</ccmpResponse>

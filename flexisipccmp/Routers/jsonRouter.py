@@ -175,7 +175,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+                            "value": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
                         }
                     }
                 ),
@@ -214,7 +214,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+                            "value": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
                         }
                     }
                 ),
@@ -225,7 +225,7 @@ class JSONRouter:
                 Body(
                     examples=[
                         {
-                            "confId": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org",
+                            "confId": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org",
                             "uri": None,
                             "subject": "Again change the title",
                             "organizer": None,
@@ -292,7 +292,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+                            "value": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
                         }
                     }
                 ),
@@ -367,7 +367,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:0ZnIEx4x_ri.AEPbWodTLlWZoGD~SVfMfUcsEeFQT5~RU63uyBiuUORAwXngfB2Q@sip.linphone.org"
+                            "value": "xcon:pr_fUhLtYFqooaVy4..6xl0eZDIJV52XZR4c0mUvOh8sYWjb3d9mYook7Dohdl5G@sip.linphone.org"
                         }
                     }
                 ),
@@ -423,7 +423,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+                            "value": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
                         }
                     }
                 ),
@@ -493,7 +493,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+                            "value": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
                         }
                     }
                 ),
@@ -533,7 +533,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+                            "value": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
                         }
                     }
                 ),
@@ -592,7 +592,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+                            "value": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
                         }
                     }
                 ),
@@ -656,7 +656,7 @@ class JSONRouter:
                 Path(
                     openapi_examples={
                         "default": {
-                            "value": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"
+                            "value": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
                         }
                     }
                 ),
@@ -664,7 +664,7 @@ class JSONRouter:
             confUserID: Annotated[
                 str,
                 Header(
-                    examples=["xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org"]
+                    examples=["xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"]
                 ),
             ],
         ):

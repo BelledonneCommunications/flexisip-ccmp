@@ -1,7 +1,7 @@
 {
-    "confId": "xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org",
+    "confId": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org",
     "subject": "My new title of conference",
-    "uri": "sip:ajorgensen_test_01@sip.linphone.org;conf-id=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59",
+    "uri": "sip:conference-focus@conf.example.org;conf-id=qIdkPKlz5FLNkflUO6wr2~uoVUuWT0i",
     "description": "A more detailed description about the conference",
     "conferenceTime": 43019895600,
     "duration": 390,

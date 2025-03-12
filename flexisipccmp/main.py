@@ -142,7 +142,7 @@ async def http_ccmp_exception_handler(request: Request, exc: HTTPCCMPException):
     et.write(f, encoding="utf-8", xml_declaration=True)
     responseContent = f.getvalue().decode()
     logger.warning(f"Return an error with status {exc.status_code}: {responseContent}")
-    return Response(content=responseContent, status_code=exc.status_code)
+    return Response(content=responseContent, status_code=exc.status_code, headers=exc.headers)
 
 
 if config.flexisipCCMP.use_xml_endpoints:
