@@ -548,7 +548,7 @@ class SDKCoreManager:
                 logger.warning(f"Could not convert URI '{userAddress}' to an address")
                 raise HTTPException(detail=f"Could not convert URI '{userAddress}' to an address", status_code=400)
             conferences = self._core.get_conference_informations_with_participant(address)
-            conferencesInfoSummary: list[ConferenceInfoSummary] = []
+            conferenceSummariesWithDate: list[tuple[int, ConferenceInfoSummary]] = []
             if conferences is None:
                 logger.warning("Conferences list from core is None")
                 raise HTTPException(status_code=500)
@@ -562,6 +562,7 @@ class SDKCoreManager:
                     continue
                 subject = str(conference.subject)
                 description = str(conference.description) if conference.description else None
+                conferenceTime = int(conference.date_time)
                 participants = list(
                     map(
                         (
@@ -579,14 +580,18 @@ class SDKCoreManager:
                     continue
                 if filters.searchTitle is not None and filters.searchTitle not in subject:
                     continue
-                conferencesInfoSummary.append(
-                    ConferenceInfoSummary(confId=xconID, subject=subject, description=description)
+                # Store tuple of (date_time, ConferenceInfoSummary)
+                conferenceSummariesWithDate.append(
+                    (conferenceTime, ConferenceInfoSummary(confId=xconID, subject=subject, description=description))
                 )
-            return conferencesInfoSummary
+            # Sort by date_time
+            conferenceSummariesWithDate.sort(key=lambda x: x[0])
+            return [summary for _, summary in conferenceSummariesWithDate]
 
         except Exception as e:
             logger.error("Error while getConferenceList:: {0}".format(e))
             raise e
+
 
     # ------------------------------
     # ------------ User ------------
