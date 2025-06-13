@@ -206,6 +206,7 @@ def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperatio
     """
 
     logger.debug("Convert a Conference Info object to an XML Element")
+    fieldsUtils = FieldsUtils(config)
 
     # --- Create confInfo XML element
     returnElement: LET._Element = LET.Element("confInfo")
@@ -222,12 +223,17 @@ def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperatio
     conferenceSubjectElement = LET.SubElement(conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}subject")
     conferenceSubjectElement.text = conferenceInfo.subject
 
-    # --- Set conference URI
+    # --- Set conference URIs
     if conferenceInfo.uri is not None:
         confURIsElement = LET.SubElement(conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}conf-uris")
-        confURIEntryElement = LET.SubElement(confURIsElement, f"{{{INFO_NAMESPACE}}}entry")
-        confURIElement = LET.SubElement(confURIEntryElement, f"{{{INFO_NAMESPACE}}}uri")
-        confURIElement.text = conferenceInfo.uri
+        confURIEntrySIPElement = LET.SubElement(confURIsElement, f"{{{INFO_NAMESPACE}}}entry")
+        confURISIPURIElement = LET.SubElement(confURIEntrySIPElement, f"{{{INFO_NAMESPACE}}}uri")
+        confURISIPURIElement.text = conferenceInfo.uri
+        if config.uriHandler and config.uriHandler.uri_handler_url:
+            # Uri handler
+            confURIEntryURIHandlerElement = LET.SubElement(confURIsElement, f"{{{INFO_NAMESPACE}}}entry")
+            confURIURIHandlerURIElement = LET.SubElement(confURIEntryURIHandlerElement, f"{{{INFO_NAMESPACE}}}uri")
+            confURIURIHandlerURIElement.text = fieldsUtils.generateURIHandlerURIFromSIPURI(conferenceInfo.uri, config.uriHandler.uri_handler_url)
 
     # --- Set available media
     availableMediaElement = LET.SubElement(conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}available-media")

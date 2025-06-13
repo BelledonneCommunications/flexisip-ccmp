@@ -80,6 +80,7 @@ The application is configurable using the flexisipCCMP.conf file:
   - *conference_focus_user*: Username of the conference focus that the user will use to call the conference (e.g. `conference-focus`)
   - *conference_focus_server_domain*: Domain of the server (e.g. `sip.example.com`)
   - *use_local_conference_server*: Use the local database or the remote database - Possible value: `true`, `false`
+  - *local_database_path*: Path to access the local database
   - *conference_database*: Credentials to connect to the remove database that will store the created conference (should be the same as the conference focus)
 - **keycloak** (not needed if enable_authentication=false)
   - *server_url*: URL of the keycloak server (e.g. `https://sso.example.com/`)
@@ -89,6 +90,8 @@ The application is configurable using the flexisipCCMP.conf file:
   - *update_certs_error_time*: Delay between two certs refresh time when previous refresh has failed (in minutes)
   - *sip_id_clim*: Name of the field to use to find the sip_identity in a token (e.g. `sip_identity`)
   - *audience*: Expected audience to find in the audience token field
+- **uriHandler** Setup to add URL to the HTML uriHandler to launch the conference (not needed if you don't want to have link to the uriHandler)
+  - *uri_handler_url*: URL of the uri handler server (E.G. `https://localhost:3000/`)
 
 ## Actual implementation
 

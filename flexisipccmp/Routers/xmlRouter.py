@@ -377,7 +377,7 @@ class XMLRouter:
                                     "\t\t- info:conference-description\n"
                                     "\t\t\t- info:subject: The title of the conference\n"
                                     "\t\t\t- info:free-text: (Optional) A description of the conference\n"
-                                    "\t\t\t- info:conf-uris: URIs of the conference. Contain only one entry (the SIP URI)\n"
+                                    "\t\t\t- info:conf-uris: URIs of the conference. Contain one entry form the SIP URI and if URI handler server is set in config a second entry with the url link\n"
                                     "\t\t\t- xcon:conference-time: Schedule of the conference, described with an icalendar object (only used for the schedule). Have only one entry\n"
                                     "\t\t- info:users\n"
                                     "\t\t\t- xcon:allowed-users-list: List of participants (this organizer could not be a participant), referenced by there xcon user id (replace 'sip:' in the sip address by 'xcon-userid:')\n"

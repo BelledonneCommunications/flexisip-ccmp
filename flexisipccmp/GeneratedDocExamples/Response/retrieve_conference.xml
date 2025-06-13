@@ -19,6 +19,9 @@
 						<info:entry>
 							<info:uri>sip:conference-factory@sip.linphone.org;conf-id=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59</info:uri>
 						</info:entry>
+						<info:entry>
+							<info:uri>http://uriHndler.com/conf?condId=7C~jZBOoP4kb3IFdEdPlIf5mYbxBl59&serverDomain=sip.linphone.org&confFactoryUser=conference-factory</info:uri>
+						</info:entry>
 					</info:conf-uris>
 					<xcon:conference-time>
 						<xcon:entry>
