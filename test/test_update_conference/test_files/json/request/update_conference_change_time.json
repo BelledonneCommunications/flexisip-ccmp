@@ -1,11 +1,8 @@
 {
-		"confId": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org",
 		"subject": null,
-        "uri": null,
         "description": null,
         "conferenceTime": 1766995980,
         "duration": 60,
         "organizer": null,
-        "users": [],
-        "icsUID" : "20251229T081300Z@sip.linphone.org"
+        "users": []
 }

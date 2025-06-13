@@ -4,6 +4,8 @@ from typing import Annotated, Any, Union
 from fastapi import APIRouter, Body, Depends, HTTPException, Header, Path, Request
 from fastapi_utils.cbv import cbv
 from urllib import parse
+
+from pydantic import BaseModel
 from flexisipccmp.Utils.ConfigUtils import AppConfig
 from flexisipccmp.Conference.Conference import (
     ConferenceInfo,
@@ -35,6 +37,49 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
+class ConferenceInfoCreateRequest(BaseModel):
+    subject : str
+    description: Union[str, None] = None
+    conferenceTime: int
+    duration: int
+    users: list[UserInfo]
+    
+    def toConferenceInfo(cls, config: AppConfig) -> ConferenceInfo:
+        organizers : list[UserInfo] = list(filter(lambda x: x.isOrganizer, cls.users))
+        organizer = organizers[0].id if len(organizers) == 1 else None
+        return ConferenceInfo(
+            **cls.dict(),
+            confId=f"xcon:AUTO_GENERATE_01@{config.conferenceServer.conference_focus_server_domain}",
+            icsUID=f"{cls.conferenceTime}Z@{config.conferenceServer.conference_focus_server_domain}",
+            organizer=organizer,
+        )
+
+class ConferenceInfoUpdateRequest(BaseModel):
+    subject : Union[str, None] = None
+    description: Union[str, None] = None
+    conferenceTime: Union[int, None] = None
+    duration: Union[int, None] = None
+    users: list[UserInfo]
+    
+    def toConferenceInfo(cls, config: AppConfig, confId : str) -> ConferenceInfo:
+        organizers : list[UserInfo] = list(filter(lambda x: x.isOrganizer, cls.users))
+        organizer = organizers[0].id if len(organizers) == 1 else None
+        return ConferenceInfo(
+            **cls.dict(),
+            confId=confId,
+            icsUID=f"{cls.conferenceTime}Z@{config.conferenceServer.conference_focus_server_domain}" if cls.conferenceTime or cls.duration else None,
+            organizer=organizer,
+        )
+
+class ConferenceInfoResponse(BaseModel):
+    subject : str
+    confId: str
+    uri: str
+    description: Union[str, None] = None
+    conferenceTime: int
+    duration: int
+    users: list[UserInfo]
+        
 
 @cbv(router)
 class JSONRouter:
@@ -96,14 +141,10 @@ class JSONRouter:
                             "example": {
                                 "confObjID": None,
                                 "confInfo": {
-                                    "confId": "xcon:AUTO_GENERATE_1@sip.linphone.org",
-                                    "uri": None,
                                     "subject": "My Conference",
-                                    "organizer": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
                                     "description": "A more detailed description about the daily",
                                     "conferenceTime": 1995876000,
                                     "duration": 390,
-                                    "icsUID" : "20330331T100000Z@sip.linphone.org",
                                     "users": [
                                         {
                                             "id": "xcon-userid:test_ccmp_alice@sip.linphone.org",
@@ -138,9 +179,9 @@ class JSONRouter:
                 Depends(checkTokenAndIdentity),
             ],
             confUserID: Annotated[str, Header()],
+            confInfo: Annotated[ConferenceInfoCreateRequest, Body()],
             confObjID: Annotated[Union[str, None], Body()] = None,
-            confInfo: Annotated[Union[ConferenceInfo, None], Body()] = None,
-        ):
+        ) -> ConferenceInfoResponse:
             logger.info(f"JSON create conference request from '{request.client}' to '{request.url}'")
             try:
                 # Get fields
@@ -151,7 +192,7 @@ class JSONRouter:
                 )
                 # Create the conference
                 coreManager = self._sdkManager.getCoreManager("coreManager")
-                returnConfInfo = await createConference(confInfo, confObjID, confUserID, coreManager, config)
+                returnConfInfo = ConferenceInfoResponse(**(await createConference(confInfo.toConferenceInfo(config), confObjID, confUserID, coreManager, config)).dict())
                 logger.info(f"Respond with a 200 status. JSON Response: {returnConfInfo}")
                 return returnConfInfo
             except HTTPException as e:
@@ -181,7 +222,7 @@ class JSONRouter:
                 ),
             ],
             confUserID: Annotated[str, Header()],
-        ) -> ConferenceInfo:
+        ) -> ConferenceInfoResponse:
             logger.info(f"JSON retrieve conference request from '{request.client}' to '{request.url}'")
             try:
                 # Get fields
@@ -190,7 +231,7 @@ class JSONRouter:
                 logger.debug(f"Parameters of request : confObjID='{confObjID}', confUserID='{confUserID}'")
                 # Get the conference
                 coreManager = self._sdkManager.getCoreManager("coreManager")
-                returnConfInfo = getConference(confObjID, confUserID, coreManager, config)
+                returnConfInfo = ConferenceInfoResponse(**getConference(confObjID, confUserID, coreManager, config).dict())
                 logger.info(f"Respond with a 200 status. JSON Response: {returnConfInfo}")
                 return returnConfInfo
             except HTTPException as e:
@@ -221,18 +262,14 @@ class JSONRouter:
             ],
             confUserID: Annotated[str, Header()],
             confInfo: Annotated[
-                Union[ConferenceInfo, None],
+                Union[ConferenceInfoUpdateRequest, None],
                 Body(
                     examples=[
                         {
-                            "confId": "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org",
-                            "uri": None,
                             "subject": "Again change the title",
-                            "organizer": None,
                             "description": "Again change the description",
                             "conferenceTime": 16740925200,
                             "duration": 45,
-                            "icsUID" : "25000701T170000Z@sip.linphone.org",
                             "users": [
                                 {
                                     "id": "xcon-userid:test_ccmp_bob@sip.linphone.org",
@@ -257,7 +294,7 @@ class JSONRouter:
                     ]
                 ),
             ] = None,
-        ):
+        ) -> ConferenceInfoResponse:
             logger.info(f"JSON update conference request from '{request.client}' to '{request.url}'")
             try:
                 # Get fields
@@ -268,7 +305,7 @@ class JSONRouter:
                 )
                 # Update the conference
                 coreManager = self._sdkManager.getCoreManager("coreManager")
-                returnConfInfo = await updateConference(confInfo, confObjID, confUserID, coreManager, config)
+                returnConfInfo = ConferenceInfoResponse(**(await updateConference(confInfo.toConferenceInfo(config, confObjID), confObjID, confUserID, coreManager, config)).dict())
                 logger.info(f"Respond with a 200 status. JSON Response: {returnConfInfo}")
                 return returnConfInfo
             except HTTPException as e:

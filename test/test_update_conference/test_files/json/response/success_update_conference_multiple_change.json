@@ -5,8 +5,6 @@
     "description": "Again change the description",
     "conferenceTime": 1751389200,
     "duration": 45,
-    "organizer": "xcon-userid:ajorgensen_test_01@sip.linphone.org",
-    "icsUID" : "20250701T170000Z@sip.linphone.org",
     "users": [
         {
             "id": "xcon-userid:ccmp_test_01@sip.linphone.org",
