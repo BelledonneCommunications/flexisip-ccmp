@@ -218,7 +218,7 @@ def test_checkSIPConfURI():
 
     # Case 5
     conf_id = "sip:confID@example.com;conf-id=T0to"
-    assert fieldsUtils.checkSIPConfURI(conf_id) == True
+    assert fieldsUtils.checkSIPConfURI(conf_id) == False
 
     # Case 6
     conf_id = "confID"
@@ -235,6 +235,10 @@ def test_checkSIPConfURI():
     # Case 9
     conf_id = "conf_id@example.com"
     assert fieldsUtils.checkSIPConfURI(conf_id) == False
+
+    # Case 10
+    conf_id = "sip:conf_id@example.com;conf-id=T0to"
+    assert fieldsUtils.checkSIPConfURI(conf_id) == True
 
 
 def test_checkXCONUserURI():
