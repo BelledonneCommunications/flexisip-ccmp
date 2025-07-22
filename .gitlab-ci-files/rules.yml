@@ -41,3 +41,9 @@
   rules:
     - when: manual
       allow_failure: true
+
+# Jobs that run in NIGHTLY pipelines on main branch only.
+.rules-nightly-main:
+  rules:
+    - if: '$NIGHTLY != null && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success

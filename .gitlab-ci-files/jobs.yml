@@ -113,7 +113,7 @@ package-rocky8:
   stage: deploy 🚀
   tags: [ "docker" ]
   extends:
-    - .rules-manual
+    - .rules-nightly-main
   needs:
     - .package
   script:
