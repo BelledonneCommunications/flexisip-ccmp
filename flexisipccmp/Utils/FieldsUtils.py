@@ -1,4 +1,4 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import secrets
 import string
@@ -7,7 +7,7 @@ import logging
 from threading import Lock
 from typing import Union
 from fastapi import HTTPException
-from flexisipccmp.Utils.ConfigUtils import AppConfig
+from flexisipccmp.Utils.ConfigUtils import AppConfig, config
 from flexisipccmp.Conference.Conference import ConferenceListSearchFilters
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ AUTOGENERATE_XCON_OBJ_ID_REGEXP = rf"xcon:{AUTOGENERATE_CONF_ID_REGEXP}"
 AUTOGENERATE_XCON_USER_ID_REGEXP = rf"xcon-userid:{AUTOGENERATE_USER_ID_REGEXP}"
 XCON_USER_ID_REGEXP = rf"^xcon-userid:({USER_ID_REGEXP}|{AUTOGENERATE_USER_ID_REGEXP})$"
 XCON_OBJ_ID_REGEXP = rf"^xcon:({CONF_ID_REGEXP}|{AUTOGENERATE_CONF_ID_REGEXP})$"
-SIP_USER_URI_REGEXP = rf"^sip:(({USERNAME_REGEXP})@{SERVER_DOMAIN_REGEXP})(;gr=urn:uuid:{GRUU_ID_REGEXP})?$"
+SIP_USER_URI_REGEXP = rf"^sip:(({USERNAME_REGEXP})@({SERVER_DOMAIN_REGEXP}))(;gr=urn:uuid:{GRUU_ID_REGEXP})?$"
 SIP_CONF_URI_REGEXP = rf"^sip:{USERNAME_REGEXP}@({SERVER_DOMAIN_REGEXP})(;gr={GRUU_ID_REGEXP})?;conf-id=({CONF_SHORT_ID_REGEXP})(;gr={GRUU_ID_REGEXP})?$"
 XPATH_FILTER_USER_ID_REGEXP = rf"info:users\/user\/@entity='(xcon-userid:{USER_ID_REGEXP})'"
 XPATHFILTER_TITLE_REGEXP = r"contains\(info:conference\-description\/info:subject,'(.*)'\)"
@@ -200,15 +200,16 @@ class FieldsUtils(object):
     # ------------------------------
 
     def getUserIDFromXCONUserID(self, xconUserID: str) -> str:
-        """
-        Get the user ID from an xcon user ID (e.g. xcon-userid:toto@example.com -> toto@example.com)
+        """Get the user ID from an xcon user ID (e.g. xcon-userid:toto@example.com -> toto@example.com)
 
-        Parameters:
-        - xconUserID: The xconUserID value
+        Args:
+            xconUserID (str): The xconUserID value
 
-        Return: The userID find in the xconUserID
+        Returns:
+            str: The userID find in the xconUserID
 
-        Raise: An HTTPException if the xconUserID format is incorrect
+        Raises:
+            HTTPException: If the xconUserID format is incorrect
         """
         matchingResult = re.match(XCON_USER_ID_REGEXP, xconUserID)
         if matchingResult is None:
@@ -240,6 +241,27 @@ class FieldsUtils(object):
                 detail=f"Could not extract the username from the XCON User ID value : '{xconUserID}'", status_code=400
             )
         return matchingResult.group(2)
+    
+    def getDomainFromXCONUserID(self, xconUserID: str) -> str:
+        """
+        Get the domain from an xcon user ID (e.g. xcon-userid:toto@example.com -> example.com)
+
+        Parameters:
+        - xconUserID: The xconUserID value
+
+        Return: The domain find in the xconUserID
+
+        Raise: An HTTPException if the xconUserID format is incorrect
+        """
+        matchingResult = re.match(XCON_USER_ID_REGEXP, xconUserID)
+        if matchingResult is None:
+            logger.warning(
+                f"Could not extract the domain in '{xconUserID}' using the regexp '{XCON_USER_ID_REGEXP}'"
+            )
+            raise HTTPException(
+                detail=f"Could not extract the domain from the XCON User ID value : '{xconUserID}'", status_code=400
+            )
+        return matchingResult.group(3)
 
     def getConfIDFromXCONObjID(self, xconObjID: str) -> str:
         """
@@ -396,6 +418,26 @@ class FieldsUtils(object):
                 detail=f"Could not extract the username from the SIP User URI : '{uri}'", status_code=400
             )
         return matchingResult.group(2)
+    
+    def getDomainFromSIPUserURI(self, uri: str) -> str:
+        """
+        Get the domain from a sip user URI (e.g. sip:myID@example.com -> example.com)
+
+        Parameters:
+        - uri: The sip uri of the user
+
+        Return: The domain find in the SIP user URI
+
+        Raise: An HTTPException if the SIP user URI format is incorrect
+        """
+        matchingResult = re.match(SIP_USER_URI_REGEXP, uri)
+        if matchingResult is None:
+            logger.warning(f"Could not extract a domain in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'")
+            raise HTTPException(
+                detail=f"Could not extract the domain from the SIP User URI : '{uri}'", status_code=400
+            )
+        return matchingResult.group(3)
+
 
     def getConfIDFromSIPConfURI(self, uri: str) -> str:
         """
@@ -666,3 +708,5 @@ class FieldsUtils(object):
                 detail=f"Could not extract a server domain from the conf ID value : '{xconObjID}'", status_code=400
             )
         return matchingResult.group(1)
+
+fieldsUtils = FieldsUtils(config)

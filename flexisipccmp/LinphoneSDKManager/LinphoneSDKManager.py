@@ -1,10 +1,10 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import linphone
 import os
 import logging
 from threading import Lock
-from flexisipccmp.Utils.ConfigUtils import AppConfig
+from flexisipccmp.Utils.ConfigUtils import config
 from flexisipccmp.LinphoneSDKManager.LinphoneCoreManager import SDKCoreManager
 
 logger = logging.getLogger(__name__)
@@ -22,7 +22,7 @@ class SDKManager:
     def __del__(self):
         logger.debug("Destroy SDK Manager")
 
-    def __init__(self, config: AppConfig):
+    def __init__(self):
         logger.info("Initialize a new SDKManager")
         self._factory = linphone.Factory.get()
         if config.conferenceServer.use_local_conference_database and config.conferenceServer.local_database_path:
@@ -31,7 +31,6 @@ class SDKManager:
         self._path = config.path
         self._started = False
         self._updated_by_remote = False
-        self._config = config
 
         # config_file = self._path + "/linphonerc"
         self._factory_config = self._factory.create_config(None)
@@ -41,11 +40,11 @@ class SDKManager:
             "conference_scheduling", "protocol", linphone.ConferenceSchedulerType.ConferenceSchedulerTypeDB
         )
         # Use an external mysql database
-        if self._config.conferenceServer.use_local_conference_database == False:
+        if config.conferenceServer.use_local_conference_database == False:
             self._factory_config.set_string(
                 "storage",
                 "uri",
-                self._config.conferenceServer.conference_database,
+                config.conferenceServer.conference_database,
             )
             self._factory_config.set_string("storage", "backend", "mysql")
         # Unbind some unused ports
@@ -56,12 +55,12 @@ class SDKManager:
 
         # Enable logs and choose where to store them (creates directory if needed)
         logger.debug("Set the logs")
-        logpath = self._config.flexisipCCMP.log_path
+        logpath = config.flexisipCCMP.log_path
         if not os.path.isdir(logpath):
             os.makedirs(logpath)
 
         self._factory.set_log_collection_path(logpath)
-        self._factory.enable_log_collection(linphone.LogCollectionStateEnabled)
+        self._factory.enable_log_collection(1) # TODO - change when fix
 
         # Enable Core's logging service, will be used to add logs to SDK log file
         self._logging_service = linphone.LoggingService.get()
@@ -97,7 +96,7 @@ class SDKManager:
         """
         logger.info(f"Create a new core manager with the key '{key}'")
         factory = self._factory
-        coreManager = SDKCoreManager(factory, self._factory_config, self._config)
+        coreManager = SDKCoreManager(factory, self._factory_config)
         self._coreManagerDict[key] = coreManager
         logger.info(f"New dict of core manager contains : {self._coreManagerDict.keys()}")
 

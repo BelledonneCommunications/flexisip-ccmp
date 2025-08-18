@@ -1,15 +1,15 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
+from unittest.mock import patch
 import pytest
 import requests_mock
-
-from flexisipccmp.Routers.dependencies import AuthenticatePayloadChecker
-from flexisipccmp.Utils.ConfigUtils import AppConfig, CCMPBackendConfig, ConferenceServerConfig, KeycloakConfig
+from flexisipccmp.Routers.Authentication.KeycloakAuth import KeycloakAuth
+from flexisipccmp.Utils.ConfigUtils import AppConfig, AuthenticationTypeEnum, CCMPBackendConfig, ConferenceServerConfig, KeycloakConfig
 
 config: AppConfig = AppConfig(
     path="",
     flexisipCCMP=CCMPBackendConfig(
-        enable_authentication=True,
+        auth_type=AuthenticationTypeEnum.Keycloak,
         log_path="",
         log_level=0,
         sdk_log_level=1,
@@ -24,6 +24,7 @@ config: AppConfig = AppConfig(
         local_database_path=None,
         conference_database="",
     ),
+    digest=None,
     keycloak=KeycloakConfig(
         server_url="https://keycloak.linphone.org:8443/",
         client_id="linphone",
@@ -34,6 +35,7 @@ config: AppConfig = AppConfig(
         audience="account",
     ),
 )
+
 
 # Valid until Wed Oct 14 2043 15:58:37 GMT+0200
 A_KEY = "MIIDXTCCAkWgAwIBAgIUb6w35A7mmnxYyBTstTV5VMOwq6swDQYJKoZIhvcNAQELBQAwPjELMAkGA1UEBhMCRlIxEzARBgNVBAgMClNvbWUtU3RhdGUxCzAJBgNVBAoMAkJDMQ0wCwYDVQQDDARURVNUMB4XDTI0MDgxNDEzNTgzN1oXDTQzMTAxNDEzNTgzN1owPjELMAkGA1UEBhMCRlIxEzARBgNVBAgMClNvbWUtU3RhdGUxCzAJBgNVBAoMAkJDMQ0wCwYDVQQDDARURVNUMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApxYlOacaRuYgTvU18k+QKlfmp/n+Qcjet3F0WI5SU/X6aQtl9YWusnx3ZzDwvhfnF50KLE58FtHLsRQstBD8M8NtKUK33qwWlV+TwQ5RZkVbbAkrpJN57YYgKER8XINFtqsn6Z+FlIOmBtjvEIW+s+1KuPqCqyy6Dx7llzCMSWKx8dRYU8vp/FYEIqjn3aG7dz/MhlJXkIMnzF4ZADzNUtbmOJt5UOMjpA/rRvuj2qBGNwPPe1q2IX7As7ECJq54X4J+l0XEn2KuuYE4Rp2iRHtgUEinVQzE/Lmu7rGWau0Y0dFZJQHKb8/Yc1f90fdFEAgGfe/dfVTSfVWYm9cEOQIDAQABo1MwUTAdBgNVHQ4EFgQUuayZQrYHMBQUhJ3iFrTMoW5ZzoowHwYDVR0jBBgwFoAUuayZQrYHMBQUhJ3iFrTMoW5ZzoowDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAaQ+nTObUPO9sEDfDhGD+3slWMxdGzrAkplVbdbEV/FHzk6ITZ1+V6X2J+IZmY/Ostn3vvlJ3HhWedQqRWistNC60mvVbiRgRpJK4uh3e9oOAtrVSSJweQ7roEoPIsXdxjCHN/foKt6/TBwsSQ/w3qaMCgREOQgA+8O1cpQJNeTe0EnpshQIzEvyBDZXDDQ4xUhj2kDlJGlhYz4sCdbcnnC/nLQwnkDO8F8I+JZwY64tvuGMfAU7xJvMR5D/njHw5UmOUkcbdqzUm3d8VFE2y6iFsfVCT3wYQXUlf4PPcJOYU2JctsqIA/zZDQUlDsjsoHOI/rXrv5m54seJO3jN2Fg=="
@@ -47,8 +49,8 @@ C_KEY = "MIIDiTCCAnGgAwIBAgIUS5ND3xGprsS0VfI+GvDcZvn0eIowDQYJKoZIhvcNAQELBQAwVDE
 # Valid until Thu Aug 15 2024 15:41:34 GMT+0200
 E_KEY = "MIIDiTCCAnGgAwIBAgIULKeCa1H06sP2PgE+GUbL/ftBdIcwDQYJKoZIhvcNAQELBQAwVDELMAkGA1UEBhMCQVUxEzARBgNVBAgMClNvbWUtU3RhdGUxITAfBgNVBAoMGEludGVybmV0IFdpZGdpdHMgUHR5IEx0ZDENMAsGA1UEAwwEVEVTVDAeFw0yNDA4MTQxMzQxMzRaFw0yNDA4MTUxMzQxMzRaMFQxCzAJBgNVBAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBXaWRnaXRzIFB0eSBMdGQxDTALBgNVBAMMBFRFU1QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCj7k7y3xCVD+ypWQjM+frdTA9t2w5huhVBvfLazN8Tosg2j6nZf8gsmloGZSInYxfmk7sbVhq2nr7yjG8PABh84rpjXFKJ0doBXoR3tWNBjAD76TLwZlT5jZW4IcZSI5PfPc+S0hd0miAWzNkFvFn2JHLBFFiKJAjzwZpRvW/Dx5I0JHXbHURfzFPhF9WjLnKPJACgX3vs3LGCmpqATkvRLrqgQrbRx0HVsjGAESbGsQhZrS+2ZbTzD3WUyDBk7ZmtiYC0Rf3W3QqogaolluRI8xNM3/mp13g4/kxUy/uSsfbExZ3WuYUYyZwzG3bg9zHf4YE6Ey1oya1BJ8GTih3RAgMBAAGjUzBRMB0GA1UdDgQWBBT/maAWzVvOhQGbhHHBGGjo4Y7/pzAfBgNVHSMEGDAWgBT/maAWzVvOhQGbhHHBGGjo4Y7/pzAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCXgGEovNHRq2i7+8OZtZ5FGgWf8728l35TxO0Xy4ykEmWIxN0wbNFFoHSaf7L3rXHwIxd9GWPPeLOoH+XakkuK9QctLrrs4awAcMlm7y223eebA9rgacLc+370ox6uM6ByzW/JTe6S3WfUj2bHonNHpP5nHDdTjR5j6SP2XEwu5Aby2jOZ3OqzLBq/5/H9xpmqV87ilo/og+Z1riEqDO7xKYNhqx443e6PfSlfgKvKl/waxb7VTqgJHbay3wTxNG+9k+Jwa7OF1VOUaqeLBUywSVphWSn1kkFQddKVj/xBnUlzCO0y6FZLOTH00sfQyBFyM7hArXeITz7RzeUsRef/"
 
-
-def test_AuthenticatePayloadChecker_new():
+@patch("flexisipccmp.Routers.Authentication.KeycloakAuth.config", config)
+def test_KeycloakAuth_new():
     """
     - Step 1: well_known empty
     - Step 2: well_known not a dict
@@ -58,65 +60,57 @@ def test_AuthenticatePayloadChecker_new():
     - Step 6: issuer not string
     - Step 7: Nominal case
     """
-
     # Step 1
     well_known = ""
-    AuthenticatePayloadChecker._instance = None
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
-            AuthenticatePayloadChecker(config)
+            KeycloakAuth()
 
     # Step 2
-    AuthenticatePayloadChecker._instance = None
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", text="toto")
         with pytest.raises(Exception):
-            AuthenticatePayloadChecker(config)
+            KeycloakAuth()
 
     # Step 3
-    AuthenticatePayloadChecker._instance = None
     well_known = {"issuer": "http://issuer.mock"}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
-            AuthenticatePayloadChecker(config)
+            KeycloakAuth()
 
     # Step 4
-    AuthenticatePayloadChecker._instance = None
     well_known = {"token_endpoint": ["http://token.mock"], "issuer": "http://issuer.mock"}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
-            AuthenticatePayloadChecker(config)
+            KeycloakAuth()
 
     # Step 5
-    AuthenticatePayloadChecker._instance = None
     well_known = {"token_endpoint": "http://token.mock"}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
-            AuthenticatePayloadChecker(config)
+            KeycloakAuth()
 
     # Step 6
-    AuthenticatePayloadChecker._instance = None
     well_known = {"token_endpoint": "http://token.mock", "issuer": {"url": "http://issuer.mock"}}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         with pytest.raises(Exception):
-            AuthenticatePayloadChecker(config)
+            KeycloakAuth()
 
     # Step 7
-    AuthenticatePayloadChecker._instance = None
     well_known = {"token_endpoint": "http://token.mock", "issuer": "http://issuer.mock"}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
-        authenticate = AuthenticatePayloadChecker(config)
-        assert authenticate._tokenURL == "http://token.mock"
-        assert authenticate._issuerURL == "http://issuer.mock"
+        keycloakAuth = KeycloakAuth()
+        assert keycloakAuth.tokenURL == "http://token.mock"
+        assert keycloakAuth.issuerURL == "http://issuer.mock"
 
-
-def test_AuthenticatePayloadChecker_updateCerts():
+@patch("flexisipccmp.Routers.Authentication.KeycloakAuth.config", config)
+def test_KeycloakAuth_updateCerts():
     """
     - Step 01: Certs not a dictionary
     - Step 02: Certs empty
@@ -137,137 +131,123 @@ def test_AuthenticatePayloadChecker_updateCerts():
     well_known = {"token_endpoint": "http://token.mock", "issuer": "http://issuer.mock"}
 
     # Step 1
-    AuthenticatePayloadChecker._instance = None
     certs = "toto"
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", text=certs)
-        authenticate = AuthenticatePayloadChecker(config)
+        keycloakAuth = KeycloakAuth()
         with pytest.raises(Exception):
-            authenticate.updateCerts()
+            keycloakAuth.updateCerts()
 
     # Step 2
-    AuthenticatePayloadChecker._instance = None
     certs = {}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
+        keycloakAuth = KeycloakAuth()
         with pytest.raises(Exception):
-            authenticate.updateCerts()
+            keycloakAuth.updateCerts()
 
     # Step 3
-    AuthenticatePayloadChecker._instance = None
     certs = {"toto": "tata"}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
+        keycloakAuth = KeycloakAuth()
         with pytest.raises(Exception):
-            authenticate.updateCerts()
+            keycloakAuth.updateCerts()
 
     # Step 4
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": {"tata": "tutu"}}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
+        keycloakAuth = KeycloakAuth()
         with pytest.raises(Exception):
-            authenticate.updateCerts()
+            keycloakAuth.updateCerts()
 
     # Step 5
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": ["test"]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 6
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"toto": "tata", "x5c": [A_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 7
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": ["aKID"], "x5c": [A_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 8
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "use": "sig"}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 9
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "x5c": A_KEY, "use": "sig"}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 10
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "x5c": [A_KEY]}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 11
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "x5c": [A_KEY], "use": "exp"}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 12
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "aKID", "x5c": ["a_key"], "use": "sig"}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 13
-    AuthenticatePayloadChecker._instance = None
     certs = {"keys": [{"kid": "eKID", "x5c": [E_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {}
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {}
 
     # Step 14
-    AuthenticatePayloadChecker._instance = None
     certs = {
         "keys": [
             {"kid": "aKID", "x5c": [A_KEY], "use": "sig"},
@@ -280,16 +260,17 @@ def test_AuthenticatePayloadChecker_updateCerts():
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/.well-known/openid-configuration", json=well_known)
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        authenticate = AuthenticatePayloadChecker(config)
-        authenticate.updateCerts()
-        assert authenticate._certs == {
+        keycloakAuth = KeycloakAuth()
+        keycloakAuth.updateCerts()
+        assert keycloakAuth.certs == {
             "aKID": A_KEY,
             "cKID": C_KEY,
         }
 
 
 @pytest.mark.asyncio
-async def test_AuthenticatePayloadChecker_getCertForKID():
+@patch("flexisipccmp.Routers.Authentication.KeycloakAuth.config", config)
+async def test_KeycloakAuth_getCertForKID():
     """
     - Step 1: Certs exist
     - Step 2: Certs not exist but exist when reload certs
@@ -297,9 +278,8 @@ async def test_AuthenticatePayloadChecker_getCertForKID():
     """
 
     # Step 1
-    AuthenticatePayloadChecker._instance = None
-    authenticate = AuthenticatePayloadChecker(config)
-    authenticate._certs = {
+    keycloakAuth = KeycloakAuth()
+    keycloakAuth.certs = {
         "aKID": A_KEY,
         "cKID": C_KEY,
     }
@@ -307,20 +287,19 @@ async def test_AuthenticatePayloadChecker_getCertForKID():
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         assert (
-            await authenticate.getCertForKID("cKID") == "-----BEGIN CERTIFICATE-----\n"
+            await keycloakAuth.getCertForKID("cKID") == "-----BEGIN CERTIFICATE-----\n"
             f"{C_KEY}"
             "\n-----END CERTIFICATE-----"
         )
-        assert authenticate._certs == {
+        assert keycloakAuth.certs == {
             "aKID": A_KEY,
             "cKID": C_KEY,
         }
 
     # Step 2
-    AuthenticatePayloadChecker._instance = None
-    authenticate = AuthenticatePayloadChecker(config)
-    authenticate.start()
-    authenticate._certs = {
+    keycloakAuth = KeycloakAuth()
+    keycloakAuth.start()
+    keycloakAuth.certs = {
         "aKID": A_KEY,
         "cKID": C_KEY,
     }
@@ -328,28 +307,27 @@ async def test_AuthenticatePayloadChecker_getCertForKID():
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
         assert (
-            await authenticate.getCertForKID("bKID") == "-----BEGIN CERTIFICATE-----\n"
+            await keycloakAuth.getCertForKID("bKID") == "-----BEGIN CERTIFICATE-----\n"
             f"{B_KEY}"
             "\n-----END CERTIFICATE-----"
         )
-        assert authenticate._certs == {
+        assert keycloakAuth.certs == {
             "bKID": B_KEY,
             "cKID": C_KEY,
         }
 
     # Step 3
-    AuthenticatePayloadChecker._instance = None
-    authenticate = AuthenticatePayloadChecker(config)
-    authenticate.start()
-    authenticate._certs = {
+    keycloakAuth = KeycloakAuth()
+    keycloakAuth.start()
+    keycloakAuth.certs = {
         "aKID": A_KEY,
         "cKID": C_KEY,
     }
     certs = {"keys": [{"kid": "bKID", "x5c": [B_KEY], "use": "sig"}, {"kid": "cKID", "x5c": [C_KEY], "use": "sig"}]}
     with requests_mock.Mocker() as m:
         m.get("https://keycloak.linphone.org:8443/realms/belledonne-communications/protocol/openid-connect/certs", json=certs)
-        assert await authenticate.getCertForKID("dKID") == None
-        assert authenticate._certs == {
+        assert await keycloakAuth.getCertForKID("dKID") == None
+        assert keycloakAuth.certs == {
             "bKID": B_KEY,
             "cKID": C_KEY,
         }

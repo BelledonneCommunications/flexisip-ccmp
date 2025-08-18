@@ -1,9 +1,8 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Union
 from fastapi import HTTPException
-from flexisipccmp.Utils.FieldsUtils import CONF_ID_REGEXP, USER_ID_REGEXP, FieldsUtils
-from flexisipccmp.Utils.ConfigUtils import AppConfig
+from flexisipccmp.Utils.FieldsUtils import CONF_ID_REGEXP, USER_ID_REGEXP, fieldsUtils
 from flexisipccmp.Conference.Conference import (
     ConferenceInfo,
     ConferenceInfoSummary,
@@ -39,7 +38,6 @@ async def createConference(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> ConferenceInfo:
     """
     Create a conference in the conference manager.
@@ -58,7 +56,6 @@ async def createConference(
     """
     logger.debug(f"Create a conference with confObjId='{confObjId}'; confUserId='{confUserId}'; confInfo={confInfo}")
     try:
-        fieldsUtils = FieldsUtils(config)
         # --- Check fields
         if confObjId is not None:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
@@ -132,7 +129,7 @@ async def createConference(
             return coreManager.createConferenceViaCloningDefaultBlueprint()
         elif confInfo is None and confObjId is not None:
             # Explicit cloning (existing conference or blueprint)
-            return coreManager.createConferenceViaExplicitCloning(confObjId)
+            return coreManager.createConferenceViaExplicitCloning()
         else:
             logger.warning(
                 f"Creation could not be performed with the combination of confObjId='{confObjId}' and confInfo='{confInfo}'"
@@ -148,7 +145,7 @@ async def createConference(
 
 
 def getConference(
-    confObjId: Union[str, None], confUserId: Union[str, None], coreManager: SDKCoreManager, config: AppConfig
+    confObjId: Union[str, None], confUserId: Union[str, None], coreManager: SDKCoreManager
 ) -> ConferenceInfo:
     """
     Get a conference from the conference manager
@@ -164,7 +161,6 @@ def getConference(
     Raise: HTTPException or Exception if action could not be performed successfully
     """
     logger.debug(f"Retrieve a conference with confObjId='{confObjId}'; confUserId='{confUserId}'")
-    fieldsUtils = FieldsUtils(config)
     try:
         # --- Check fields
         if confObjId is None:
@@ -207,7 +203,6 @@ async def deleteConference(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> None:
     """
     Delete a conference in the conference manager.
@@ -221,7 +216,6 @@ async def deleteConference(
     Raise: HTTPException or Exception if action could not be performed successfully
     """
     logger.debug(f"Delete a conference with confObjId='{confObjId}'; confUserId='{confUserId}'")
-    fieldsUtils = FieldsUtils(config)
     try:
         # --- Check fields
         if confObjId is None:
@@ -262,7 +256,6 @@ async def updateConference(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> ConferenceInfo:
     """
     Update a conference in the conference manager.
@@ -279,7 +272,6 @@ async def updateConference(
     Raise: HTTPException or Exception if action could not be performed successfully
     """
     logger.debug(f"Update a conference with confObjId='{confObjId}'; confUserId='{confUserId}'; confInfo={confInfo}")
-    fieldsUtils = FieldsUtils(config)
     try:
         # --- Check fields
         if confObjId is None:
@@ -321,7 +313,7 @@ async def updateConference(
         if confInfo.uri is not None:
             logger.warning("Could not change sip uri of a conference")
             raise HTTPException(
-                detail=f"Could not change sip uri of a conference",
+                detail="Could not change sip uri of a conference",
                 status_code=400,
             )
 
@@ -379,7 +371,6 @@ def getConferenceList(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> list[ConferenceInfoSummary]:
     """
     Retrieve the summary of all conference in the conference manager that match the filters
@@ -397,8 +388,6 @@ def getConferenceList(
     """
     logger.debug(f"Get all conference that match the filters {filters}")
     try:
-        fieldsUtils = FieldsUtils(config)
-
         # --- Check fields
         if confObjId is not None:
             logger.warning(ERROR_CONFOBJID_NOT_NULL)
@@ -435,7 +424,7 @@ def getConferenceList(
 
 
 def getConferenceUsersList(
-    confObjId: Union[str, None], confUserId: Union[str, None], coreManager: SDKCoreManager, config: AppConfig
+    confObjId: Union[str, None], confUserId: Union[str, None], coreManager: SDKCoreManager
 ) -> list[UserInfo]:
     """
     Retrieve the users information that are all in a conference
@@ -452,8 +441,6 @@ def getConferenceUsersList(
     """
     logger.debug(f"Retrieve the conference user list with confObjId='{confObjId}'; confUserId='{confUserId}'")
     try:
-        fieldsUtils = FieldsUtils(config)
-
         # --- Check fields
         if confObjId is None:
             logger.warning(ERROR_CONFOBJID_NULL)
@@ -496,7 +483,6 @@ async def updateConferenceUsersList(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> None:
     """
     Update the users information that are in a conference
@@ -514,7 +500,6 @@ async def updateConferenceUsersList(
         f"Update the conference user list with confObjId='{confObjId}'; confUserId='{confUserId}'; usersList={usersList}"
     )
     try:
-        fieldsUtils = FieldsUtils(config)
         # --- Check fields
         if confObjId is None:
             logger.warning(ERROR_CONFOBJID_NULL)
@@ -577,7 +562,6 @@ async def createConferenceUser(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> None:
     """
     Add a user in an existing conference
@@ -595,8 +579,6 @@ async def createConferenceUser(
         f"Create a conference user with confObjId='{confObjId}'; confUserId='{confUserId}'; userInfo={userInfo}"
     )
     try:
-        fieldsUtils = FieldsUtils(config)
-
         # --- Check fields
         if confObjId is None:
             logger.warning(ERROR_CONFOBJID_NULL)
@@ -664,7 +646,6 @@ def getConferenceUser(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> UserInfo:
     """
     Retrieve the user information that is in an existing conference
@@ -684,8 +665,6 @@ def getConferenceUser(
         f"Retrieve a conference user with confObjId='{confObjId}'; confUserId='{confUserId}'; userInfo={userInfo}"
     )
     try:
-        fieldsUtils = FieldsUtils(config)
-
         # --- Check fields
         if confObjId is None:
             logger.warning(ERROR_CONFOBJID_NULL)
@@ -743,7 +722,6 @@ async def updateConferenceUser(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> None:
     """
     Update the user information that is in an existing conference
@@ -761,8 +739,6 @@ async def updateConferenceUser(
         f"Update a conference user with confObjId='{confObjId}'; confUserId='{confUserId}'; userInfo={userInfo}"
     )
     try:
-        fieldsUtils = FieldsUtils(config)
-
         # --- Check fields
         if confObjId is None:
             logger.warning(ERROR_CONFOBJID_NULL)
@@ -812,7 +788,6 @@ async def deleteConferenceUser(
     confObjId: Union[str, None],
     confUserId: Union[str, None],
     coreManager: SDKCoreManager,
-    config: AppConfig,
 ) -> None:
     """
     Delete an user from an existing conference
@@ -830,8 +805,6 @@ async def deleteConferenceUser(
         f"Delete a conference user with confObjId='{confObjId}'; confUserId='{confUserId}'; userInfo={userInfo}"
     )
     try:
-        fieldsUtils = FieldsUtils(config)
-
         # --- Check fields
         if confObjId is None:
             logger.warning(ERROR_CONFOBJID_NULL)

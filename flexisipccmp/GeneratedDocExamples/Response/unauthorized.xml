@@ -5,7 +5,7 @@
 	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
 	<ccmpResponse
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-		<response-code>400</response-code>
-		<response-string>token sip_identity 'xcon-userid:ajorgensen_test_01@sip.linphone.org' does not match with the xcon confUserID 'xcon-userid:not_match@sip.linphone.org'</response-string>
+		<response-code>401</response-code>
+		<response-string>Unauthorized</response-string>
 	</ccmpResponse>
 </ccmp:ccmpResponse>

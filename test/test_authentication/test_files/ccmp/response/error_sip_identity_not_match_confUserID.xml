@@ -5,7 +5,8 @@
 	xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
 	<ccmpResponse
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-		<response-code>401</response-code>
-		<response-string>Authenticate failed</response-string>
+		<response-code>400</response-code>
+		<confUserID>xcon-userid:not_match@sip.linphone.org</confUserID>
+		<response-string>Invalid user authenticate with the user 'not_match@sip.linphone.org'</response-string>
 	</ccmpResponse>
 </ccmp:ccmpResponse>

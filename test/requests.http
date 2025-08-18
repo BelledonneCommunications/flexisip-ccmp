@@ -141,7 +141,7 @@ Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVj
 <ccmp:ccmpRequest xmlns:info="urn:ietf:params:xml:ns:conference-info" xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp" xmlns:xcon="urn:ietf:params:xml:ns:xcon-conference-info">
   <ccmpRequest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ccmp:ccmp-conf-request-message-type">
     <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
-    <confObjID>xcon:-v9.VCEz7x2e0-P51pc1yZ~9ozeB.PCdcHy.TWaBopG31F._5ocmJUXvIKBr.VNU@sip.linphone.org</confObjID>
+    <confObjID>xcon:mWXDTD9uNmy6-oKbiiUd7N7l8d_OyRAHpFTau2Zv8aNt4w4mkgDYE6Tgwvjt1x_l@sip.linphone.org</confObjID>
     <operation>delete</operation>
     <ccmp:confRequest/>
   </ccmpRequest>
@@ -228,7 +228,7 @@ Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVj
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:type="ccmp:ccmp-user-request-message-type">
         <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
-        <confObjID>xcon:tYs61zzvw8RFfcLDb90tk.1PhlxWZA8rebG3~M9ak.q5EODeW9j_7NVCCs2CZ4N4@sip.linphone.org</confObjID>
+        <confObjID>xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org</confObjID>
         <operation>retrieve</operation>
         <ccmp:userRequest/>
     </ccmpRequest>
@@ -308,7 +308,7 @@ Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJQTUVjVj
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:type="ccmp:ccmp-user-request-message-type">
         <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
-        <confObjID>xcon:-v9.VCEz7x2e0-P51pc1yZ~9ozeB.PCdcHy.TWaBopG31F._5ocmJUXvIKBr.VNU@sip.linphone.org</confObjID>
+        <confObjID>xcon:mWXDTD9uNmy6-oKbiiUd7N7l8d_OyRAHpFTau2Zv8aNt4w4mkgDYE6Tgwvjt1x_l@sip.linphone.org</confObjID>
         <operation>delete</operation>
         <ccmp:userRequest>
             <userInfo entity="xcon-userid:test_ccmp_alice@sip.linphone.org"/>

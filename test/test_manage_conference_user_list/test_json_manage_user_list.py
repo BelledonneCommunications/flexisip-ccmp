@@ -1,14 +1,14 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
-from flexisipccmp.main import app
+from test.utils import get_file_content_as_json_dict, get_valid_token
+from test.dependency import app_without_auth
 from fastapi.testclient import TestClient
-from test.utils import getFileContentAsJSONDict, getValidToken
 
 
 path = os.path.dirname(os.path.abspath(__file__))
 
-VALID_TOKEN = getValidToken()
+VALID_TOKEN = get_valid_token()
 
 VALID_HEADER = {
     "Authorization": f"Bearer {VALID_TOKEN}",
@@ -18,7 +18,9 @@ VALID_HEADER = {
 
 # --- File Path
 # JSON Request
-PATH_JSON_REQUEST_UPADTE_CONFERENCE_USER_LIST = "/test_files/json/request/update_conference_user_list.json"
+PATH_JSON_REQUEST_UPADTE_CONFERENCE_USER_LIST = (
+    "/test_files/json/request/update_conference_user_list.json"
+)
 # JSON Response
 PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_USER_LIST = (
     "/test_files/json/response/success_retrieve_conference_user_list.json"
@@ -30,11 +32,13 @@ PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_USER_LIST = (
 # --------------------------
 
 
-def test_JSON_retrieve_conference_user_list():
+def test_JSON_retrieve_conference_user_list(app_without_auth):
     """JSON: Retrieve a conference user list"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
-        expectedResponseBody = getFileContentAsJSONDict(path + PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_USER_LIST)
+        expectedResponseBody = get_file_content_as_json_dict(
+            path + PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_USER_LIST
+        )
         response = client.get(f"/json/conf/{confID}/users", headers=VALID_HEADER)
         assert response.status_code == 200
         assert response.json() == expectedResponseBody
@@ -45,10 +49,14 @@ def test_JSON_retrieve_conference_user_list():
 # --------------------------
 
 
-def test_JSON_update_conference_user_list():
+def test_JSON_update_conference_user_list(app_without_auth):
     """JSON: Retrieve a conference user list"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
-        requestBody = getFileContentAsJSONDict(path + PATH_JSON_REQUEST_UPADTE_CONFERENCE_USER_LIST)
-        response = client.patch(f"/json/conf/{confID}/users", headers=VALID_HEADER, json=requestBody)
+        requestBody = get_file_content_as_json_dict(
+            path + PATH_JSON_REQUEST_UPADTE_CONFERENCE_USER_LIST
+        )
+        response = client.patch(
+            f"/json/conf/{confID}/users", headers=VALID_HEADER, json=requestBody
+        )
         assert response.status_code == 200

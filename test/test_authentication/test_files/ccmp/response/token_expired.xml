@@ -7,5 +7,6 @@
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 		<response-code>401</response-code>
 		<response-string>Token is expired</response-string>
+		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 	</ccmpResponse>
 </ccmp:ccmpResponse>

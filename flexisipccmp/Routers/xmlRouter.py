@@ -1,32 +1,24 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
-import re
+import logging
 from io import BytesIO
-from typing import Annotated, Any, Sequence, Union
+from typing import Annotated, Callable, Sequence, Union
 from lxml import etree as LET
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, params
 from fastapi_utils.cbv import cbv
+from flexisipccmp.Routers.dependencies import check_ccmp_post_header
 from flexisipccmp.CCMPRequestManager.ccmpRequest import CCMPRequest, CCMPResponse
 from flexisipccmp.CCMPRequestManager.ccmpRequestManager import processCCMPRequest
-from flexisipccmp.Utils.FieldsUtils import FieldsUtils
-from flexisipccmp.Utils.ConfigUtils import AppConfig
 from flexisipccmp.LinphoneSDKManager.LinphoneSDKManager import SDKManager
-from flexisipccmp.Utils.XML_Checker import XMLChecker
 from flexisipccmp.customExceptions import HTTPCCMPException
-import logging
+from ..Utils.XML_Convertor import (
+    get_ccmp_request_from_request,
+    getXMLFromCCMPResponse,
+)
 
 logger = logging.getLogger(__name__)
 
-
-from flexisipccmp.Routers.dependencies import (
-    AuthenticatePayloadChecker,
-    check_ccmp_post_header,
-)
-from ..Utils.XML_Convertor import (
-    getCCMPRequestFromXML,
-    getXMLFromCCMPResponse,
-)
 
 router = APIRouter()
 
@@ -42,15 +34,13 @@ class XMLRouter:
     It need a SDKManager to contact the linphone sdk when a request is received.
     """
 
-    CONF_USER_ID_DOC_DESCRIPTION = (
-        "- confUserID: Your xcon user id (replace 'sip:' in your sip address by 'xcon-userid:')"
-    )
-    CONF_VERSION_DOC_DESCRIPTION = (
-        "- version: Version of the conference - Not used for the moment (automatically set to '1')"
-    )
+    CONF_USER_ID_DOC_DESCRIPTION = "- confUserID: Your xcon user id (replace 'sip:' in your sip address by 'xcon-userid:')"
+    CONF_VERSION_DOC_DESCRIPTION = "- version: Version of the conference - Not used for the moment (automatically set to '1')"
 
     def __init__(
-        self, sdkManager: SDKManager, config: AppConfig, authenticatePayloadChecker: Union[AuthenticatePayloadChecker, None]
+        self,
+        sdkManager: SDKManager,
+        auth_dependency: Callable[[], Union[tuple[str], None]],
     ):
         path = os.path.dirname(os.path.abspath(__file__))
         logger.debug("Create a new XML Router")
@@ -60,72 +50,158 @@ class XMLRouter:
         dependencies: Sequence[params.Depends] = [Depends(check_ccmp_post_header)]
         router.dependencies = dependencies
 
-        fieldsUtils = FieldsUtils(config)
-
-        self._authenticatePayloadChecker = authenticatePayloadChecker
-
         # Load Request Examples
-        with open(path + "/../GeneratedDocExamples/Request/retrieve_conference.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/retrieve_conference.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/create_conference.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/create_conference.xml",
+            encoding="utf-8",
+        ) as f:
             createConfEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/delete_conference.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/delete_conference.xml",
+            encoding="utf-8",
+        ) as f:
             deleteConfEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/update_conference.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/update_conference.xml",
+            encoding="utf-8",
+        ) as f:
             updateConfEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/retrieve_conference_list.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/retrieve_conference_list.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfListTitleUserEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/retrieve_conference_user_himself.xml") as f:
+        with open(
+            path
+            + "/../GeneratedDocExamples/Request/retrieve_conference_user_himself.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfUserHimselfEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/retrieve_conference_user_other.xml") as f:
+        with open(
+            path
+            + "/../GeneratedDocExamples/Request/retrieve_conference_user_other.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfUserOtherEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/create_conference_user.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/create_conference_user.xml",
+            encoding="utf-8",
+        ) as f:
             createConfUserEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/delete_conference_user.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/delete_conference_user.xml",
+            encoding="utf-8",
+        ) as f:
             removeConfUserEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/update_conference_user.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/update_conference_user.xml",
+            encoding="utf-8",
+        ) as f:
             updateConfUserEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/retrieve_conference_user_list.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/retrieve_conference_user_list.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfUserListEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Request/update_conference_user_list.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Request/update_conference_user_list.xml",
+            encoding="utf-8",
+        ) as f:
             updateConfUserListEx = f.read()
 
         # Load Response Examples
-        with open(path + "/../GeneratedDocExamples/Response/authenticate_failed.xml") as f:
-            authFailedEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/internal_server_error.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/unauthorized.xml",
+            encoding="utf-8",
+        ) as f:
+            unauthorizedEx = f.read()
+        with open(
+            path + "/../GeneratedDocExamples/Response/internal_server_error.xml",
+            encoding="utf-8",
+        ) as f:
             intServerErrEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/forbidden.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/forbidden.xml", encoding="utf-8"
+        ) as f:
             forbiddenEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/not_implemented.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/not_implemented.xml",
+            encoding="utf-8",
+        ) as f:
             notImplementedEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/not_found.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/not_found.xml", encoding="utf-8"
+        ) as f:
             notFoundEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/not_allowed.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/not_allowed.xml", encoding="utf-8"
+        ) as f:
             notAllowedEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/validation_error.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/validation_error.xml",
+            encoding="utf-8",
+        ) as f:
             validationErrEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/retrieve_conference.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/retrieve_conference.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/create_conference.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/create_conference.xml",
+            encoding="utf-8",
+        ) as f:
             createConfSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/delete_conference.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/delete_conference.xml",
+            encoding="utf-8",
+        ) as f:
             deleteConfSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/update_conference.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/update_conference.xml",
+            encoding="utf-8",
+        ) as f:
             updateConfSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/retrieve_conference_list.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/retrieve_conference_list.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfListTitleUserSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/retrieve_conference_user.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/retrieve_conference_user.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfUserSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/create_conference_user.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/create_conference_user.xml",
+            encoding="utf-8",
+        ) as f:
             createConfUserSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/delete_conference_user.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/delete_conference_user.xml",
+            encoding="utf-8",
+        ) as f:
             removeConfUserSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/update_conference_user.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/update_conference_user.xml",
+            encoding="utf-8",
+        ) as f:
             updateConfUserSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/retrieve_conference_user_list.xml") as f:
+        with open(
+            path
+            + "/../GeneratedDocExamples/Response/retrieve_conference_user_list.xml",
+            encoding="utf-8",
+        ) as f:
             retrieveConfUserListSucEx = f.read()
-        with open(path + "/../GeneratedDocExamples/Response/update_conference_user_list.xml") as f:
+        with open(
+            path + "/../GeneratedDocExamples/Response/update_conference_user_list.xml",
+            encoding="utf-8",
+        ) as f:
             updateConfUserListSucEx = f.read()
 
         # Unique road for an ccmp xml request
@@ -272,7 +348,7 @@ class XMLRouter:
                     "description": "Authenticate failed",
                     "content": {
                         "application/ccmp+xml": {
-                            "example": authFailedEx,
+                            "example": unauthorizedEx,
                             "schema": {
                                 "type": "object",
                                 "format": "xml",
@@ -489,103 +565,72 @@ class XMLRouter:
         )
         async def all_ccmp_request(
             request: Request,
-            token: Annotated[
-                Union[dict[Any, Any], None],
-                Depends(
-                    self._authenticatePayloadChecker.get_authenticate_payload(True)
-                    if self._authenticatePayloadChecker
-                    else lambda: None
-                ),
+            user_auth_info: Annotated[
+                Union[tuple[str], None],
+                Depends(auth_dependency),
             ],
         ):
-            logger.info(f"CCMP request from '{request.client}' to '{request.url}'")
+            logger.info("CCMP request from '%s' to '%s'", request.client, request.url)
             ccmpRequest: Union[CCMPRequest, None] = None
             try:
-                # --- Get body content
-                body = await request.body()
-                logger.info(f"Request body : {body}")
-                body = re.sub(r"<\?xml.*\?>", "", body.decode("utf-8"))
-
-                try:
-                    ccmpRequestXML = LET.fromstring(body)
-                except Exception as e:
-                    logger.warning(f"The request body could not be converted to an lxml.etree element, {e}")
-                    raise HTTPCCMPException(
-                        detail="Could not convert request body to a valid xml element", status_code=422
-                    )
-
-                # --- Check request with XSD Schema
-                xmlChecker = XMLChecker()
-                checkXMLRequest = xmlChecker.check_xml_etree(ccmpRequestXML)
-                if not checkXMLRequest[0]:
-                    logger.warning(f"XML does not satisfy the the XSD schema. Errors : {checkXMLRequest[1]}")
-                    raise HTTPCCMPException(
-                        detail=f"XML in the body request is not a validate CCMP (cf RFC6503):\n {checkXMLRequest[1]}",
-                        status_code=400,
-                    )
-
                 # --- Process the request and get the response
-                ccmpRequest = getCCMPRequestFromXML(ccmpRequestXML, config)
-
-                # --- Check the sip identity of the token with the confUserID
-                if config.flexisipCCMP.enable_authentication and config.keycloak:
-                    if token is None:
-                        logger.warning(
-                            "Could not check token sip identity with confUserID : Authentication is activated but token is None"
-                        )
-                        raise HTTPCCMPException(
-                            detail="Internal error while checking authentication",
-                            status_code=500,
-                        )
-                    token_userID = fieldsUtils.createXCONUserIDFromSIPUserURI(
-                        str(token.get(config.keycloak.sip_id_clim))
-                    )
-                    if ccmpRequest.confUserId and ccmpRequest.confUserId != token_userID:
-                        logger.warning(
-                            f"token {config.keycloak.sip_id_clim} '{token_userID}' does not match with the xcon confUserID '{ccmpRequest.confUserId}'"
-                        )
-                        raise HTTPCCMPException(
-                            detail=f"token {config.keycloak.sip_id_clim} '{token_userID}' does not match with the xcon confUserID '{ccmpRequest.confUserId}'",
-                            status_code=400,
-                        )
+                ccmpRequest = await get_ccmp_request_from_request(request)
 
                 coreManager = self._sdkManager.getCoreManager("coreManager")
-                response: CCMPResponse = await processCCMPRequest(ccmpRequest, coreManager, config)
+                response: CCMPResponse = await processCCMPRequest(
+                    ccmpRequest, coreManager
+                )
                 logger.info("Generate XML Response")
-                ccmpResponseXML = getXMLFromCCMPResponse(response, config)
+                ccmpResponseXML = getXMLFromCCMPResponse(response)
 
                 # --- Check response with XSD Schema
-                checkXMLResponse = xmlChecker.check_xml_etree(ccmpRequestXML)
-                if not checkXMLResponse[0]:
-                    logger.warning(
-                        f"The XML response generated does not satisfy the XSD schema. Errors: {checkXMLResponse[1]}"
-                    )
-                    raise HTTPCCMPException(
-                        detail=f"XML response generated is not a validate CCMP",
-                        status_code=500,
-                    )
+                # TODO - Resolve in CCMP-49
+                # checkXMLResponse = xmlChecker.check_xml_etree(ccmpResponseXML)
+                # if not checkXMLResponse[0]:
+                #     logger.warning(
+                #         f"The XML response generated does not satisfy the XSD schema. Errors: {checkXMLResponse[1]}"
+                #     )
+                #     raise HTTPCCMPException(
+                #         detail="XML response generated is not a validate CCMP",
+                #         status_code=500,
+                #     )
 
                 # --- Encode the XML into a string and return the response
                 f = BytesIO()
                 et = LET.ElementTree(ccmpResponseXML)
                 et.write(f, encoding="utf-8", xml_declaration=True, pretty_print=True)
                 returnBody = f.getvalue().decode()
-                logger.info(f"Respond with a {response.responseCode} status. Body : {returnBody}")
+                logger.info(
+                    "Respond with a %s status. Body : %s",
+                    response.responseCode,
+                    returnBody,
+                )
                 return Response(content=returnBody, status_code=response.responseCode)
             except HTTPCCMPException as e:
                 raise e
             except Exception as e:
                 confUserId = (
-                    ccmpRequest.confUserId if ccmpRequest is not None and ccmpRequest.confUserId is not None else ""
+                    ccmpRequest.confUserId
+                    if ccmpRequest is not None and ccmpRequest.confUserId is not None
+                    else ""
                 )
                 operation = (
-                    ccmpRequest.operation if ccmpRequest is not None and ccmpRequest.operation is not None else None
+                    ccmpRequest.operation
+                    if ccmpRequest is not None and ccmpRequest.operation is not None
+                    else None
                 )
                 confObjId = (
-                    ccmpRequest.confObjId if ccmpRequest is not None and ccmpRequest.confObjId is not None else None
+                    ccmpRequest.confObjId
+                    if ccmpRequest is not None and ccmpRequest.confObjId is not None
+                    else None
                 )
                 status_code = e.status_code if isinstance(e, HTTPException) else 500
-                detail = e.detail if isinstance(e, HTTPException) else "Internal Server Error"
+                logger.error(e)
+                detail = (
+                    e.detail
+                    if isinstance(e, HTTPException)
+                    else "Internal Server Error"
+                )
                 ccmpResponse = CCMPResponse(
                     confUserID=confUserId,
                     responseCode=status_code,
@@ -594,4 +639,4 @@ class XMLRouter:
                     operation=operation,
                     confObjID=confObjId,
                 )
-                raise HTTPCCMPException(status_code, ccmpResponse)
+                raise HTTPCCMPException(status_code, ccmpResponse) from e

@@ -7,5 +7,6 @@
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 		<response-code>401</response-code>
 		<response-string>Invalid header string: 'utf-8' codec can't decode byte 0x88 in position 6: invalid start byte</response-string>
+		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 	</ccmpResponse>
 </ccmp:ccmpResponse>

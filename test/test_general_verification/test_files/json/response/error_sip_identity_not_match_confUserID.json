@@ -1,3 +1,0 @@
-{
-	"detail": "token sip_identity 'xcon-userid:ajorgensen_test_01@sip.linphone.org' does not match with the header confUserID 'xcon-userid:not_match@sip.linphone.org'"
-}

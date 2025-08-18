@@ -1,18 +1,18 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
-from fastapi.testclient import TestClient
-from flexisipccmp.main import app
 from test.utils import (
-    compareTwoXMLStr,
-    getFileContentAsString,
-    getValidToken,
+    compare_two_xml_str,
+    get_file_content_as_string,
+    get_valid_token
 )
+from test.dependency import app_without_auth
+from fastapi.testclient import TestClient
 
 
 path = os.path.dirname(os.path.abspath(__file__))
 
-VALID_TOKEN = getValidToken()
+VALID_TOKEN = get_valid_token()
 
 VALID_HEADER = {
     "Authorization": f"Bearer {VALID_TOKEN}",
@@ -21,8 +21,8 @@ VALID_HEADER = {
 
 # --- File Path
 # Common
-PATH_CCMP_REQUEST_CREATE_CONFERENCE_OTHER_USER = "/../common/request/create_conference_other_user.xml"
-PATH_CCMP_REQUEST_CREATE_CONFERENCE = "/../common/request/create_conference.xml"
+PATH_CCMP_REQUEST_CREATE_CONFERENCE_OTHER_USER = "/../common/ccmp/request/create_conference_other_user.xml"
+PATH_CCMP_REQUEST_CREATE_CONFERENCE = "/../common/ccmp/request/create_conference.xml"
 
 # XML Request
 PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_WITHOUT_USERINFO = (
@@ -122,199 +122,199 @@ PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_USERINFO_INVALID = (
 # --- Himself
 
 
-def test_CCMP_add_user_himself_without_userinfo():
+def test_CCMP_add_user_himself_without_userinfo(app_without_auth):
     """CCMP: Add user himself in a conference without userInfo"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_WITHOUT_USERINFO)
-        expectedResult = getFileContentAsString(
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_WITHOUT_USERINFO)
+        expectedResult = get_file_content_as_string(
             path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_HIMSELF_WITHOUT_USERINFO
         )
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 400
 
 
-def test_CCMP_add_user_himself_with_userinfo():
+def test_CCMP_add_user_himself_with_userinfo(app_without_auth):
     """CCMP: Add user himself with userinfo in a conference"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_WITH_USERINFO)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_HIMSELF_WITH_USERINFO)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_WITH_USERINFO)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_HIMSELF_WITH_USERINFO)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 400
 
 
-def test_CCMP_add_user_himself_already_in_conference():
+def test_CCMP_add_user_himself_already_in_conference(app_without_auth):
     """CCMP: Add user himself but user already exist in conference"""
-    with TestClient(app) as client:
-        deleteRequestBody = getFileContentAsString(
+    with TestClient(app_without_auth) as client:
+        deleteRequestBody = get_file_content_as_string(
             path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_ALREADY_IN_CONFERENCE
         )
-        expectedResponseBody = getFileContentAsString(
+        expectedResponseBody = get_file_content_as_string(
             path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_HIMSELF_ALREADY_IN_CONFERENCE
         )
         # Test the create request
         response = client.post("/xml", headers=VALID_HEADER, content=deleteRequestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 400
 
 
-def test_CCMP_add_user_himself_conference_not_exist():
+def test_CCMP_add_user_himself_conference_not_exist(app_without_auth):
     """CCMP: Add user himself in a conference that does not exist"""
-    with TestClient(app) as client:
-        deleteRequestBody = getFileContentAsString(
+    with TestClient(app_without_auth) as client:
+        deleteRequestBody = get_file_content_as_string(
             path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_CONFERENCE_NOT_EXIST
         )
-        expectedResponseBody = getFileContentAsString(
+        expectedResponseBody = get_file_content_as_string(
             path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_HIMSELF_CONFERENCE_NOT_EXIST
         )
         # Test the create request
         response = client.post("/xml", headers=VALID_HEADER, content=deleteRequestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 400
 
 
 # --- Other
 
 
-def test_CCMP_add_other_user():
+def test_CCMP_add_other_user(app_without_auth):
     """CCMP: Add other user in a conference"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER)
 
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 200
 
 
-def test_CCMP_add_other_user_already_in_conference():
+def test_CCMP_add_other_user_already_in_conference(app_without_auth):
     """CCMP: Add other user that is already in the conference"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(
+        requestBody = get_file_content_as_string(
             path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_ALREADY_IN_CONFERENCE
         )
-        expectedResult = getFileContentAsString(
+        expectedResult = get_file_content_as_string(
             path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER_ALREADY_IN_CONFERENCE
         )
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 400
 
 
-def test_CCMP_add_other_user_not_exist():
+def test_CCMP_add_other_user_not_exist(app_without_auth):
     """CCMP: Add other user in a conference but user does not exist"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_USER_NOT_EXIST)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER_USER_NOT_EXIST)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_USER_NOT_EXIST)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER_USER_NOT_EXIST)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 200
 
 
-def test_CCMP_add_other_user_not_allowed():
+def test_CCMP_add_other_user_not_allowed(app_without_auth):
     """CCMP: Add other user in a conference but user is not allowed to perform this action"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_UNALLOWED)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER_UNALLOWED)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_UNALLOWED)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER_UNALLOWED)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 426
 
 
-def test_CCMP_add_other_user_conference_not_exist():
+def test_CCMP_add_other_user_conference_not_exist(app_without_auth):
     """CCMP: Add other user in a conference that does not exist"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_CONFERENCE_NOT_EXIST)
-        expectedResult = getFileContentAsString(
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_CONFERENCE_NOT_EXIST)
+        expectedResult = get_file_content_as_string(
             path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER_CONFERENCE_NOT_EXIST
         )
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 404
 
 
 # --- Himself without xcon-id
 
 
-def test_CCMP_add_user_himself_unknown():
+def test_CCMP_add_user_himself_unknown(app_without_auth):
     """CCMP: Add user himself in a conference but no userId is specified"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_UNKNOWN)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_HIMSELF_UNKNOWN)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_UNKNOWN)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_HIMSELF_UNKNOWN)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 400
 
 
-def test_CCMP_add_user_himself_unknown_no_userinfo():
+def test_CCMP_add_user_himself_unknown_no_userinfo(app_without_auth):
     """CCMP: Add user himself in a conference but no userId and user info are specified"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(
+        requestBody = get_file_content_as_string(
             path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_HIMSELF_UNKNOWN_NO_USERINFO
         )
-        expectedResult = getFileContentAsString(
+        expectedResult = get_file_content_as_string(
             path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_HIMSELF_UNKNOWN_NO_USERINFO
         )
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 400
 
 
 # --- Other unknown xcon-id
 
 
-def test_CCMP_add_user_other_unknown_xconuserid():
+def test_CCMP_add_user_other_unknown_xconuserid(app_without_auth):
     """CCMP: Add other user but xcon-userid is unknown"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_UNKNOWN)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER_UNKNOWN)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_OTHER_UNKNOWN)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_OTHER_UNKNOWN)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 400
 
 
 # --- Global
 
 
-def test_CCMP_add_user_no_confid():
+def test_CCMP_add_user_no_confid(app_without_auth):
     """CCMP: Add user to a conference but confid is missing"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_NO_CONFID)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_NO_CONFID)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_NO_CONFID)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_NO_CONFID)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 400
 
 
-def test_CCMP_add_user_confinfo_invalid():
+def test_CCMP_add_user_confinfo_invalid(app_without_auth):
     """CCMP: Add user to a conference but userinfo is invalid"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_USERINFO_INVALID)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_USERINFO_INVALID)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_USERINFO_INVALID)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_USERINFO_INVALID)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 400
 
 
-def test_CCMP_add_user_conference_in_the_past():
+def test_CCMP_add_user_conference_in_the_past(app_without_auth):
     """CCMP: Add user to a past conference"""
-    with TestClient(app) as client:
+    with TestClient(app_without_auth) as client:
         # Create the conference user
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_CONFERENCE_IN_PAST)
-        expectedResult = getFileContentAsString(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_CONFERENCE_IN_PAST)
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_CREATE_CONFERENCE_USER_CONFERENCE_IN_PAST)
+        expectedResult = get_file_content_as_string(path + PATH_CCMP_RESPONSE_CREATE_CONFERENCE_USER_CONFERENCE_IN_PAST)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResult)
+        assert compare_two_xml_str(response.text, expectedResult)
         assert response.status_code == 200
