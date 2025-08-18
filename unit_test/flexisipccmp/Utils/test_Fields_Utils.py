@@ -1,4 +1,4 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
 
@@ -10,7 +10,7 @@ from flexisipccmp.Utils.FieldsUtils import FieldsUtils
 config: AppConfig = AppConfig(
     path="",
     flexisipCCMP=CCMPBackendConfig(
-        enable_authentication=True,
+        auth_type="keycloak",
         log_path="",
         log_level=0,
         sdk_log_level=1,
@@ -25,6 +25,7 @@ config: AppConfig = AppConfig(
         local_database_path=None,
         use_local_conference_database=True,
     ),
+    digest=None,
     keycloak=None,
 )
 
@@ -36,6 +37,9 @@ def initialize_Fieldsutils(request):
     FieldsUtils._instance = None
     fieldsUtils = FieldsUtils(config)
 
+# ------------------------------
+# ------------ Check -----------
+# ------------------------------
 
 def test_checkUserID():
     # Case 1
@@ -378,6 +382,9 @@ def test_isAutoGenerateUserID():
     value = "auto_generate_01@example.com"
     assert fieldsUtils.isAutoGenerateUserID(value) == False
 
+# ------------------------------
+# ------------ XCON ------------
+# ------------------------------
 
 def test_isAutoGenerateXCONObjID():
     # Case 1
@@ -435,6 +442,13 @@ def test_getUsernameFromXCONUserID():
     xcon_user_id = "xcon-userid:user%20id@example.com"
     assert fieldsUtils.getUsernameFromXCONUserID(xcon_user_id) == "user%20id"
 
+def test_getDomainFromXCONUserID():
+    xcon_user_id = "xcon-userid:user_id@example.com"
+    assert fieldsUtils.getDomainFromXCONUserID(xcon_user_id) == "example.com"
+
+    xcon_user_id = "xcon-userid:user%20id@example.com"
+    assert fieldsUtils.getDomainFromXCONUserID(xcon_user_id) == "example.com"
+
 
 def test_getConfIDFromXCONObjID():
     xcon_obj_id = "xcon:confID@example.com"
@@ -455,6 +469,9 @@ def test_createXCONObjIDFromConfID():
     conf_id = "confID@example.com"
     assert fieldsUtils.createXCONObjIDFromConfID(conf_id) == "xcon:confID@example.com"
 
+# ------------------------------
+# ------------- SIP ------------
+# ------------------------------
 
 def test_getUserIDFromSIPUserURI():
     # Case 1
@@ -474,6 +491,15 @@ def test_getUsernameFromSIPUserURI():
     # Case 2
     sip_uri = "sip:test_ccmp_02@sip.linphone.org;gr=urn:uuid:0ee3f37f-6df2-0071-bb9a-a4e24be30135"
     assert fieldsUtils.getUsernameFromSIPUserURI(sip_uri) == "test_ccmp_02"
+
+def test_getDomainFromSIPUserURI():
+    # Case 1
+    sip_uri = "sip:test_ccmp_01@sip.linphone.org"
+    assert fieldsUtils.getDomainFromSIPUserURI(sip_uri) == "sip.linphone.org"
+
+    # Case 2
+    sip_uri = "sip:test_ccmp_02@sip.linphone.org;gr=urn:uuid:0ee3f37f-6df2-0071-bb9a-a4e24be30135"
+    assert fieldsUtils.getDomainFromSIPUserURI(sip_uri) == "sip.linphone.org"
 
 
 def test_getConfIDFromSIPConfURI():
@@ -498,6 +524,9 @@ def test_createSIPUserURIFromUserID():
     user_id = "user_id@example.com"
     assert fieldsUtils.createSIPUserURIFromUserID(user_id) == "sip:user_id@example.com"
 
+# ------------------------------
+# ------------ XPATH -----------
+# ------------------------------
 
 def test_getConferenceFiltersFromXpathFilter():
 
@@ -519,6 +548,9 @@ def test_getConferenceFiltersFromXpathFilter():
     assert filters.searchTitle == "second test"
     assert filters.searchUserId == "xcon-userid:test_ccmp_alice@sip.linphone.org"
 
+# ------------------------------
+# ------------ SHORT -----------
+# ------------------------------
 
 def test_getUsernameFromUserID():
     user_id = "user_id@example.com"

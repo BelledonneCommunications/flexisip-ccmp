@@ -14,6 +14,7 @@ bind = ["[::]:3333"]
 
 # workers : The number of worker processes for handling requests
 # possible to use calc like `workers = multiprocessing.cpu_count() * 2 + 1`
+# Do not use multiple workers if auth_type=digest
 workers = 1
 
 # worker_class : The type of workers to use

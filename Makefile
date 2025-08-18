@@ -40,7 +40,7 @@ package-common:
 
 	# CCMP
 	find flexisipccmp -name '*.py' -exec cp --parents -prv '{}' '$(OUTPUT_DIR)/flexisip-ccmp/' ';'
-	sed -i '/configPath =.*/c\configPath ="\/etc/flexisip-ccmp"' $(OUTPUT_DIR)/flexisip-ccmp/flexisipccmp/main.py
+	sed -i '/configPath =.*/c\configPath ="\/etc/flexisip-ccmp"' $(OUTPUT_DIR)/flexisip-ccmp/flexisipccmp/Utils/ConfigUtils.py
 	find flexisipccmp -name '*.xml' -exec cp --parents -prv '{}' '$(OUTPUT_DIR)/flexisip-ccmp/' ';'
 	cp -R flexisipCCMP.conf.run $(OUTPUT_DIR)/flexisip-ccmp/flexisipCCMP.conf
 	cp -R --parents xml_schema/* $(OUTPUT_DIR)/flexisip-ccmp/

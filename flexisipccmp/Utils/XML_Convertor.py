@@ -1,10 +1,11 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import datetime
+import re
 from typing import Union
 import icalendar
 import logging
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from lxml import etree as LET
 from flexisipccmp.CCMPRequestManager.ccmpRequest import (
     CCMPOperation,
@@ -14,8 +15,7 @@ from flexisipccmp.CCMPRequestManager.ccmpRequest import (
     CCMPRequestTypeAttribute,
     CCMPResponseTypeAttribute,
 )
-from flexisipccmp.Utils.FieldsUtils import FieldsUtils
-from flexisipccmp.Utils.ConfigUtils import AppConfig
+from flexisipccmp.Utils.FieldsUtils import fieldsUtils
 from flexisipccmp.Conference.Conference import (
     ConferenceInfo,
     ConferenceInfoSummary,
@@ -23,6 +23,8 @@ from flexisipccmp.Conference.Conference import (
     UserInfo,
     ParticipantRole,
 )
+from flexisipccmp.Utils.XML_Checker import XMLChecker
+from flexisipccmp.customExceptions import HTTPCCMPException
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +39,7 @@ XSI_NAMESPACE = "http://www.w3.org/2001/XMLSchema-instance"
 # -------------------------------------
 
 
-def participantInfoToXML(participantInfo: UserInfo, config: AppConfig) -> LET._Element:
+def participantInfoToXML(participantInfo: UserInfo) -> LET._Element:
     """
     Convert and return a XML following the CCMP representation from a participantInfo element
 
@@ -67,7 +69,7 @@ def participantInfoToXML(participantInfo: UserInfo, config: AppConfig) -> LET._E
     return userElement
 
 
-def XMLToUserInfo(xml: LET._Element, config: AppConfig) -> UserInfo:
+def XMLToUserInfo(xml: LET._Element) -> UserInfo:
     """
     Convert and return a UserInfo using the information in a XML following the CCMP representation
     Raise a HTTPException if the conversion has failed
@@ -111,7 +113,7 @@ def XMLToUserInfo(xml: LET._Element, config: AppConfig) -> UserInfo:
 # -------------------------------------
 
 
-def participantsInfoToXML(participantsInfo: list[UserInfo], config: AppConfig) -> LET._Element:
+def participantsInfoToXML(participantsInfo: list[UserInfo]) -> LET._Element:
     """
     Convert and return a XML following the CCMP representation from a list of participantInfo element
 
@@ -135,12 +137,12 @@ def participantsInfoToXML(participantsInfo: list[UserInfo], config: AppConfig) -
             )
 
         # Create the user in users
-        usersElement.append(participantInfoToXML(user, config))
+        usersElement.append(participantInfoToXML(user))
 
     return usersElement
 
 
-def XMLToUsersInfo(xml: LET._Element, config: AppConfig) -> list[UserInfo]:
+def XMLToUsersInfo(xml: LET._Element) -> list[UserInfo]:
     """
     Convert and return a list of UserInfo using the information in a XML following the CCMP representation
     Raise a HTTPException if the conversion has failed
@@ -151,7 +153,6 @@ def XMLToUsersInfo(xml: LET._Element, config: AppConfig) -> list[UserInfo]:
 
     Return: A list of UserInfo object
     """
-    fieldsUtils = FieldsUtils(config)
     # Find allowed participant list
     confAllowedUsersListElement = findUniqueXMLNotNullElement(xml, f"{{{XCON_NAMESPACE}}}allowed-users-list")
     confAllowedUsersListTargetElements = confAllowedUsersListElement.findall(f"{{{XCON_NAMESPACE}}}target")
@@ -162,7 +163,7 @@ def XMLToUsersInfo(xml: LET._Element, config: AppConfig) -> list[UserInfo]:
     # Generate the list of participant
     userElements = xml.findall("user")
     for userElement in userElements:
-        participantInfo = XMLToUserInfo(userElement, config)
+        participantInfo = XMLToUserInfo(userElement)
         participantsInfoDict[participantInfo.id] = participantInfo
     # Update the role and add other users if needed
     for target in confAllowedUsersListTargetElements:
@@ -194,7 +195,7 @@ def XMLToUsersInfo(xml: LET._Element, config: AppConfig) -> list[UserInfo]:
 # -------------------------------------
 # ---     XML <-> ConferenceInfo    ---
 # -------------------------------------
-def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperation, config: AppConfig) -> LET._Element:
+def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperation) -> LET._Element:
     """
     Convert and return a XML following the CCMP representation from a conferenceInfo element
 
@@ -299,14 +300,12 @@ def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperatio
     conferenceTimeEntryBaseElement.text = calendar.to_ical().decode(encoding="utf-8")
 
     # --- Set the users
-    returnElement.append(participantsInfoToXML(conferenceInfo.users, config))
+    returnElement.append(participantsInfoToXML(conferenceInfo.users))
 
     return returnElement
 
 
-def XMLToConferenceInfo(
-    confInfo: LET._Element, confUserId: Union[str, None], confObjId: Union[str, None], config: AppConfig
-) -> ConferenceInfo:
+def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
     """
     Convert and return a ConferenceInfo using the information in a XML following the CCMP representation
     Raise a HTTPException if the conversion has failed
@@ -330,7 +329,7 @@ def XMLToConferenceInfo(
     duration: Union[int, None] = None
     # localAccount: object
     users: list[UserInfo] = []
-    icsUID : str | None = None
+    icsUID : Union[str, None] = None
 
     try:
         # --- Get conference ID
@@ -407,7 +406,7 @@ def XMLToConferenceInfo(
                     logger.warning(f"entry for datetime could not be converted to an icalendar element: {e}")
                     raise HTTPException(
                         detail="entry for datetime could not be converted to an icalendar element", status_code=400
-                    )
+                    ) from e
                 if not isinstance(calendarInstance, icalendar.Calendar):
                     logger.warning("entry for datetime could not be converted to an icalendar element")
                     raise HTTPException(
@@ -450,14 +449,14 @@ def XMLToConferenceInfo(
                         )
                     conferenceTime = int(startDate)
                     duration = int(delta.total_seconds() / 60) if endDate is None else int((endDate - startDate) / 60)
-                except:
+                except Exception as e:
                     logger.warning("Could not read properly the icalendar content")
-                    raise HTTPException(detail="Could not read properly the icalendar content", status_code=400)
+                    raise HTTPException(detail="Could not read properly the icalendar content", status_code=400) from e
 
         # --- Get conference participants
         confUsersInformation = confInfo.find(f"{{{INFO_NAMESPACE}}}users")
         if confUsersInformation is not None:
-            users = XMLToUsersInfo(confUsersInformation, config)
+            users = XMLToUsersInfo(confUsersInformation)
 
         # --- Get conference organizer URI
         for user in users:
@@ -489,7 +488,7 @@ def XMLToConferenceInfo(
 # -------------------------------------
 
 
-def getConferenceListSearchFiltersFromXML(xml: LET._Element, config: AppConfig) -> ConferenceListSearchFilters:
+def getConferenceListSearchFiltersFromXML(xml: LET._Element) -> ConferenceListSearchFilters:
     """
     Convert and return a ConferenceListSearch using the information in a XML following the CCMP representation
     Raise a HTTPException if the conversion has failed
@@ -502,21 +501,20 @@ def getConferenceListSearchFiltersFromXML(xml: LET._Element, config: AppConfig) 
     Return : the filters to user to find the conference list
     """
     logger.debug("Get the conferenceListSearch from an XML")
-    fieldUtils = FieldsUtils(config)
     searchTitle: Union[str, None] = None
     searchUserId: Union[str, None] = None
     conferenceListSearch: Union[ConferenceListSearchFilters, None] = None
 
     try:
         # get the xpaths parameters
-        xpathFiltersElements = xml.findall(f"xpathFilter")
+        xpathFiltersElements = xml.findall("xpathFilter")
         if len(xpathFiltersElements) > 1:
             logger.warning("Find more that one xpathFilter")
             raise HTTPException(detail="Find more that one xpathFilter", status_code=400)
         if len(xpathFiltersElements) == 1:
             xpathFilter = xpathFiltersElements[0].text
             if xpathFilter is not None:
-                conferenceListSearch = fieldUtils.getConferenceFiltersFromXpathFilter(xpathFilter)
+                conferenceListSearch = fieldsUtils.getConferenceFiltersFromXpathFilter(xpathFilter)
     except Exception as e:
         raise e
     if conferenceListSearch is None:
@@ -528,7 +526,7 @@ def getConferenceListSearchFiltersFromXML(xml: LET._Element, config: AppConfig) 
 # -------------------------------------
 # --- ConferenceInfoSummaryList -> XML ---
 # -------------------------------------
-def conferenceListToXML(conferenceInfoSummaryList: list[ConferenceInfoSummary], config: AppConfig) -> LET._Element:
+def conferenceListToXML(conferenceInfoSummaryList: list[ConferenceInfoSummary]) -> LET._Element:
     """
     Convert and return a XML following the CCMP representation from a list of conferenceInfoSummary elements
 
@@ -557,7 +555,7 @@ def conferenceListToXML(conferenceInfoSummaryList: list[ConferenceInfoSummary], 
 # -------------------------------------
 # ---      XML -> CCMPRequest       ---
 # -------------------------------------
-def getCCMPRequestFromXML(xml: LET._Element, config: AppConfig) -> CCMPRequest:
+def getCCMPRequestFromXML(xml: LET._Element) -> CCMPRequest:
     """
     Convert and return a CCMPRequest using the information in a XML following the CCMP representation
     Raise a HTTPException if the conversion has failed
@@ -657,9 +655,58 @@ def getCCMPRequestFromXML(xml: LET._Element, config: AppConfig) -> CCMPRequest:
 
 
 # -------------------------------------
+# ---      Body -> CCMPRequest      ---
+# -------------------------------------
+
+async def get_ccmp_request_from_request (request : Request) -> CCMPRequest:
+    try:
+        # --- Get body content
+        body = await request.body()
+        logger.info(f"Request body : {body}")
+        body = re.sub(r"<\?xml.*\?>", "", body.decode("utf-8"))
+
+        try:
+            ccmpRequestXML = LET.fromstring(body)
+        except Exception as e:
+            logger.warning(f"The request body could not be converted to an lxml.etree element, {e}")
+            raise HTTPCCMPException(
+                detail="Could not convert request body to a valid xml element", status_code=422
+            ) from e
+
+        # --- Check request with XSD Schema
+        xmlChecker = XMLChecker()
+        checkXMLRequest = xmlChecker.check_xml_etree(ccmpRequestXML)
+        if not checkXMLRequest[0]:
+            logger.warning(f"XML does not satisfy the the XSD schema. Errors : {checkXMLRequest[1]}")
+            raise HTTPCCMPException(
+                detail=f"XML in the body request is not a validate CCMP (cf RFC6503):\n {checkXMLRequest[1]}",
+                status_code=400,
+            )
+
+        # --- Process the request and get the response
+        ccmpRequest = getCCMPRequestFromXML(ccmpRequestXML)
+        return ccmpRequest
+    except HTTPCCMPException as e:
+        raise e
+    except Exception as e:
+        status_code = e.status_code if isinstance(e, HTTPException) else 500
+        logger.error(e)
+        detail = e.detail if isinstance(e, HTTPException) else "Internal Server Error"
+        ccmpResponse = CCMPResponse(
+            confUserID=None,
+            responseCode=status_code,
+            typeOfRequest=None,
+            responseString=detail,
+            operation=None,
+            confObjID=None,
+        )
+        raise HTTPCCMPException(status_code, ccmpResponse) from e
+
+
+# -------------------------------------
 # ---      CCMPResponse -> XML      ---
 # -------------------------------------
-def getXMLFromCCMPResponse(ccmpResponse: CCMPResponse, config: AppConfig) -> LET._Element:
+def getXMLFromCCMPResponse(ccmpResponse: CCMPResponse) -> LET._Element:
     """
     Convert and return a XML following the CCMP representation from a CCMPResponse
 

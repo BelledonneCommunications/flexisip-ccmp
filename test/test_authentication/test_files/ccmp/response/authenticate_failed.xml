@@ -6,6 +6,7 @@
 	<ccmpResponse
 		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 		<response-code>401</response-code>
-		<response-string>Authenticate failed</response-string>
+		<response-string>Unauthorized</response-string>
+		<confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
 	</ccmpResponse>
 </ccmp:ccmpResponse>

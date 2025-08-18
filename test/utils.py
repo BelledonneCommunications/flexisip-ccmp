@@ -1,30 +1,30 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
 from pathlib import Path
 import shutil
 from typing import Any
 import re
+import json
 from keycloak import KeycloakOpenID
 from lxml import etree as LET
-import json
 
 path = os.path.dirname(os.path.abspath(__file__))
 
 
-def getFileContentAsString(path: str) -> str:
-    return open(path).read()
+def get_file_content_as_string(path_file: str) -> str:
+    return open(path_file, encoding="utf-8").read()
 
 
-def getFileContentAsJSONDict(path: str) -> dict[Any, Any]:
-    return json.load(open(path))
+def get_file_content_as_json_dict(path_file: str) -> dict[Any, Any]:
+    return json.load(open(path_file, encoding="utf-8"))
 
 
-def compareTwoXMLStr(first: str, second: str) -> bool:
+def compare_two_xml_str(first: str, second: str) -> bool:
     try:
-        firstXML = LET.fromstring(re.sub(r"<\?xml.*\?>", "", first))
-        secondXML = LET.fromstring(re.sub(r"<\?xml.*\?>", "", second))
-        comparison = compareTwoXMLElement(firstXML, secondXML)
+        first_xml = LET.fromstring(re.sub(r"<\?xml.*\?>", "", first))
+        second_xml = LET.fromstring(re.sub(r"<\?xml.*\?>", "", second))
+        comparison = compare_two_xml_element(first_xml, second_xml)
         if comparison[0]:
             return True
         else:
@@ -32,10 +32,10 @@ def compareTwoXMLStr(first: str, second: str) -> bool:
     except AssertionError as e:
         raise e
     except Exception as e:
-        raise AssertionError(e.__str__())
+        raise AssertionError(str(e)) from e
 
 
-def compareTwoXMLElement(first: LET._Element, second: LET._Element) -> tuple[bool, str]:
+def compare_two_xml_element(first: LET._Element, second: LET._Element) -> tuple[bool, str]:
     """
     ! Function un-optimized (complexity: o(n^2)) !
     """
@@ -62,66 +62,66 @@ def compareTwoXMLElement(first: LET._Element, second: LET._Element) -> tuple[boo
         )
     
     if first.text and second.text:
-        firstTextLines = first.text.strip().splitlines()
-        secondTextLines = second.text.strip().splitlines()
-        if len(firstTextLines) != len(secondTextLines):
+        first_text_lines = first.text.strip().splitlines()
+        second_text_lines = second.text.strip().splitlines()
+        if len(first_text_lines) != len(second_text_lines):
             return (
                 False,
                 f"{first.tag} elements does not have the same text: '{first.text}' != '{second.text}'",
             )
-        for index, firstLine in enumerate(firstTextLines):
-            secondLine = secondTextLines[index]
-            if "NOT_TO_COMPARE" in firstLine or "NOT_TO_COMPARE" in secondLine:
+        for index, first_line in enumerate(first_text_lines):
+            second_line = second_text_lines[index]
+            if "NOT_TO_COMPARE" in first_line or "NOT_TO_COMPARE" in second_line:
                 break
-            if firstLine.strip() != secondLine.strip() :
+            if first_line.strip() != second_line.strip() :
                 return (
                     False,
                     f"{first.tag} elements does not have the same text: '{first.text}' != '{second.text}'",
                 )
 
-    # Compare childrens
-    firstChildrens = list(first)
-    secondChildrens = list(second)
-    if len(firstChildrens) != len(secondChildrens):
+    # Compare children
+    first_children = list(first)
+    second_children = list(second)
+    if len(first_children) != len(second_children):
         return (
             False,
-            f"{first.tag} elements does not have the same number of children: {len(firstChildrens)} != {len(secondChildrens)}",
+            f"{first.tag} elements does not have the same number of children: {len(first_children)} != {len(second_children)}",
         )
 
     res: tuple[bool, str] = (True, "")
-    while len(firstChildrens) != 0:
+    while len(first_children) != 0:
         # Get element of first children
-        children = firstChildrens.pop(0)
+        child = first_children.pop(0)
         # Find all element that have the same tag and attributes in the first children list
-        firstSameChildrens = [children]
+        first_same_children = [child]
         i = 0
-        while i < len(firstChildrens):
-            otherChildren = firstChildrens[i]
-            if children.tag == otherChildren.tag and list(children.items()) == list(otherChildren.items()):
-                firstSameChildrens.append(firstChildrens.pop(i))
+        while i < len(first_children):
+            other_child = first_children[i]
+            if child.tag == other_child.tag and list(child.items()) == list(other_child.items()):
+                first_same_children.append(first_children.pop(i))
             else:
                 i += 1
         # Find all element that have the same tag and attributes in the second children list
-        secondSameChildrens: list[LET._Element] = []
+        second_same_children: list[LET._Element] = []
         i = 0
-        while i < len(secondChildrens):
-            secondChildren = secondChildrens[i]
-            if children.tag == secondChildren.tag and list(children.items()) == list(secondChildren.items()):
-                secondSameChildrens.append(secondChildrens.pop(i))
+        while i < len(second_children):
+            second_child = second_children[i]
+            if child.tag == second_child.tag and list(child.items()) == list(second_child.items()):
+                second_same_children.append(second_children.pop(i))
             else:
                 i += 1
         # Compare len of both sameChildren list
-        if len(firstSameChildrens) != len(secondSameChildrens):
+        if len(first_same_children) != len(second_same_children):
             raise AssertionError(
-                f"{first.tag} elements does not have the same number of children '<{children.tag} {children.items()}>': {len(firstSameChildrens)} != {len(secondSameChildrens)}"
+                f"{first.tag} elements does not have the same number of children '<{child.tag} {child.items()}>': {len(first_same_children)} != {len(second_same_children)}"
             )
         # Compare children
-        for firstElement in firstSameChildrens:
-            secondRes: tuple[bool, str] = (False, "")
-            for secondElement in secondSameChildrens:
-                comp = compareTwoXMLElement(firstElement, secondElement)
-                secondRes = (secondRes[0] or comp[0], secondRes[1] + comp[1])
-            res = (res[0] and secondRes[0], res[1] + secondRes[1])
+        for first_element in first_same_children:
+            second_res: tuple[bool, str] = (False, "")
+            for second_element in second_same_children:
+                comp = compare_two_xml_element(first_element, second_element)
+                second_res = (second_res[0] or comp[0], second_res[1] + comp[1])
+            res = (res[0] and second_res[0], res[1] + second_res[1])
     return res
 
 
@@ -129,11 +129,9 @@ def compareTwoXMLElement(first: LET._Element, second: LET._Element) -> tuple[boo
 # ----------------- TOKEN -----------------
 # -----------------------------------------
 
-
 valid_token: str
 
-
-def updateValidToken() -> None:
+def update_valid_token() -> None:
 
     # Configure client
     keycloak_openid = KeycloakOpenID(
@@ -149,30 +147,36 @@ def updateValidToken() -> None:
     valid_token = str(token["access_token"])
 
 
-def getValidToken() -> str:
+def get_valid_token() -> str:
 
     return valid_token
+
+
 
 
 # -----------------------------------------
 # --------------- DATA BASE ---------------
 # -----------------------------------------
 
-
-def initConf() -> None:
+def save_actual_config() -> None:
     os.rename(path + "/../flexisipccmp/flexisipCCMP.conf", path + "/../flexisipccmp/flexisipCCMP.conf.save")
-    shutil.copyfile(path + "/init_tests/flexisipCCMP.conf", path + "/../flexisipccmp/flexisipCCMP.conf")
 
 
-def initLogs() -> None:
+def init_test_config(path_file : str = "/init_tests/flexisipCCMP.conf") -> None:
+    print(f"Init config with {path + path_file}")
+    shutil.copyfile(path + path_file, path + "/../flexisipccmp/flexisipCCMP.conf")
+
+
+def init_logs() -> None:
+    Path(path + "/../logs").mkdir(parents=True, exist_ok=True)
     Path(path + "/../test_logs/").mkdir(parents=True, exist_ok=True)
 
 
-def initDataBase() -> None:
+def init_data_base() -> None:
     Path(path + "/../test_database/").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(path + "/init_tests/save_db/linphone.db", path + "/../test_database/linphone.db")
 
 
-def endConf() -> None:
+def end_test_config() -> None:
     os.remove(path + "/../flexisipccmp/flexisipCCMP.conf")
     os.rename(path + "/../flexisipccmp/flexisipCCMP.conf.save", path + "/../flexisipccmp/flexisipCCMP.conf")

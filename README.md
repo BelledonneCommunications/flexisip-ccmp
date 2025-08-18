@@ -70,7 +70,7 @@ The service running application is configurable using the flexisipCCMP-gunicorn.
 
 The application is configurable using the flexisipCCMP.conf file:
 - **flexisipCCMP**
-  - *enable_authentication*: Is bearer authentication is required for user requests - possible values: `true`, `false`
+  - *auth_type*: Type of authentication for user requests - possible values: `false` (no auth), `digest`, `keycloak`
   - *log_level*: Log level of the server, except for linphone SDK log - Possible values: `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`
   - *sdk_log_level*: Log level of linphone SDK only - Possible values : `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`
   - *use_json_endpoints*: Add or not JSON endpoints to the server - possible values: `true`, `false`
@@ -81,10 +81,30 @@ The application is configurable using the flexisipCCMP.conf file:
   - *conference_focus_server_domain*: Domain of the server (e.g. `sip.example.com`)
   - *use_local_conference_server*: Use the local database or the remote database - Possible value: `true`, `false`
   - *conference_database*: Credentials to connect to the remove database that will store the created conference (should be the same as the conference focus)
-- **keycloak** (not needed if enable_authentication=false)
+- **digest** (not needed if auth_type!=digest)
+  - *realm_name*: Realm name
+  - *available_algorithms*: Algorithms available (e.g. `MD5,SHA-256`)
+  - *bdd_db*: Name of the bdd db
+  - *bdd_host*: (Optional) Host of the bdd db
+  - *bdd_port*:(Optional) Port of the bdd db
+  - *bdd_user*: Username of the bdd user
+  - *bdd_password*: Password of the bdd user
+  - *bdd_password_request*: SQL request to retrieve the passwords for a user to check auth. (e.g. `"select password, algorithm from passwords where account_id=(select id from accounts where username= '{username}' and domain= '{domain}')"`)
+
+    Each keywords surrounded with '{' '}' characters will be replaced by strings extracted from the HTTP request to authenticate.
+    Only these keywords are mandatory:
+      - *'{id}'*: the authorization username
+      - *{domain}*: the authorization realm
+
+    The request MUST returns a two-columns table, which columns are defined as follow:
+    - 1st column: hashed password of the user or plain password if the associated algorithm.
+    - 2nd column: the algorithm used to hash the associated password.
+  - *max_nonce_usage*: (Optional) Maximum usage of a same nonce (default: no limit) 
+
+- **keycloak** (not needed if auth_type!=keycloak)
   - *server_url*: URL of the keycloak server (e.g. `https://sso.example.com/`)
   - *client_id*: Client ID to use with the keycloak server
-  - *realm_name*: Realm name to user with the keycloak server
+  - *realm_name*: Realm name to use with the keycloak server
   - *update_certs_time*: Delay between two certs refresh time (in minutes)
   - *update_certs_error_time*: Delay between two certs refresh time when previous refresh has failed (in minutes)
   - *sip_id_clim*: Name of the field to use to find the sip_identity in a token (e.g. `sip_identity`)

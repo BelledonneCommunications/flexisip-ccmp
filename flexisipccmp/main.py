@@ -1,26 +1,24 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
-import os
 import logging
+from pathlib import Path
+import re
 from typing import Union
-from fastapi.concurrency import asynccontextmanager
-from lxml import etree as LET
-from fastapi import FastAPI, Request, Response
 from io import BytesIO
-from flexisipccmp.CCMPRequestManager.ccmpRequest import CCMPResponse
-from flexisipccmp.Routers.dependencies import AuthenticatePayloadChecker
-from flexisipccmp.Utils.ConfigUtils import AppConfig, readConfig
+from lxml import etree as LET
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import asynccontextmanager
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.middleware.cors import CORSMiddleware
+from flexisipccmp.CCMPRequestManager.ccmpRequest import CCMPRequest, CCMPResponse
+from flexisipccmp.Routers.Authentication.AuthManager import AuthManager
+from flexisipccmp.Utils.ConfigUtils import config
 from flexisipccmp.LinphoneSDKManager.LinphoneSDKManager import SDKManager
-from flexisipccmp.Utils.XML_Convertor import getXMLFromCCMPResponse
+from flexisipccmp.Utils.XML_Convertor import getCCMPRequestFromXML, getXMLFromCCMPResponse
 from flexisipccmp.customExceptions import HTTPCCMPException
 from flexisipccmp.Routers import jsonRouter, xmlRouter
-from fastapi.middleware.cors import CORSMiddleware
 
 logger = logging.getLogger(__name__)
-
-path = os.path.dirname(os.path.abspath(__file__))
-
-configPath = path
 
 
 class CCMPException(Exception):
@@ -30,15 +28,13 @@ class CCMPException(Exception):
     - httpErrorCode : (optional) http error to return
     """
 
-    def __init__(self, description: str, httpErrorCode: Union[int, None] = None):
-        self.description = description
+    def __init__(self, desc: str, httpErrorCode: Union[int, None] = None):
+        self.description = desc
         self.httpErrorCode = httpErrorCode
 
 
-# --- Get the config
-config: AppConfig = readConfig(configPath)
-
 # --- Set the logging
+Path(config.flexisipCCMP.log_path).mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
     filename=config.flexisipCCMP.log_path + "/ccmp.log",
     level=logging.DEBUG,
@@ -47,14 +43,13 @@ logging.basicConfig(
 
 
 # Create the sdk Manager that contain the factory and the core
-linphoneSDKManager = SDKManager(config)
+linphoneSDKManager = SDKManager()
 
 # Create the authentication checker
-authenticatePayloadChecker = AuthenticatePayloadChecker(config) if config.flexisipCCMP.enable_authentication else None
-
+authManager = AuthManager()
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(fast_api_app: FastAPI):
     """
     Function call before and after start of FastAPI
 
@@ -66,8 +61,8 @@ async def lifespan(app: FastAPI):
     # Start the core manager
     linphoneSDKManager.getCoreManager("coreManager").start()
     # Start authenticate certs update
-    if authenticatePayloadChecker:
-        authenticatePayloadChecker.start()
+    if authManager and hasattr(authManager, "start"):
+        authManager.start()
     # --- End run at startup
     logger.info("Start FastAPI")
 
@@ -81,7 +76,7 @@ async def lifespan(app: FastAPI):
 
 
 # --- Create and initialize the FastAPI app ---
-description = """
+DESCRIPTION = """
 Flexisip CCMP is an API to manage Linphone conferences.
 
 ## Usage
@@ -102,14 +97,17 @@ We recommend using the POST request to /xml/ for several reasons:
 app = FastAPI(
     lifespan=lifespan,
     title="flexisip-ccmp",
-    description=description,
+    description=DESCRIPTION,
     version="0.1.0",
     terms_of_service="https://www.linphone.org/general-terms",
 )
 
+auth_dependency = authManager.get_auth_dependency()
+
+
 # Create and links routers to the main app
-xmlRouter.XMLRouter(linphoneSDKManager, config, authenticatePayloadChecker)
-jsonRouter.JSONRouter(linphoneSDKManager, config, authenticatePayloadChecker)
+xmlRouter.XMLRouter(linphoneSDKManager, auth_dependency)
+jsonRouter.JSONRouter(linphoneSDKManager, auth_dependency)
 
 origins = ["*"]
 
@@ -122,10 +120,63 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(HTTPException)
+async def ccmp_exception_handler(request: Request, exc: HTTPException) -> Response:
+    """Create the response to send to the user from an HTTPException
+
+    Args:
+        request (Request): The original request
+        exc (HTTPException): The HTTPException raised
+
+    Returns:
+        Response: The response to send
+    """
+
+    contentType = request.headers.get("Content-Type")
+    if contentType == "application/ccmp+xml":
+        ccmp_request : Union[CCMPRequest, None] = None
+        try:
+            body = await request.body()
+            body = re.sub(r"<\?xml.*\?>", "", body.decode("utf-8"))
+            ccmp_request_xml = LET.fromstring(body)
+            ccmp_request = getCCMPRequestFromXML(ccmp_request_xml)
+        except Exception:
+            logger.warning("Could not extract ccmpRequest for better error response")
+        ccmp_response = CCMPResponse(
+            confUserID=ccmp_request.confUserId if ccmp_request else None,
+            responseCode=exc.status_code,
+            typeOfRequest=None,
+            responseString=exc.detail,
+            operation=None,
+            confObjID=ccmp_request.confObjId if ccmp_request else None,
+        ) 
+        ccmp_response_xml: LET._Element = getXMLFromCCMPResponse(ccmp_response)
+        f = BytesIO()
+        et = LET.ElementTree(ccmp_response_xml)
+        et.write(f, encoding="utf-8", xml_declaration=True)
+        response_content = f.getvalue().decode()
+        if exc.headers is None:
+            exc.headers = dict()
+        exc.headers.update({"Content-Type": "application/ccmp+xml"})
+        logger.warning("Return an error with status %s:\n%s\n%s", exc.status_code, exc.headers, response_content)
+        return Response(content=response_content, status_code=exc.status_code, headers=exc.headers)
+    else:
+        return await http_exception_handler(request, exc)
+
 # Add an exception handler for ccmp request to return ccmp response when request are XML
 @app.exception_handler(HTTPCCMPException)
-async def http_ccmp_exception_handler(request: Request, exc: HTTPCCMPException):
-    ccmpResponse = (
+async def http_ccmp_exception_handler(request: Request, exc: HTTPCCMPException) -> Response:
+    """Create the response to send to the user from an HTTPCCMPException
+
+    Args:
+        request (Request): The original request
+        exc (HTTPCCMPException): The HTTPCCMPException raised
+
+    Returns:
+        Response: The response to send
+    """
+
+    ccmp_response = (
         exc.ccmpResponse
         if exc.ccmpResponse is not None
         else CCMPResponse(
@@ -136,13 +187,13 @@ async def http_ccmp_exception_handler(request: Request, exc: HTTPCCMPException):
         )
     )
 
-    ccmpResponseXML: LET._Element = getXMLFromCCMPResponse(ccmpResponse, config)
+    ccmp_response_xml: LET._Element = getXMLFromCCMPResponse(ccmp_response)
     f = BytesIO()
-    et = LET.ElementTree(ccmpResponseXML)
+    et = LET.ElementTree(ccmp_response_xml)
     et.write(f, encoding="utf-8", xml_declaration=True)
-    responseContent = f.getvalue().decode()
-    logger.warning(f"Return an error with status {exc.status_code}: {responseContent}")
-    return Response(content=responseContent, status_code=exc.status_code, headers=exc.headers)
+    response_content = f.getvalue().decode()
+    logger.warning("Return an error with status %s: %s", exc.status_code, response_content)
+    return Response(content=response_content, status_code=exc.status_code, headers=exc.headers)
 
 
 if config.flexisipCCMP.use_xml_endpoints:

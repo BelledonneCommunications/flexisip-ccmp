@@ -1,11 +1,10 @@
 # Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
+from test.utils import compare_two_xml_str
 import pytest
-from lxml import etree as LET
-from test.utils import compareTwoXMLElement, compareTwoXMLStr
 
 
-def test_compareTwoXMLStr():
+def test_compare_two_xml_str():
     """
     Test the function used to compare the XML elements
     - Case 01 : Not same first tag
@@ -33,7 +32,7 @@ def test_compareTwoXMLStr():
     secondXML = """<tata>salut</tata>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("toto and tata does not have the same tag: 'toto' != 'tata'",)
 
     # Case 02
@@ -41,7 +40,7 @@ def test_compareTwoXMLStr():
     secondXML = """<hello><tata>salut</tata></hello>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("hello elements does not have the same number of children '<toto []>': 1 != 0",)
 
     # Case 03
@@ -49,7 +48,7 @@ def test_compareTwoXMLStr():
     secondXML = """<toto>hello</toto>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("toto elements does not have the same text: 'salut' != 'hello'",)
 
     # Case 04
@@ -57,7 +56,7 @@ def test_compareTwoXMLStr():
     secondXML = """<my><toto>hello</toto></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("toto elements does not have the same text: 'salut' != 'hello'",)
 
     # Case 05
@@ -65,7 +64,7 @@ def test_compareTwoXMLStr():
     secondXML = """<my></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("my elements does not have the same number of children: 1 != 0",)
 
     # Case 06
@@ -73,7 +72,7 @@ def test_compareTwoXMLStr():
     secondXML = """<my><entry>hello</entry><entry>world</entry></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("my elements does not have the same number of children: 1 != 2",)
 
     # Case 07
@@ -81,7 +80,7 @@ def test_compareTwoXMLStr():
     secondXML = """<my><entry>hello</entry><entry>world</entry><toto/></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("my elements does not have the same number of children '<entry []>': 1 != 2",)
 
     # Case 08
@@ -89,7 +88,7 @@ def test_compareTwoXMLStr():
     secondXML = """<my><entry id='1'>hello</entry><entry id='3'>world</entry></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("my elements does not have the same number of children '<entry [('id', '2')]>': 1 != 0",)
 
     # Case 09
@@ -97,7 +96,7 @@ def test_compareTwoXMLStr():
     secondXML = """<my><entry>hello</entry><entry>france</entry></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == (
         """entry elements does not have the same text: 'hello' != 'france'entry elements does not have the same text: 'world' != 'hello'entry elements does not have the same text: 'world' != 'france'""",
     )
@@ -106,7 +105,7 @@ def test_compareTwoXMLStr():
     firstXML = """<toto self="my">salut</toto>"""
     secondXML = """<toto self="you">salut</toto>"""
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == (
         "toto elements does not have the same attributes: [('self', 'my')] != [('self', 'you')]",
     )
@@ -116,7 +115,7 @@ def test_compareTwoXMLStr():
     secondXML = """<my><toto></toto></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("toto elements does have both text or both not text",)
 
     # Case 12
@@ -124,7 +123,7 @@ def test_compareTwoXMLStr():
     secondXML = """<my><toto><salut/></toto></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("toto elements does have both text or both not text",)
 
     # Case 13
@@ -136,7 +135,7 @@ def test_compareTwoXMLStr():
     va ?</toto></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("toto elements does not have the same text: 'salut\n"
         '    comment\n'
         "    ca va ?' != 'salut\n"
@@ -152,7 +151,7 @@ def test_compareTwoXMLStr():
     NOT_TO_COMPARE</toto></my>"""
 
     with pytest.raises(AssertionError) as aerr:
-        compareTwoXMLStr(firstXML, secondXML)
+        compare_two_xml_str(firstXML, secondXML)
     assert aerr.value.args == ("toto elements does not have the same text: 'salut\n"
         '    comment\n'
         "    ca va ?' != 'salut\n"
@@ -167,7 +166,7 @@ def test_compareTwoXMLStr():
     NOT_TO_COMPARE ca
     va?</toto></my>"""
 
-    compareTwoXMLStr(firstXML, secondXML)
+    compare_two_xml_str(firstXML, secondXML)
     
 
     # Case 98
@@ -200,7 +199,7 @@ def test_compareTwoXMLStr():
             <elise>S3</elise>
         </lotus>
     </cars>"""
-    compareTwoXMLStr(firstXML, secondXML)
+    compare_two_xml_str(firstXML, secondXML)
 
     # Case 99
     firstXML = """<salut>
@@ -208,4 +207,4 @@ def test_compareTwoXMLStr():
     secondXML = """<salut>
         <ca>va?</ca>
     </salut>"""
-    compareTwoXMLStr(firstXML, secondXML)
+    compare_two_xml_str(firstXML, secondXML)

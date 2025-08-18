@@ -1,4 +1,4 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Union
 from fastapi import HTTPException
@@ -9,7 +9,6 @@ from flexisipccmp.CCMPRequestManager.ccmpRequest import (
     CCMPRequestType,
     CCMPResponse,
 )
-from flexisipccmp.Utils.ConfigUtils import AppConfig
 from flexisipccmp.Conference.Conference import ConferenceInfo, ConferenceListSearchFilters, UserInfo
 from flexisipccmp.ConferenceManager.ConferenceManager import (
     createConference,
@@ -65,7 +64,7 @@ IMPLEMENTED_REQUEST: Union[dict[CCMPRequestType, list[CCMPOperation], None]] = {
 }
 
 
-async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManager, config: AppConfig) -> CCMPResponse:
+async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManager) -> CCMPResponse:
     """
     Process a CCMP Request with an xmlBody
 
@@ -98,15 +97,15 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                     None
                     if confInfoElement is None
                     else XMLToConferenceInfo(
-                        confInfoElement, ccmpRequest.confUserId, ccmpRequest.confObjId, config
+                        confInfoElement
                     )
                 )
                 confInfoResponse = await createConference(
-                    confInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                    confInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
                 )
                 confIdResponse = confInfoResponse.confId
                 confResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confResponse")
-                confResponse.append(conferenceInfoToXML(confInfoResponse, ccmpRequest.operation, config))
+                confResponse.append(conferenceInfoToXML(confInfoResponse, ccmpRequest.operation))
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,
@@ -119,9 +118,9 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
 
             elif ccmpRequest.operation ==  CCMPOperation.retrieve:  # Retrieve operation
                 logger.info("CCMP Operation is retrieve conference")
-                confInfo = getConference(ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config)
+                confInfo = getConference(ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager)
                 confResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confResponse")
-                confResponse.append(conferenceInfoToXML(confInfo, ccmpRequest.operation, config))
+                confResponse.append(conferenceInfoToXML(confInfo, ccmpRequest.operation))
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,
@@ -134,7 +133,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
 
             elif ccmpRequest.operation ==  CCMPOperation.delete:  # Delete operation
                 logger.info("CCMP Operation is delete conference")
-                await deleteConference(ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config)
+                await deleteConference(ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager)
                 confResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confResponse")
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
@@ -150,15 +149,13 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                 confInfo = (
                     None
                     if confInfoElement is None
-                    else XMLToConferenceInfo(
-                        confInfoElement, ccmpRequest.confUserId, ccmpRequest.confObjId, config
-                    )
+                    else XMLToConferenceInfo(confInfoElement)
                 )
                 confInfoResponse = await updateConference(
-                    confInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                    confInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
                 )
                 confResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confResponse")
-                confResponse.append(conferenceInfoToXML(confInfoResponse, ccmpRequest.operation, config))
+                confResponse.append(conferenceInfoToXML(confInfoResponse, ccmpRequest.operation))
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,
@@ -180,13 +177,13 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                 logger.warning("Request is None")
                 raise HTTPException(detail="Request founded is None", status_code=400)
             filters: ConferenceListSearchFilters = getConferenceListSearchFiltersFromXML(
-                ccmpRequest.request, config
+                ccmpRequest.request
             )
             confListResponse = getConferenceList(
-                filters, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                filters, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
             )
             confsResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}confsResponse")
-            confsResponse.append(conferenceListToXML(confListResponse, config))
+            confsResponse.append(conferenceListToXML(confListResponse))
             
             return CCMPResponse(
                 confUserID=ccmpRequest.confUserId,
@@ -206,7 +203,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                 raise HTTPException(detail="Request founded is None", status_code=400)
             confUserInfoElement = ccmpRequest.request.find("userInfo")
             userInfo: Union[UserInfo, None] = (
-                None if confUserInfoElement is None else XMLToUserInfo(confUserInfoElement, config)
+                None if confUserInfoElement is None else XMLToUserInfo(confUserInfoElement)
             )
             # Choose witch operation do following the operation type
             if ccmpRequest.operation == None:# Need an operation for this request type
@@ -215,7 +212,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
 
             elif ccmpRequest.operation == CCMPOperation.create:  # Create operation
                 await createConferenceUser(
-                    userInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                    userInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
                 )
 
                 userResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}userResponse")
@@ -231,10 +228,10 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
 
             elif ccmpRequest.operation ==  CCMPOperation.retrieve:  # Retrieve operation
                 userInfoReturn = getConferenceUser(
-                    userInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                    userInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
                 )
                 userResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}userResponse")
-                userResponse.append(participantInfoToXML(userInfoReturn, config))
+                userResponse.append(participantInfoToXML(userInfoReturn))
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,
@@ -253,7 +250,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                         status_code=400,
                     )
                 await updateConferenceUser(
-                    userInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                    userInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
                 )
                 userResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}userResponse")
                 return CCMPResponse(
@@ -268,7 +265,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
 
             elif ccmpRequest.operation ==  CCMPOperation.delete:  # Delete operation
                 await deleteConferenceUser(
-                    userInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                    userInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
                 )
                 userResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}userResponse")
                 return CCMPResponse(
@@ -316,11 +313,11 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                         status_code=400,
                     )
                 usersInfoReturn: list[UserInfo] = getConferenceUsersList(
-                    ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                    ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
                 )
 
                 usersResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}usersResponse")
-                usersResponse.append(participantsInfoToXML(usersInfoReturn, config))
+                usersResponse.append(participantsInfoToXML(usersInfoReturn))
                 return CCMPResponse(
                     confUserID=ccmpRequest.confUserId,
                     responseCode=200,
@@ -338,9 +335,9 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                         detail="UsersInfo element is expected with an update operation usersRequest",
                         status_code=400,
                     )
-                usersInfo = XMLToUsersInfo(confUsersInfoElement, config)
+                usersInfo = XMLToUsersInfo(confUsersInfoElement)
                 await updateConferenceUsersList(
-                    usersInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager, config
+                    usersInfo, ccmpRequest.confObjId, ccmpRequest.confUserId, coreManager
                 )
 
                 usersResponse = LET.Element(f"{{{CCMP_NAMESPACE}}}usersResponse")

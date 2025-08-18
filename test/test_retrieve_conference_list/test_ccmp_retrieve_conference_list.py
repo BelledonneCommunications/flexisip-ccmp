@@ -1,18 +1,18 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
-from fastapi.testclient import TestClient
-from flexisipccmp.main import app
 from test.utils import (
-    compareTwoXMLStr,
-    getFileContentAsString,
-    getValidToken,
+    compare_two_xml_str,
+    get_file_content_as_string,
+    get_valid_token,
 )
+from test.dependency import app_without_auth
+from fastapi.testclient import TestClient
 
 
 path = os.path.dirname(os.path.abspath(__file__))
 
-VALID_TOKEN = getValidToken()
+VALID_TOKEN = get_valid_token()
 
 VALID_HEADER = {
     "Authorization": f"Bearer {VALID_TOKEN}",
@@ -78,113 +78,113 @@ PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_WITH_OPERATION = (
 )
 
 
-def test_CCMP_retrieve_conference_list_invalid_xpath():
+def test_CCMP_retrieve_conference_list_invalid_xpath(app_without_auth):
     """CCMP: Retrieve a conference list with an invalid xpath parameter"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_INVALID_XPATH)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_INVALID_XPATH)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_INVALID_XPATH)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_INVALID_XPATH)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 400
 
 
-def test_CCMP_retrieve_conference_list_invalid_xpath_2():
+def test_CCMP_retrieve_conference_list_invalid_xpath_2(app_without_auth):
     """CCMP: Retrieve a conference list with an invalid xpath parameter 2"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_INVALID_XPATH_2)
-        expectedResponseBody = getFileContentAsString(
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_INVALID_XPATH_2)
+        expectedResponseBody = get_file_content_as_string(
             path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_INVALID_XPATH_2
         )
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 400
 
 
-def test_CCMP_retrieve_conference_list_empty_xpath():
+def test_CCMP_retrieve_conference_list_empty_xpath(app_without_auth):
     """CCMP: Retrieve a conference list with an xpath parameter empty"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_XPATH_EMPTY)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_NO_XPATH)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_XPATH_EMPTY)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_NO_XPATH)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 200
 
 
-def test_CCMP_retrieve_conference_list_no_xpath():
+def test_CCMP_retrieve_conference_list_no_xpath(app_without_auth):
     """CCMP: Retrieve a conference list with a missing xpath parameter"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_NO_XPATH)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_NO_XPATH)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_NO_XPATH)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_NO_XPATH)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 200
 
 
-def test_CCMP_retrieve_conference_list_no_match():
+def test_CCMP_retrieve_conference_list_no_match(app_without_auth):
     """CCMP: Retrieve a conference list with no match"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_NO_MATCH)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_NO_MATCH)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_NO_MATCH)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_NO_MATCH)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 200
 
 
-def test_CCMP_retrieve_conference_list_by_title():
+def test_CCMP_retrieve_conference_list_by_title(app_without_auth):
     """CCMP: Retrieve a conference list by there title"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_BY_TITLE)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_BY_TITLE)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_BY_TITLE)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_BY_TITLE)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 200
 
 
-def test_CCMP_retrieve_conference_list_by_user():
+def test_CCMP_retrieve_conference_list_by_user(app_without_auth):
     """CCMP: Retrieve a conference list by there user"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_BY_USER)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_BY_USER)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_BY_USER)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_BY_USER)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 200
 
 
-def test_CCMP_retrieve_conference_list_multiple_filer():
+def test_CCMP_retrieve_conference_list_multiple_filer(app_without_auth):
     """CCMP: Retrieve a conference list by there title AND user"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_MULTIPLE_QUERY)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_MULTIPLE_QUERY)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_MULTIPLE_QUERY)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_MULTIPLE_QUERY)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 200
 
 
-def test_CCMP_retrieve_conference_list_no_userid():
+def test_CCMP_retrieve_conference_list_no_userid(app_without_auth):
     """CCMP: Retrieve a conference list but confuserId is missing"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_NO_USERID)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_NO_USERID)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_NO_USERID)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_NO_USERID)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 400
 
 
-def test_CCMP_retrieve_conference_list_with_confid():
+def test_CCMP_retrieve_conference_list_with_confid(app_without_auth):
     """CCMP: Retrieve a conference list and but confObjId is unexpected"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_WITH_CONFID)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_WITH_CONFID)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_WITH_CONFID)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_WITH_CONFID)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 400
 
 
-def test_CCMP_retrieve_conference_list_with_operation():
+def test_CCMP_retrieve_conference_list_with_operation(app_without_auth):
     """CCMP: Retrieve a conference list and but operation is unexpected"""
-    with TestClient(app) as client:
-        requestBody = getFileContentAsString(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_WITH_OPERATION)
-        expectedResponseBody = getFileContentAsString(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_WITH_OPERATION)
+    with TestClient(app_without_auth) as client:
+        requestBody = get_file_content_as_string(path + PATH_CCMP_REQUEST_RETRIEVE_CONFERENCE_LIST_WITH_OPERATION)
+        expectedResponseBody = get_file_content_as_string(path + PATH_CCMP_RESPONSE_RETRIEVE_CONFERENCE_LIST_WITH_OPERATION)
         response = client.post("/xml", headers=VALID_HEADER, content=requestBody)
-        assert compareTwoXMLStr(response.text, expectedResponseBody)
+        assert compare_two_xml_str(response.text, expectedResponseBody)
         assert response.status_code == 400

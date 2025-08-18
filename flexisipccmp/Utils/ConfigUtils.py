@@ -1,16 +1,21 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 from dataclasses import dataclass
 import configparser
+from enum import Enum
 import logging
+import os
 from typing import Union
 
 logger = logging.getLogger(__name__)
 
+class AuthenticationTypeEnum(str, Enum):
+    Digest = "digest"
+    Keycloak = "keycloak"
 
 @dataclass
 class CCMPBackendConfig:
-    enable_authentication: bool
+    auth_type: Union[AuthenticationTypeEnum, None]
     log_path: str
     log_level: int
     sdk_log_level: int
@@ -38,6 +43,18 @@ class KeycloakConfig:
     sip_id_clim: str
     audience: str
 
+@dataclass
+class DigestConfig:
+    realm_name: str
+    available_algorithms: list[str]
+    bdd_db: str
+    bdd_host: Union[str, None]
+    bdd_port: Union[int, None]
+    bdd_user: str
+    bdd_password: str
+    bdd_password_request: str
+    max_nonce_usage: Union[int, None]
+
 
 @dataclass
 class AppConfig:
@@ -45,7 +62,12 @@ class AppConfig:
     flexisipCCMP: CCMPBackendConfig
     conferenceServer: ConferenceServerConfig
     keycloak: Union[KeycloakConfig, None]
+    digest: Union[DigestConfig, None]
 
+
+path = os.path.dirname(os.path.abspath(__file__))
+
+configPath = f"{path}/.."
 
 CONFIG_FILE_NAME = "flexisipCCMP.conf"
 
@@ -57,17 +79,16 @@ ERROR_LOG_LEVEL = "Error while loading config : log level '{0}' not in possible 
 def readConfig(path: str) -> AppConfig:
 
     # Read config
-    configPath = f"{path}/{CONFIG_FILE_NAME}"
-    logger.debug(f"Read configuration from {configPath}")
+    configFilePath = f"{path}/{CONFIG_FILE_NAME}"
+    logger.debug(f"Read configuration from {configFilePath}")
     config = configparser.ConfigParser()
-    config.read(configPath)
+    config.read(configFilePath)
 
     # Get the ccmp backend config
     section_name = "flexisipCCMP"
     if section_name not in config:
         raise Exception(ERROR_FIND_SECTION.format(section_name))
     for value_name in [
-        "enable_authentication",
         "log_path",
         "log_level",
         "sdk_log_level",
@@ -75,7 +96,7 @@ def readConfig(path: str) -> AppConfig:
         "use_xml_endpoints",
     ]:
         if value_name not in config[section_name]:
-            raise Exception(ERROR_FIND_VALUE.format(section_name, value_name))
+            raise Exception(ERROR_FIND_VALUE.format(value_name, section_name))
     log_level_config = config[section_name].get("log_level")
     log_level = (
         logging.CRITICAL
@@ -112,8 +133,9 @@ def readConfig(path: str) -> AppConfig:
             )
         )
     )
+
     flexisipCCMPConfig = CCMPBackendConfig(
-        enable_authentication=config[section_name].getboolean("enable_authentication"),
+        auth_type=config[section_name].get("auth_type") ,
         log_path=config[section_name].get("log_path"),
         log_level=log_level,
         sdk_log_level=sdk_log_level,
@@ -134,7 +156,7 @@ def readConfig(path: str) -> AppConfig:
         "conference_database",
     ]:
         if value_name not in config[section_name]:
-            raise Exception(ERROR_FIND_VALUE.format(section_name, value_name))
+            raise Exception(ERROR_FIND_VALUE.format(value_name, section_name))
     local_database_path = config[section_name].get("local_database_path")
     conferenceServerConfig = ConferenceServerConfig(
         use_local_conference_database=config[section_name].getboolean("use_local_conference_database"),
@@ -147,7 +169,7 @@ def readConfig(path: str) -> AppConfig:
 
     # Get the keycloak config
     keycloakConfig: Union[KeycloakConfig, None] = None
-    if flexisipCCMPConfig.enable_authentication == True:
+    if flexisipCCMPConfig.auth_type == AuthenticationTypeEnum.Keycloak:
         section_name = "keycloak"
         if section_name not in config:
             raise Exception(ERROR_FIND_SECTION.format(section_name))
@@ -161,7 +183,7 @@ def readConfig(path: str) -> AppConfig:
             "audience",
         ]:
             if value_name not in config[section_name]:
-                raise Exception(ERROR_FIND_VALUE.format(section_name, value_name))
+                raise Exception(ERROR_FIND_VALUE.format(value_name, section_name))
         keycloakConfig = KeycloakConfig(
             server_url=config[section_name].get("server_url"),
             client_id=config[section_name].get("client_id"),
@@ -172,13 +194,41 @@ def readConfig(path: str) -> AppConfig:
             audience=config[section_name].get("audience"),
         )
 
+    # Get the digest config
+    digestConfig: Union[DigestConfig, None] = None
+    if flexisipCCMPConfig.auth_type == AuthenticationTypeEnum.Digest:
+        section_name = "digest"
+        if section_name not in config:
+            raise Exception(ERROR_FIND_SECTION.format(section_name))
+        for value_name in ["realm_name", "available_algorithms", "bdd_db", "bdd_user", "bdd_password", "bdd_password_request"]:
+            if value_name not in config[section_name]:
+                raise Exception(ERROR_FIND_VALUE.format(value_name, section_name))
+        bdd_host = config[section_name].get("bdd_host")
+        bdd_port= config[section_name].get("bdd_port")
+        max_nonce_usage = config[section_name].get("max_nonce_usage")
+        digestConfig = DigestConfig(
+            realm_name=config[section_name].get("realm_name"),
+            available_algorithms=config[section_name].get("available_algorithms").split(","),
+            bdd_db=config[section_name].get("bdd_db"),
+            bdd_password=config[section_name].get("bdd_password"),
+            bdd_user=config[section_name].get("bdd_user"),
+            bdd_password_request=config[section_name].get("bdd_password_request"),
+            bdd_host=bdd_host if bdd_host else None,
+            bdd_port=int(bdd_port) if bdd_port else None,
+            max_nonce_usage= int(max_nonce_usage) if max_nonce_usage else None
+        )
+
     appConfig = AppConfig(
         path=path,
         flexisipCCMP=flexisipCCMPConfig,
         conferenceServer=conferenceServerConfig,
         keycloak=keycloakConfig,
+        digest=digestConfig
     )
 
     logger.info(f"Loaded config: {appConfig}")
 
     return appConfig
+
+
+config = readConfig(configPath)

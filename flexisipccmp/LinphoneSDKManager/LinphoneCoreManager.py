@@ -1,12 +1,12 @@
-# Copyright (C) 2010-2024 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
 from fastapi import HTTPException, status
 import linphone
 from typing import Any, Tuple, Union
 from flexisipccmp.LinphoneSDKManager.LinphoneConferenceSchedulerManager import LinphoneConferenceSchedulerManager
-from flexisipccmp.Utils.ConfigUtils import AppConfig
-from flexisipccmp.Utils.FieldsUtils import FieldsUtils
+from flexisipccmp.Utils.ConfigUtils import config
+from flexisipccmp.Utils.FieldsUtils import fieldsUtils
 from flexisipccmp.Conference.Conference import (
     ConferenceInfo,
     ConferenceInfoSummary,
@@ -47,23 +47,20 @@ class SDKCoreManager:
             logger.fatal(message)
 
     coreIsOK = False
-
-    _config: AppConfig
+    _started: bool = False
 
     def __del__(self):
         logger.debug("Destroy Core Manager")
         self.stop()
 
-    def __init__(self, factory: Any, factory_config, config: AppConfig):
+    def __init__(self, factory: Any, factory_config):
         """
         Create a new Core Manager
 
         Parameters:
         - factory : A linphone factory element
         - factory_config : the config obtained form the factory
-        - config : The config of the application
         """
-        self._config = config
 
         logger.debug("Create a new linphone Core Manager")
         self._factory = factory
@@ -85,7 +82,7 @@ class SDKCoreManager:
         self._core_listener.on_global_state_changed = self.on_global_state_changed
         self._core.add_listener(self._core_listener)
 
-    def setCoreLogging(self, config: AppConfig) -> None:
+    def setCoreLogging(self) -> None:
         logger.debug("Set the logging service for Core")
         if config.flexisipCCMP.sdk_log_level == logging.CRITICAL:
             logLevel = linphone.LogLevel.LogLevelFatal
@@ -130,19 +127,19 @@ class SDKCoreManager:
             # Creates an AccountParams object that represents our SIP account
             account_params = self._core.create_account_params()
             account_params.identity_address = self._core.create_address(
-                f"sip:{self._config.conferenceServer.conference_focus_user}@{self._config.conferenceServer.conference_focus_server_domain}"
+                f"sip:{config.conferenceServer.conference_focus_user}@{config.conferenceServer.conference_focus_server_domain}"
             )
             account_params.server_address = self._core.create_address(f"sip:{domain};transport={transport}")
             account_params.avpf_mode = linphone.AVPFMode.AVPFModeEnabled
             account_params.rtp_bundle_enabled = False
             # To be able to send/receive E2E encrypted messages
-            account_params.lime_server_url = self._config.conferenceServer.lime_server_url
+            account_params.lime_server_url = config.conferenceServer.lime_server_url
             account_params.register_enabled = False
 
             # Creates Account using AccountParams
             account = self._core.create_account(account_params)
 
-            accountCreationOk = self._core.add_account(account)
+            self._core.add_account(account)
             self._core.default_account = account
 
         except Exception as e:
@@ -235,7 +232,6 @@ class SDKCoreManager:
         Return: The ConferenceInfo founded in the server
         """
         logger.info(f"Retrieve the conference with the ID {confID}")
-        fieldsUtils = FieldsUtils(self._config)
         try:
             conference = self._core.find_conference_information_from_ccmp_uri(confID)
             if not conference:
@@ -252,10 +248,10 @@ class SDKCoreManager:
             participant_infos = conference.participant_infos
             users: list[UserInfo] = []
             organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(organizerURI)
-            icsUID : str | None = conference.ics_uid
+            icsUID : Union[str, None] = conference.ics_uid
             participants: list[str] = []
             (users, participants) = self.getUsersInfoAndUsersIDFromLinphoneParticipantList(
-                participant_infos, fieldsUtils, organizerID
+                participant_infos, organizerID
             )
             # Check right to perform the action
             if userID not in participants:
@@ -296,7 +292,6 @@ class SDKCoreManager:
         Return: The conference information of the one created
         """
         logger.info("Core will try to create a conference via implicit cloning")
-        fieldsUtils = FieldsUtils(self._config)
         try:
             # Create a conference info element
             logger.debug("Create a conference info element")
@@ -344,12 +339,12 @@ class SDKCoreManager:
             description: Union[str, None] = str(conference.description) if conference.description else None
             conferenceTime: int = int(conference.date_time)
             duration: int = int(conference.duration)
-            icsUID : str | None = conference.ics_uid
+            icsUID : Union[str, None] = conference.ics_uid
             participant_infos = conference.participant_infos
             users: list[UserInfo] = []
             organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(organizerURI)
             (users, _) = self.getUsersInfoAndUsersIDFromLinphoneParticipantList(
-                participant_infos, fieldsUtils, organizerID
+                participant_infos, organizerID
             )
 
             conferenceInfo = ConferenceInfo(
@@ -372,7 +367,7 @@ class SDKCoreManager:
             logger.error("Error while createConferenceViaImplicitCloning:: {0}".format(e))
             raise e
 
-    def createConferenceViaExplicitCloning(self, confObjID: str) -> ConferenceInfo:
+    def createConferenceViaExplicitCloning(self) -> ConferenceInfo:
         """
         Create a conference cloning an existing conference or blueprint
 
@@ -403,7 +398,6 @@ class SDKCoreManager:
 
         """
         logger.info(f"Delete the conference with the ID {confID}")
-        fieldsUtils = FieldsUtils(self._config)
         try:
             # Find the conference
             conference = self._core.find_conference_information_from_ccmp_uri(confID)
@@ -448,7 +442,6 @@ class SDKCoreManager:
         Return: The updated conference (all information)
         """
         logger.info(f"Update the conference with the ID {confID}")
-        fieldsUtils = FieldsUtils(self._config)
         try:
             # Retrieve the conference
             xconID = confID
@@ -502,12 +495,12 @@ class SDKCoreManager:
             description: Union[str, None] = str(conference.description) if conference.description else None
             conferenceTime: int = int(conference.date_time)
             duration: int = int(conference.duration)
-            icsUID : str | None = conference.ics_uid
+            icsUID : Union[str, None] = conference.ics_uid
             participant_infos = conference.participant_infos
             users: list[UserInfo] = []
             organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(organizerURI)
             (users, _) = self.getUsersInfoAndUsersIDFromLinphoneParticipantList(
-                participant_infos, fieldsUtils, organizerID
+                participant_infos, organizerID
             )
             conferenceInfo = ConferenceInfo(
                 confId=confIDReturn,
@@ -540,7 +533,6 @@ class SDKCoreManager:
         Return: A summary of all conferences matching the filters
         """
         logger.info(f"Retrieve a conference list with conferences matching the filters {filters}")
-        fieldsUtils = FieldsUtils(self._config)
         try:
             userAddress = fieldsUtils.createSIPUserURIFromXCONUserID(userID)
             address = self._factory.create_address(userAddress)
@@ -609,7 +601,6 @@ class SDKCoreManager:
         logger.info(
             f"Create the user '{userInfo.id}' in the conference '{confID}' with the following parameters: {userInfo}"
         )
-        fieldsUtils = FieldsUtils(self._config)
         try:
             # Retrieve the conference
             conference = self._core.find_conference_information_from_ccmp_uri(confID)
@@ -638,9 +629,9 @@ class SDKCoreManager:
                 raise HTTPException(detail=f"Could not convert URI '{participantURI}' to an address", status_code=400)
             participant = conference.find_participant(participantAddress)
             if participant is not None:
-                logger.warning(f"Could not add a user that already exist in the conference")
+                logger.warning("Could not add a user that already exist in the conference")
                 raise HTTPException(
-                    detail=f"Could not add a user that already exist in the conference", status_code=400
+                    detail="Could not add a user that already exist in the conference", status_code=400
                 )
 
             # Some checks
@@ -674,7 +665,6 @@ class SDKCoreManager:
         Return: The UserInfo founded in the server
         """
         logger.info(f"Retrieve the user '{searchUserID}' in the conference '{confID}'")
-        fieldsUtils = FieldsUtils(self._config)
         try:
             conference = self._core.find_conference_information_from_ccmp_uri(confID)
             if not conference:
@@ -741,7 +731,6 @@ class SDKCoreManager:
         logger.info(
             f"Update the user '{userInfo.id}' in the conference '{confID}' with the following parameters: {userInfo}"
         )
-        fieldsUtils = FieldsUtils(self._config)
         try:
             # Retrieve the conference
             conference = self._core.find_conference_information_from_ccmp_uri(confID)
@@ -818,7 +807,6 @@ class SDKCoreManager:
         - deleteUserID: The userID of the user to delete
         """
         logger.info(f"Delete the user '{deleteUserID}' in the conference '{confID}'")
-        fieldsUtils = FieldsUtils(self._config)
         try:
             # Retrieve the conference
             conference = self._core.find_conference_information_from_ccmp_uri(confID)
@@ -885,7 +873,6 @@ class SDKCoreManager:
         - userID
         """
         logger.info(f"Retrieve the user list of the conference '{confID}'")
-        fieldsUtils = FieldsUtils(self._config)
         try:
             conference = self._core.find_conference_information_from_ccmp_uri(confID)
             if not conference:
@@ -897,7 +884,7 @@ class SDKCoreManager:
             organizerID = fieldsUtils.createXCONUserIDFromSIPUserURI(organizerSIPURI)
             participants: list[str] = []
             (users, participants) = self.getUsersInfoAndUsersIDFromLinphoneParticipantList(
-                participant_infos, fieldsUtils, organizerID
+                participant_infos, organizerID
             )
             if userID not in participants:
                 logger.warning(
@@ -925,7 +912,6 @@ class SDKCoreManager:
         """
         logger.info(f"Update the user list of the conference '{confID}' with {usersInfoList}")
 
-        fieldsUtils = FieldsUtils(self._config)
         try:
             # Retrieve the conference
             conference = self._core.find_conference_information_from_ccmp_uri(confID)
@@ -962,7 +948,7 @@ class SDKCoreManager:
     # ------------------------------
 
     def getUsersInfoAndUsersIDFromLinphoneParticipantList(
-        self, participantList: list[Any], fieldsUtils: FieldsUtils, organizerID: str
+        self, participantList: list[Any], organizerID: str
     ) -> Tuple[list[UserInfo], list[str]]:
         usersID: list[str] = []
         usersInfo: list[UserInfo] = []
@@ -1016,7 +1002,6 @@ class SDKCoreManager:
         users: list[UserInfo],
     ):
         try:
-            fieldsUtils = FieldsUtils(self._config)
             participantsInfoList: list[Any] = []
             for userInfo in users:
                 if userInfo.isOrganizer == True and userInfo.id != fieldsUtils.createXCONUserIDFromSIPUserURI(
