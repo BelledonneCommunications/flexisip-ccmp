@@ -7,15 +7,18 @@
 %define var_dir /var/opt/belledonne-communications
 %define opt_dir /opt/belledonne-communications/share/flexisip-ccmp
 %define etc_dir /etc/flexisip-ccmp
+%define unit_dir /usr/lib/systemd/system
 
-%define web_user apache
+# apache username/conf path selection
+%bcond_with deb
 
-%define __python %__python3
+%if %{with deb}
+    %define web_user www-data
+%else
+    %define web_user apache
+%endif
 
-#https://wiki.mageia.org/en/Packaging_problems_and_solutions#Empty_Debug_Files
-%define debug_package %{nil}
-
-Name:       bc-flexisip-ccmp
+Name:           bc-flexisip-ccmp
 Version:        MAKE_FILE_VERSION_SEARCH
 Release:        %{build_number}%{?dist}
 Summary:        REST API to manage Flexisip conferences.
@@ -25,15 +28,16 @@ License:        GPL
 URL:            http://www.linphone.org
 Source0:        flexisip-ccmp.tar.gz
 
-
 Requires: python%{python3_pkgversion}, python%{python3_pkgversion}-pip, alsa-lib, pulseaudio-libs, rsync, libv4l, mysql-libs, logrotate
 
 BuildRequires: systemd-rpm-macros
 
-%global _description %{expand:
-Python fastapi server for Linphone providing module for conferences management.}
 
-%description %_description
+#https://wiki.mageia.org/en/Packaging_problems_and_solutions#Empty_Debug_Files
+%global debug_package %{nil}
+
+%description
+Python fastapi server for Linphone providing module for conferences management.
 
 # --- Prepare the sources for building
 %prep
@@ -43,7 +47,7 @@ Python fastapi server for Linphone providing module for conferences management.}
 %install
 rm -rf "$RPM_BUILD_ROOT"
 mkdir -p "$RPM_BUILD_ROOT%{opt_dir}"
-mkdir -p "$RPM_BUILD_ROOT%{_unitdir}"
+mkdir -p "$RPM_BUILD_ROOT%{unit_dir}"
 mkdir -p "$RPM_BUILD_ROOT%{etc_dir}"
 mkdir -p $RPM_BUILD_ROOT/etc/logrotate.d
 
@@ -52,7 +56,7 @@ cp -R xml_schema "$RPM_BUILD_ROOT%{opt_dir}" # Copy the xml_schema files
 cp README* "$RPM_BUILD_ROOT%{opt_dir}/" # Copy the readme
 cp pyproject.toml "$RPM_BUILD_ROOT%{opt_dir}/" # Copy the pyproject
 
-cp flexisip-ccmp.service "$RPM_BUILD_ROOT%{_unitdir}" # Copy the service file
+cp flexisip-ccmp.service "$RPM_BUILD_ROOT%{unit_dir}" # Copy the service file
 
 cp flexisipCCMP.conf "$RPM_BUILD_ROOT%{etc_dir}/" # Copy the configuration file
 cp flexisipCCMP-gunicorn.conf.py "$RPM_BUILD_ROOT%{etc_dir}/" # Copy the configuration file of the gunicorn server
@@ -81,13 +85,14 @@ deactivate
 %postun
 %systemd_postun_with_restart flexisip-ccmp.service
 
+
 # --- Install paquet files
 %files
 %{opt_dir}
 %config /etc/logrotate.d/flexisip-ccmp
 %config(noreplace) %{etc_dir}/flexisipCCMP.conf
 %config(noreplace) %{etc_dir}/flexisipCCMP-gunicorn.conf.py
-%{_unitdir}/flexisip-ccmp.service
+%{unit_dir}/flexisip-ccmp.service
 
 %clean
 rm -rf "$RPM_BUILD_ROOT"
