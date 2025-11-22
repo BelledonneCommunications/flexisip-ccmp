@@ -28,7 +28,7 @@ License:        GPL
 URL:            http://www.linphone.org
 Source0:        flexisip-ccmp.tar.gz
 
-Requires: python%{python3_pkgversion}, python%{python3_pkgversion}-pip, alsa-lib, pulseaudio-libs, rsync, libv4l, mysql-libs, logrotate
+Requires: python%{python3_pkgversion}, python%{python3_pkgversion}-pip, alsa-lib, pulseaudio-libs, rsync, libv4l, logrotate
 
 BuildRequires: systemd-rpm-macros
 
