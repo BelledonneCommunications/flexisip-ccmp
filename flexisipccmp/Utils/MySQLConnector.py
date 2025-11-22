@@ -2,7 +2,7 @@
 
 import logging
 from typing import Union
-import mysql.connector
+import pymysql.cursors
 
 logger = logging.getLogger(__name__)
 
@@ -12,15 +12,14 @@ class MySQLConnector:
 
     def __init__(self, user: str, password: str, database: str, host: Union[str, None] = None, port: Union[str, None] = None):
         logger.debug("Creating a new MySQLConnector")
-        connectorKwargs = {
-            "user": user,
-            "database": database,
-            "password": password,
-        }
-        if host != None: connectorKwargs["host"] = host
-        if port != None: connectorKwargs["port"] = port
-
-        self.cnx = mysql.connector.connect(**connectorKwargs, connection_timeout=CONNECTION_TIMEOUT)
+        self.cnx = pymysql.connect(host=host,
+         user=user,
+         password=password,
+         database=database,
+         port=port,
+         readTimeout=CONNECTION_TIMEOUT,
+         writeTimeout=CONNECTION_TIMEOUT,
+         cursorclass=pymysql.cursors.DictCursor)
 
     def executeQuery(self, query: str, **kwargs: str):
         logger.debug("Execute query '%s' with args %s", query, kwargs)
