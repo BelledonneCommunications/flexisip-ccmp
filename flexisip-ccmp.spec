@@ -64,12 +64,20 @@ cp flexisipCCMP-gunicorn.conf.py "$RPM_BUILD_ROOT%{etc_dir}/" # Copy the configu
 cp logrotate.d/flexisip-ccmp "$RPM_BUILD_ROOT/etc/logrotate.d/" # Copy the logrotate file
 
 # --- Post install
-%post
+%posttrans
 mkdir -p %{var_dir}/log/flexisip-ccmp # Create the log folder 
 chown -R %{web_user}:%{web_user} %{var_dir}/log
 chown -R %{web_user}:%{web_user} %{var_dir}/log/flexisip-ccmp
 mkdir -p /root/.local/share/linphone # Create the database folder when using local database
 chown -R %{web_user}:%{web_user} /root/.local/share/linphone
+# if selinux is installed on the system (even if not enabled)
+which setsebool > /dev/null 2>&1
+if [ $? -eq 0 ] ; then
+    semanage fcontext -a -t var_log_t /var/opt/belledonne-communications/log || :
+    semanage fcontext -a -t var_log_t "/var/opt/belledonne-communications/log/flexisip-ccmp(/.*)?" || :
+    restorecon /var/opt/belledonne-communications/log || :
+    restorecon -R /var/opt/belledonne-communications/log/flexisip-ccmp || :
+fi
 %systemd_post flexisip-ccmp.service
 
 # Create the venv
@@ -83,6 +91,14 @@ deactivate
 %systemd_preun flexisip-ccmp.service
 
 %postun
+which setsebool > /dev/null 2>&1
+if [ $? -eq 0 ] ; then
+  semanage fcontext -d -t httpd_log_t "/var/opt/belledonne-communications/log/flexisip-ccmp(/.*)?" 2>/dev/null || :
+  #Applying selinux modifications on uninstall. Not Applying them on upgrade as they will be by new package
+  if [ $1 == 0 ] ; then
+    restorecon -R /var/opt/belledonne-communications/log/flexisip-ccmp || :
+  fi
+fi
 %systemd_postun_with_restart flexisip-ccmp.service
 
 
