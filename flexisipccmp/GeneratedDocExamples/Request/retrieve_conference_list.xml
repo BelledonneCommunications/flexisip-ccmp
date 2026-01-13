@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <ccmp:ccmpRequest
     xmlns:info="urn:ietf:params:xml:ns:conference-info"
     xmlns:ccmp="urn:ietf:params:xml:ns:xcon-ccmp"
@@ -9,7 +9,7 @@
         xsi:type="ccmp:ccmp-confs-request-message-type">
         <confUserID>xcon-userid:ajorgensen_test_01@sip.linphone.org</confUserID>
         <ccmp:confsRequest>
-            <xpathFilter>//conference-info[contains(info:conference-description/info:subject,'second test') and info:users/user/@entity='xcon-userid:test_ccmp_alice@sip.linphone.org']</xpathFilter>
+            <xpathFilter>//conference-info[contains(info:conference-description/info:subject,"second test") and info:users/user/@entity="xcon-userid:test_ccmp_alice@sip.linphone.org"]</xpathFilter>
         </ccmp:confsRequest>
     </ccmpRequest>
 </ccmp:ccmpRequest>
