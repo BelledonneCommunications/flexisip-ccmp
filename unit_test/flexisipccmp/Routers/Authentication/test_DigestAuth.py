@@ -3,6 +3,7 @@
 from unittest.mock import patch
 from fastapi import HTTPException
 import pytest
+import asyncio
 from flexisipccmp.Routers.Authentication.DigestAuth import DigestAuth
 from flexisipccmp.Utils.ConfigUtils import (
     AppConfig,
@@ -50,7 +51,7 @@ DIGEST_BAD_ALGORITHM = DigestConfig(
 
 SECRET_KEY = "secret_key"
 OPAQUE = "opaque"
-FIXED_TIMESTAMP = 10000.0
+FIXED_TIMESTAMP = 10000.00
 
 VALID_USERNAME = "toto"
 VALID_DOMAIN = "sip.example.org"
@@ -58,15 +59,13 @@ VALID_USER = f"{VALID_USERNAME}@{VALID_DOMAIN}"
 
 USER_PASSWORD = "hashed_pass"
 VALID_REALM = "example.org"
-VALID_NONCE = "MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=" # base64(10000 051e1711ccc71af9a7bdf5e7158bfafd), hash = md5(10000:toto@sip.example.org:secret_key)
+VALID_NONCE = "MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==" # base64(10000.0 a5816573061c01a9d6625fbf21fdd044), hash = md5(10000.0:toto@sip.example.org:secret_key)
 VALID_NONCE_COUNT = "00000001"
 CNONCE = "cnonce"
 REQUEST_URI = "http://example.org/xml/"
 REQUEST_METHOD = "POST"
 
-VALID_NONCE_DICT = {
-    VALID_USER: VALID_NONCE
-}
+VALID_NONCE_SET = {VALID_NONCE}
 
 VALID_NONCE_COUNT_DICT = {
     VALID_NONCE: 0
@@ -77,11 +76,11 @@ VALID_NONCE_COUNT_DICT = {
 # For HA1: We are using USER_PASSWORD var in both algorithm
 # For HA2: method: POST; digestURI: http://example.org/xml/ => HA2(MD5) = 2a1a2c5a58681e84789003ad922166c1; HA2(SHA-256)=ef0b33fd4c3fff27af52a8cbbd7abbaaca9558f0be7a6425477fb98861e5e79d
 # qop = auth => response = response = MD5(HA1:nonce:nonceCount:cnonce:qop:HA2)
-VALID_RESPONSE_MD5 = "ac854681a5faa1eaf2ae5ec087797768" # MD5(hashed_pass:MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=:00000001:cnonce:auth:2a1a2c5a58681e84789003ad922166c1)
-VALID_RESPONSE_SHA_256 = "3a7b385588986fa19b75e57e5abbb437218a1aef0651f712e979b323e3bfeaaf" # SHA-256(hashed_pass:MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=:00000001:cnonce:auth:ef0b33fd4c3fff27af52a8cbbd7abbaaca9558f0be7a6425477fb98861e5e79d)
+VALID_RESPONSE_MD5 = "e537fea64a229ce4620f8c6d3ca76ca9" # MD5(hashed_pass:MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==:00000001:cnonce:auth:2a1a2c5a58681e84789003ad922166c1)
+VALID_RESPONSE_SHA_256 = "d64dac39b63d8cecc78c01d88d5f382d09ba0030a27801e16b8caf1a611c5bb6" # SHA-256(hashed_pass:MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==:00000001:cnonce:auth:ef0b33fd4c3fff27af52a8cbbd7abbaaca9558f0be7a6425477fb98861e5e79d)
 # Clear password => HA1(MD5) = "f210fce9f7e0dd0b463972bfc3790d41"; HA1(SHA-256)= "52bacf905b57af8aa96f13b5fea7d8cb9bd3884b7d194e6633f0fe68873e2f5c"
-VALID_RESPONSE_MD5_CLEAR_PASSWORD = "d42ba069743ea2f84adcd8b47d4e81ca" # MD5(f210fce9f7e0dd0b463972bfc3790d41:MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=:00000001:cnonce:auth:2a1a2c5a58681e84789003ad922166c1)
-VALID_RESPONSE_SHA_256_CLEAR_PASSWORD  = "759ce49482ab661992fc7747fe88a2e25f657a82ea58f6d30cb60709f2f616e3" # SHA-256(52bacf905b57af8aa96f13b5fea7d8cb9bd3884b7d194e6633f0fe68873e2f5c:MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=:00000001:cnonce:auth:ef0b33fd4c3fff27af52a8cbbd7abbaaca9558f0be7a6425477fb98861e5e79d)
+VALID_RESPONSE_MD5_CLEAR_PASSWORD = "94e7a91663d13b595f22f2d2e58722c1" # MD5(f210fce9f7e0dd0b463972bfc3790d41:MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==:00000001:cnonce:auth:2a1a2c5a58681e84789003ad922166c1)
+VALID_RESPONSE_SHA_256_CLEAR_PASSWORD  = "e4e5cfc0a714fe41f8e785d85254f918af78548e539772ad2d00b835ca8bd0a5" # SHA-256(52bacf905b57af8aa96f13b5fea7d8cb9bd3884b7d194e6633f0fe68873e2f5c:MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==:00000001:cnonce:auth:ef0b33fd4c3fff27af52a8cbbd7abbaaca9558f0be7a6425477fb98861e5e79d)
 
 config: AppConfig = AppConfig(
     path="",
@@ -115,8 +114,8 @@ config: AppConfig = AppConfig(
     keycloak=None,
 )
 
-
-def test_DigestAuth_init():
+@pytest.mark.asyncio
+async def test_DigestAuth_init():
     """
     - Step 1: No Digest Config
     - Step 2: Digest Config without algorithm
@@ -154,32 +153,44 @@ def test_DigestAuth_init():
 
 @patch("flexisipccmp.Routers.Authentication.DigestAuth.config", config)
 @patch("time.time")
-def test_DigestAuth_generate_nonce(mock_time):
+@pytest.mark.asyncio
+async def test_DigestAuth_generate_nonce(mock_time):
     """
     - Step 1: User does not have previous nonce
     - Step 2: User have previous nonce
+    - Step 3: Generate multiple nonce in less than a second for the same user
     """
     mock_time.return_value = FIXED_TIMESTAMP
     digest = DigestAuth()
     digest.secret_key = SECRET_KEY
 
     # Step 1
-    digest.nonce_dict = {}
+    digest.nonce_set = set()
     assert digest.generate_nonce(VALID_USER) == VALID_NONCE
-    assert digest.nonce_dict.get(VALID_USER) == VALID_NONCE
+    assert digest.nonce_set == {VALID_NONCE}
     assert digest.nonce_count_dict.get(VALID_NONCE) == 0
 
     # Step 2
-    digest.nonce_dict = {VALID_USER: "a_nonce"}
+    digest.nonce_set = {"a_nonce"}
     digest.nonce_count_dict = {"a_nonce": 10}
     assert digest.generate_nonce(VALID_USER) == VALID_NONCE
-    assert digest.nonce_dict.get(VALID_USER) == VALID_NONCE
+    assert digest.nonce_set == {"a_nonce", VALID_NONCE}
     assert digest.nonce_count_dict.get(VALID_NONCE) == 0
-    assert digest.nonce_count_dict.get("a_nonce") is None
+    assert digest.nonce_count_dict.get("a_nonce") == 10
+
+    # Step 3
+    digest.nonce_set = set()
+    assert digest.generate_nonce(VALID_USER) == VALID_NONCE
+    mock_time.return_value = FIXED_TIMESTAMP + 0.1
+    assert digest.generate_nonce(VALID_USER) == "MTAwMDAuMSBjMzRiM2UzMDJmNjU0ZTNjYWYxZjZmYmFiNDM4NWZmNQ=="
+    assert digest.nonce_set == {VALID_NONCE, "MTAwMDAuMSBjMzRiM2UzMDJmNjU0ZTNjYWYxZjZmYmFiNDM4NWZmNQ=="}
+    assert digest.nonce_count_dict.get(VALID_NONCE) == 0
+    assert digest.nonce_count_dict.get("MTAwMDAuMSBjMzRiM2UzMDJmNjU0ZTNjYWYxZjZmYmFiNDM4NWZmNQ==") == 0
 
 @patch("flexisipccmp.Routers.Authentication.DigestAuth.config", config)
 @patch("time.time")
-def test_DigestAuth_check_nonce(mock_time):
+@pytest.mark.asyncio
+async def test_DigestAuth_check_nonce(mock_time):
     """
     - Step 1: Nonce not base64
     - Step 2: Nonce does not have 2 parts
@@ -192,14 +203,14 @@ def test_DigestAuth_check_nonce(mock_time):
     """
     digest = DigestAuth()
     digest.secret_key = SECRET_KEY
-    digest.nonce_dict = VALID_NONCE_DICT.copy()
+    digest.nonce_set = VALID_NONCE_SET.copy()
 
     # Step 1
     mock_time.return_value = 11000.0
-    assert digest.check_nonce("MTAwMDAgZDI4NTU2M2EyMjc-0Mjg5MWU0ZmVhNTBlYmI0OTEyMGU=", VALID_USER) is False
+    assert digest.check_nonce("MTAwMDAuMCBhNTgxNjU3MzA2MWMw-MWE5ZDY2MjVmYmYyMWZkZDA0NA==", VALID_USER) is False
 
-    # Step 2 Nonce = "10000"
-    assert digest.check_nonce("MTAwMDAg", VALID_USER) is False
+    # Step 2 Nonce = "10000.0"
+    assert digest.check_nonce("MTAwMDAuMA==", VALID_USER) is False
 
     # Step 3
     mock_time.return_value = 50000.0
@@ -209,21 +220,22 @@ def test_DigestAuth_check_nonce(mock_time):
     mock_time.return_value = 9000.0
     assert digest.check_nonce(VALID_NONCE, VALID_USER) is False
 
-    # Step 5 - Nonce = "10000 bad"
+    # Step 5 - Nonce = "10000.0 bad"
     mock_time.return_value = 11000.0
-    assert digest.check_nonce("MTAwMDAgYmFk", VALID_USER) is False
+    assert digest.check_nonce("MTAwMDAuMCBiYWQ=", VALID_USER) is False
 
-    # Step 6
-    assert digest.check_nonce(VALID_NONCE, "emilio") is False
+    # Step 6 - Nonce = "10000.0 b1a5b7a79b309387f0a4ede856b13f6e", md5(10000.0:emilio@sip.example.org:secret_key)
+    assert digest.check_nonce("MTAwMDAuMCBiMWE1YjdhNzliMzA5Mzg3ZjBhNGVkZTg1NmIxM2Y2ZQ==", "emilio") is False
 
-    # Step 7 _ Nonce = "10500 1ab34f912a8cd82eb854b1375d51dc78"
-    assert digest.check_nonce("MTA1MDAgMWFiMzRmOTEyYThjZDgyZWI4NTRiMTM3NWQ1MWRjNzg=", VALID_USER) is False
+    # Step 7 - Nonce = "10000.0 b1a5b7a79b309387f0a4ede856b13f6e", md5(10000.0:emilio@sip.example.org:secret_key)
+    assert digest.check_nonce("MTAwMDAuMCBiMWE1YjdhNzliMzA5Mzg3ZjBhNGVkZTg1NmIxM2Y2ZQ==", VALID_USER) is False
 
     # Step 8
     assert digest.check_nonce(VALID_NONCE, VALID_USER) is True
 
 @patch("flexisipccmp.Routers.Authentication.DigestAuth.config", config)
-def test_DigestAuth_check_nonce_count():
+@pytest.mark.asyncio
+async def test_DigestAuth_check_nonce_count():
     """
     - Step 1: nonce_count not 8 digit hexadecimal
     - Step 2: nonce does not exist
@@ -260,7 +272,8 @@ def test_DigestAuth_check_nonce_count():
 
 @patch("flexisipccmp.Routers.Authentication.DigestAuth.config", config)
 @patch("time.time")
-def test_DigestAuth_get_www_authenticate(mock_time):
+@pytest.mark.asyncio
+async def test_DigestAuth_get_www_authenticate(mock_time):
     """
     - Step 1: No stale
     - Step 2: Stale = false
@@ -272,26 +285,53 @@ def test_DigestAuth_get_www_authenticate(mock_time):
     digest.opaque = OPAQUE
 
     # Step 1
-    assert digest.get_www_authenticate(VALID_USER) == 'Digest realm="example.org", nonce="MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=", qop="auth", opaque="opaque", algorithm="MD5", Digest realm="example.org", nonce="MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=", qop="auth", opaque="opaque", algorithm="SHA-256"'
+    assert digest.get_www_authenticate(VALID_USER) == 'Digest realm="example.org", nonce="MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==", qop="auth", opaque="opaque", algorithm="MD5", Digest realm="example.org", nonce="MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==", qop="auth", opaque="opaque", algorithm="SHA-256"'
 
     # Step 2
-    assert digest.get_www_authenticate(VALID_USER, False) == 'Digest realm="example.org", nonce="MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=", qop="auth", opaque="opaque", algorithm="MD5", Digest realm="example.org", nonce="MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=", qop="auth", opaque="opaque", algorithm="SHA-256"'
+    assert digest.get_www_authenticate(VALID_USER, False) == 'Digest realm="example.org", nonce="MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==", qop="auth", opaque="opaque", algorithm="MD5", Digest realm="example.org", nonce="MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==", qop="auth", opaque="opaque", algorithm="SHA-256"'
 
     # Step 3
-    assert digest.get_www_authenticate(VALID_USER, True) == 'Digest realm="example.org", nonce="MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=", qop="auth", opaque="opaque", algorithm="MD5", stale=true, Digest realm="example.org", nonce="MTAwMDAgMDUxZTE3MTFjY2M3MWFmOWE3YmRmNWU3MTU4YmZhZmQ=", qop="auth", opaque="opaque", algorithm="SHA-256", stale=true'
+    assert digest.get_www_authenticate(VALID_USER, True) == 'Digest realm="example.org", nonce="MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==", qop="auth", opaque="opaque", algorithm="MD5", stale=true, Digest realm="example.org", nonce="MTAwMDAuMCBhNTgxNjU3MzA2MWMwMWE5ZDY2MjVmYmYyMWZkZDA0NA==", qop="auth", opaque="opaque", algorithm="SHA-256", stale=true'
 
+@patch("flexisipccmp.Routers.Authentication.DigestAuth.config", config)
+@patch("flexisipccmp.Routers.Authentication.DigestAuth.NONCE_CHECK_INTERVAL", 2)
+@patch("time.time")
+@pytest.mark.asyncio
+async def test_DigestAuth_clear_nonces(mock_time):
+    digest = DigestAuth()
+
+    valid_nonce = VALID_NONCE # base64(10000.0 a5816573061c01a9d6625fbf21fdd044), hash = md5(10000.0:toto@sip.example.org:secret_key)
+    expried_nonce = "MjAwMC4wIGNiMDExZmMzYzI1MGNhYWRkZjRjOWYzNjlkNWRkZDIw" # base64(2000.0 cb011fc3c250caaddf4c9f369d5ddd20), hash = md5(2000.0:pouet@sip.example.org:secret_key)
+    digest.nonce_set = {
+        valid_nonce,
+        expried_nonce
+    }
+    digest.nonce_count_dict = {
+        valid_nonce: 10,
+        expried_nonce : 20
+    }
+    mock_time.return_value = 11000.0
+
+    # Await that the nonces have been cleaned
+    await asyncio.sleep(5)
+    assert digest.nonce_set == {valid_nonce}
+    assert digest.nonce_count_dict == {
+        valid_nonce: 10,
+    }
 
 
 @pytest.fixture
 @patch("flexisipccmp.Routers.Authentication.DigestAuth.config", config)
 def digest_auth(monkeypatch):
-    monkeypatch.setattr("time.time", lambda: FIXED_TIMESTAMP)
-    digest = DigestAuth()
-    digest.opaque = OPAQUE
-    digest.secret_key = SECRET_KEY
-    digest.nonce_dict = VALID_NONCE_DICT.copy()
-    digest.nonce_count_dict = VALID_NONCE_COUNT_DICT.copy()
-    return digest
+    async def res(monkeypatch):
+        monkeypatch.setattr("time.time", lambda: FIXED_TIMESTAMP)
+        digest = DigestAuth()
+        digest.opaque = OPAQUE
+        digest.secret_key = SECRET_KEY
+        digest.nonce_set = VALID_NONCE_SET.copy()
+        digest.nonce_count_dict = VALID_NONCE_COUNT_DICT.copy()
+        return digest
+    return res(monkeypatch)
 
 class MySQLConnectorMock:
 
@@ -351,6 +391,7 @@ async def test_DigestAuth_get_auth_dependency(monkeypatch, digest_auth):
         "qop": "auth",
     }
 
+    digest_auth = await digest_auth
     # Step 1
     with pytest.raises(HTTPException):
         await digest_auth.get_auth_dependency()(None, REQUEST_URI, REQUEST_METHOD, VALID_USERNAME, VALID_DOMAIN)

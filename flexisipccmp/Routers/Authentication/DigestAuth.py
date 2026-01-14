@@ -7,6 +7,7 @@ import logging
 import re
 import secrets
 import time
+import asyncio
 from typing import Any
 from fastapi import Depends, HTTPException, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPDigest
@@ -28,6 +29,7 @@ NONCE_VALIDITY_SECONDS = 3600
 POSSIBLE_ALGORITHM = ["MD5", "SHA-256"]
 POSSIBLE_QOP = "auth"
 NONCE_COUNT_REGEXP = r"^[0-9a-fA-F]{8}$"
+NONCE_CHECK_INTERVAL = 600 # 10min
 
 
 class DigestAuth(AuthMethod):
@@ -39,10 +41,11 @@ class DigestAuth(AuthMethod):
     opaque: str
     security: Any
     algos = {"MD5": md5, "SHA-256": sha256}
-    nonce_dict: dict[str, str]  # Nonce dict with key=user(username@domain), value=nonce
+    nonce_set: set[str]  # Nonce set
     nonce_count_dict: dict[
         str, int
     ]  # Nonce count dict with key=nonce, value=nonce_usage
+    nonce_cleaning_task : asyncio.TimerHandle
 
     def __init__(self):
         logger.debug("Create a new DigestAuth")
@@ -70,13 +73,25 @@ class DigestAuth(AuthMethod):
         ).decode()
         logger.info("Opaque generated for digest auth : '%s'", self.opaque)
 
-        self.nonce_dict = {}
+        self.nonce_set = set()
         self.nonce_count_dict = {}
 
         self.security = Security(HTTPDigest(auto_error=False))
 
+        # Create the cleaning nonce interval loop
+        loop = asyncio.get_running_loop()
+        def cleaning_nonce_callback():
+            self.check_all_nonces_validity()
+            self.nonce_cleaning_task = loop.call_later(NONCE_CHECK_INTERVAL, cleaning_nonce_callback)
+        self.nonce_cleaning_task = loop.call_later(NONCE_CHECK_INTERVAL, cleaning_nonce_callback)
+
+    def __del__(self):
+        logger.debug("Destroy DigestAuth")
+        self.nonce_cleaning_task.cancel()
+
     def get_www_authenticate(self, user: str, stale: bool = False) -> str:
-        """_summary_
+        """
+        Generate a www_authenticate header
 
         Args:
 
@@ -95,7 +110,8 @@ class DigestAuth(AuthMethod):
 
     # Example from https://www.rfc-editor.org/rfc/rfc2617#section-3.2.1 without using ETag
     def generate_nonce(self, user: str) -> str:
-        """Generate a new nonce for a user and save it
+        """
+        Generate a new nonce for a user and save it
         Use the example from https://www.rfc-editor.org/rfc/rfc7616#section-3.3 by replacing ETag header with user
 
         Args:
@@ -104,22 +120,20 @@ class DigestAuth(AuthMethod):
         Returns:
             str: the generated nonce
         """
-        current_timestamp = str(int(time.time()))
+        current_timestamp = str(time.time())
         hash_md5 = md5(
             f"{current_timestamp}:{user}:{self.secret_key}".encode(encoding="utf-8")
         ).hexdigest()
         nonce = base64.b64encode(
             f"{current_timestamp} {hash_md5}".encode(encoding="utf-8")
         ).decode(encoding="utf-8")
-        previous_nonce = self.nonce_dict.get(user)
-        if previous_nonce is not None:
-            self.nonce_count_dict.pop(previous_nonce)
-        self.nonce_dict.update({user: nonce})
+        self.nonce_set.add(nonce)
         self.nonce_count_dict.update({nonce: 0})
         return nonce
 
     def check_nonce(self, nonce: str, user: str) -> bool:
-        """Check a nonce
+        """
+        Check a nonce
 
         Args:
             nonce (str): The nonce to check
@@ -131,10 +145,10 @@ class DigestAuth(AuthMethod):
         logger.debug("Check the nonce '%s' for the user '%s'", nonce, user)
         try:
             # Check nonce exist
-            if self.nonce_dict.get(user) != nonce:
-                logger.warning("Could not find nonce '%s' for user '%s'")
+            if nonce not in self.nonce_set:
+                logger.warning("Could not find nonce '%s'")
                 return False
-
+            
             # Decode Nonce
             decoded_nonce = base64.b64decode(nonce, validate=True).decode(
                 encoding="utf-8"
@@ -145,10 +159,10 @@ class DigestAuth(AuthMethod):
                 logger.warning("Decoded nonce '%s' does not have 2 part", nonce)
                 return False
             timestamp, hash_md5 = decoded_nonce.split(" ")
-            timestamp = int(timestamp)
+            timestamp = float(timestamp)
 
             # Check timestamp validity
-            currentTimestamp = int(time.time())
+            currentTimestamp = time.time()
             if (
                 timestamp > currentTimestamp
                 or timestamp < currentTimestamp - NONCE_VALIDITY_SECONDS
@@ -172,7 +186,8 @@ class DigestAuth(AuthMethod):
             return False
 
     def check_nonce_count(self, nonce_count: str, nonce: str) -> bool:
-        """Check the nonce_count of a given nonce
+        """
+        Check the nonce_count of a given nonce
 
         Args:
             nonce_count (str): a 8 digit hexadecimal count
@@ -221,7 +236,8 @@ class DigestAuth(AuthMethod):
         return True
 
     def increase_nonce_count(self, nonce: str) -> None:
-        """Increase the nonce count of a specified nonce
+        """
+        Increase the nonce count of a specified nonce
 
         Args:
             nonce (str): The nonce on witch increase nonce count
@@ -229,6 +245,35 @@ class DigestAuth(AuthMethod):
         actual_nonce_count = self.nonce_count_dict.get(nonce)
         if actual_nonce_count is not None:
             self.nonce_count_dict.update({nonce: actual_nonce_count + 1})
+
+    def check_all_nonces_validity(self):
+        """
+        Remove all nonce that are too old
+        """
+        logger.info("Start removing too old nonce")
+        currentTimestamp = time.time()
+        
+        too_old_nonce_count = 0
+        new_nonce_set = set() # Use a new nonce set cause can't delete element in set durring iteration
+        for nonce in self.nonce_set:
+            # Decode Nonce
+            decoded_nonce = base64.b64decode(nonce, validate=True).decode(
+                encoding="utf-8"
+            )
+
+            # Extract timestamp
+            timestamp = float(decoded_nonce.split(" ")[0])
+
+            # Check timestamp validity
+            if timestamp < currentTimestamp - NONCE_VALIDITY_SECONDS:
+                if nonce in self.nonce_count_dict:
+                    del self.nonce_count_dict[nonce]
+                too_old_nonce_count+=1
+            else:
+                new_nonce_set.add(nonce)
+        self.nonce_set = new_nonce_set
+        
+        logger.info("%s nonces removed", too_old_nonce_count)
 
     def get_auth_dependency(self):
         async def callback(
