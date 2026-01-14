@@ -758,10 +758,6 @@ class SDKCoreManager:
                 logger.warning(f"Could not convert URI '{participantURI}' to an address")
                 raise HTTPException(detail=f"Could not convert URI '{participantURI}' to an address", status_code=400)
             participant = conference.find_participant(participantAddress)
-            logger.debug(f"participant: {participant}")
-            logger.debug(f"participants: {conference.participants}")
-            for p in conference.participants:
-                logger.debug(f"{p.username}")
             if participant is None and userInfo.id != conferenceOrganizerID:
                 logger.warning(f"Could not find the user with URI '{participantURI}' in the conference")
                 raise HTTPException(
@@ -773,17 +769,16 @@ class SDKCoreManager:
             ):
                 logger.warning("Could not change the organizer of a conference")
                 raise HTTPException(detail="Could not change the organizer of a conference", status_code=400)
-            if len(conference.participant_infos) <= 1:  # Do not delete last participant
-                logger.warning("Could not delete last participant of a conference")
-                raise HTTPException(detail=self.MINIMUM_PARTICIPANT_ERROR_MESSAGE, status_code=400)
+
 
             # Update the participant in the conference
             if participant is None:
                 participantInfo = self._factory.create_participant_info(participantAddress)
                 participantInfo.role = linphone.ParticipantRole.ParticipantRoleSpeaker
                 conference.add_participant(participantInfo)
-            elif userInfo.role == userInfo.role == ParticipantRole.ParticipantRoleUnknown:
-                conference.remove_participant(participantAddress)
+            elif userInfo.isParticipant == False and len(conference.participant_infos) <= 1:  # Do not delete last participant
+                logger.warning("Could not delete last participant of a conference")
+                raise HTTPException(detail=self.MINIMUM_PARTICIPANT_ERROR_MESSAGE, status_code=400)
             else:
                 participant.role = linphone.ParticipantRole.ParticipantRoleSpeaker
                 conference.update_participant(participant)
