@@ -689,15 +689,15 @@ class SDKCoreManager:
                         sipURI=foundedUserSIPURI,
                         role=linphoneParticipantRoleToParticipantRole(participant_info.role),
                         isParticipant=True,
-                        isOrganizer=False,
+                        isOrganizer=foundedUserID == conferenceOrganizerID,
                     )
-            if conferenceOrganizerID == searchUserID:
-                isParticipant: bool = userID in participants
+                    break
+            if conferenceOrganizerID == searchUserID and returnParticipant == False:
                 returnParticipant = UserInfo(
                     id=conferenceOrganizerID,
                     sipURI=conferenceOrganizerSIPURI,
-                    role=linphoneParticipantRoleToParticipantRole(participant_info.role),
-                    isParticipant=isParticipant,
+                    role=ParticipantRole.ParticipantRoleUnknown,
+                    isParticipant=False,
                     isOrganizer=True,
                 )
 

@@ -2,6 +2,7 @@
 
 from typing import Union
 from fastapi import HTTPException
+from collections import Counter
 from flexisipccmp.Utils.FieldsUtils import CONF_ID_REGEXP, USER_ID_REGEXP, fieldsUtils
 from flexisipccmp.Conference.Conference import (
     ConferenceInfo,
@@ -104,6 +105,14 @@ async def createConference(
             if len(confInfo.users) == 0:
                 logger.warning("Refuse to create a conference without user")
                 raise HTTPException(detail="Could not create a conference without user", status_code=400)
+
+            has_same_user = has_multiple_time_same_user(confInfo.users)
+            if has_same_user != None:
+                logger.warning("Could not create the conference because found user '%s' multiple time", has_same_user)
+                raise HTTPException(
+                    detail="Could not create the conference with multiple time same user",
+                    status_code=400,
+                )
 
         if confUserId is None:
             logger.warning("No confUserId was given to create the conference")
@@ -353,6 +362,13 @@ async def updateConference(
                     logger.warning("Could not update users with an unregistered user")
                     raise HTTPException(detail="Could not update users with an unregistered user", status_code=400)
 
+        has_same_user = has_multiple_time_same_user(confInfo.users)
+        if has_same_user != None:
+            logger.warning("Could not update the conference because found user '%s' multiple time", has_same_user)
+            raise HTTPException(
+                detail="Could not update the conference with multiple time same user",
+                status_code=400,
+            )
         # --- Process action
         return await coreManager.updateConference(confObjId, confUserId, confInfo)
 
@@ -543,6 +559,14 @@ async def updateConferenceUsersList(
             if fieldsUtils.isAutoGenerateUserID(user.id):
                 logger.warning("Could not update users with an unregistered user")
                 raise HTTPException(detail="Could not update users with an unregistered user", status_code=400)
+
+        has_same_user = has_multiple_time_same_user(usersList)
+        if has_same_user != None:
+            logger.warning("Could not update the conference user list because found user '%s' multiple time", has_same_user)
+            raise HTTPException(
+                detail="Could not update the conference user list with multiple time same user",
+                status_code=400,
+            )
 
         # --- Process action
         await coreManager.updateConferenceUserList(confObjId, confUserId, usersList)
@@ -858,3 +882,22 @@ async def deleteConferenceUser(
     except Exception as e:
         logger.error("Error while deleteConferenceUser: {0}".format(e))
         raise e
+
+# ------------------------------
+# ----------- Utils ------------
+# ------------------------------
+
+def has_multiple_time_same_user(user_list : list[UserInfo]) -> Union[str, None]:
+    """
+    Check if an user_list has multiple tiem the same user
+    
+    :param user_list: The list of user
+    :type user_list: list[UserInfo]
+    :return: The userID if an user exist multiple time, None otherwise
+    :rtype: Union[str, None]
+    """
+    if len(user_list) == 0:
+        return None
+    userID_counts = Counter([user.id for user in user_list])
+    most_common_userID = userID_counts.most_common(1)[0]
+    return most_common_userID[0] if most_common_userID[1] > 1 else None
