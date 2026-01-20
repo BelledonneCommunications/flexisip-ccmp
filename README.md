@@ -95,7 +95,7 @@ The application is configurable using the flexisipCCMP.conf file:
 
     Each keywords surrounded with '{' '}' characters will be replaced by strings extracted from the HTTP request to authenticate.
     Only these keywords are mandatory:
-      - *'{id}'*: the authorization username
+      - *{username}*: the authorization username
       - *{domain}*: the authorization realm
 
     The request MUST returns a two-columns table, which columns are defined as follow:

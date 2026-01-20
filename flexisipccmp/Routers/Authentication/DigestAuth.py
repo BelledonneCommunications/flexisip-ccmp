@@ -299,7 +299,7 @@ class DigestAuth(AuthMethod):
 
                 # Retrieve parameters from Authorization
                 auth_data = dict(
-                    item.strip().replace('"', "").split("=", 1)
+                    item.strip().replace('"', "").replace("'", "").split("=", 1)
                     for item in credentials.credentials.split(",")
                 )
 
