@@ -333,7 +333,7 @@ def digest_auth(monkeypatch):
         return digest
     return res(monkeypatch)
 
-class MySQLConnectorMock:
+class MariaDBConnectorMock:
 
     query_return = [(USER_PASSWORD, "MD5"), (USER_PASSWORD, "SHA-256")]
 
@@ -375,8 +375,8 @@ async def test_DigestAuth_get_auth_dependency(monkeypatch, digest_auth):
     - Step 26: Valid - MD5 with clear password and ha1 password
     - Step 27: Valid - SHA-256 with clear password and ha1 password
     """
-    my_sql_connector_mock = MySQLConnectorMock()
-    monkeypatch.setattr("flexisipccmp.Routers.Authentication.DigestAuth.MySQLConnector", lambda **kwargs: my_sql_connector_mock)
+    mariadb_connector_mock = MariaDBConnectorMock()
+    monkeypatch.setattr("flexisipccmp.Routers.Authentication.DigestAuth.MariaDBConnector", lambda **kwargs: mariadb_connector_mock)
 
     VALID_CREDENTIALS_DATA = {
         "nonce": VALID_NONCE,
@@ -559,13 +559,13 @@ async def test_DigestAuth_get_auth_dependency(monkeypatch, digest_auth):
 
     # Step 20
     credentials_data = VALID_CREDENTIALS_DATA.copy()
-    my_sql_connector_mock.query_return = []
+    mariadb_connector_mock.query_return = []
     mock_credentials = type("Creds", (), {
         "credentials": make_credentials_str(**credentials_data)
     })()
     with pytest.raises(HTTPException):
         await digest_auth.get_auth_dependency()(mock_credentials, REQUEST_URI, REQUEST_METHOD, VALID_USERNAME, VALID_DOMAIN)
-    my_sql_connector_mock.query_return = [(USER_PASSWORD, "MD5"), (USER_PASSWORD, "SHA-256")]
+    mariadb_connector_mock.query_return = [(USER_PASSWORD, "MD5"), (USER_PASSWORD, "SHA-256")]
 
     # Step 21
     credentials_data = VALID_CREDENTIALS_DATA.copy()
@@ -598,7 +598,7 @@ async def test_DigestAuth_get_auth_dependency(monkeypatch, digest_auth):
 
     # Step 24
     digest_auth.nonce_count_dict = VALID_NONCE_COUNT_DICT.copy()
-    my_sql_connector_mock.query_return = [(USER_PASSWORD, "CLRTXT")]
+    mariadb_connector_mock.query_return = [(USER_PASSWORD, "CLRTXT")]
     credentials_data = VALID_CREDENTIALS_DATA.copy()
     credentials_data.update({"response": VALID_RESPONSE_MD5_CLEAR_PASSWORD})
     mock_credentials = type("Creds", (), {
@@ -609,7 +609,7 @@ async def test_DigestAuth_get_auth_dependency(monkeypatch, digest_auth):
 
     # Step 25
     digest_auth.nonce_count_dict = VALID_NONCE_COUNT_DICT.copy()
-    my_sql_connector_mock.query_return = [(USER_PASSWORD, "CLRTXT")]
+    mariadb_connector_mock.query_return = [(USER_PASSWORD, "CLRTXT")]
     credentials_data = VALID_CREDENTIALS_DATA.copy()
     credentials_data.update({"algorithm": "SHA-256"})
     credentials_data.update({"response": VALID_RESPONSE_SHA_256_CLEAR_PASSWORD})
@@ -621,7 +621,7 @@ async def test_DigestAuth_get_auth_dependency(monkeypatch, digest_auth):
 
     # Step 26
     digest_auth.nonce_count_dict = VALID_NONCE_COUNT_DICT.copy()
-    my_sql_connector_mock.query_return = [(USER_PASSWORD, "CLRTXT"), (USER_PASSWORD, "MD5"), (USER_PASSWORD, "SHA-256")]
+    mariadb_connector_mock.query_return = [(USER_PASSWORD, "CLRTXT"), (USER_PASSWORD, "MD5"), (USER_PASSWORD, "SHA-256")]
     credentials_data = VALID_CREDENTIALS_DATA.copy()
     mock_credentials = type("Creds", (), {
         "credentials": make_credentials_str(**credentials_data)

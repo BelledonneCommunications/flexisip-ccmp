@@ -8,6 +8,7 @@ logger = logging.getLogger(__name__)
 
 CONNECTION_TIMEOUT = 10000
 
+# Not used anymore
 class MySQLConnector:
 
     def __init__(self, user: str, password: str, database: str, host: Union[str, None] = None, port: Union[str, None] = None):
