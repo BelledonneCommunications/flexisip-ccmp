@@ -13,10 +13,10 @@ RUN dnf install -y 'dnf-command(config-manager)' && \
     dnf config-manager -y --set-enabled crb
 
 # Install development tools
-RUN dnf install -y mysql-libs alsa-lib pulseaudio-libs libv4l
+RUN dnf install -y alsa-lib pulseaudio-libs libv4l
 
 # Install packaging tools
-RUN dnf install -y make rpmdevtools systemd-rpm-macros git rsync
+RUN dnf install -y make rpmdevtools systemd-rpm-macros git rsync mariadb-connector-c
 
 # Install python3.9 and pip
 RUN dnf -y install python3.9-devel
