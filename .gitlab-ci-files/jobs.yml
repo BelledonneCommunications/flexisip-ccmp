@@ -14,7 +14,7 @@ install:
   script:
     - python3.9 -m venv flexisip-ccmp-venv
     - source flexisip-ccmp-venv/bin/activate
-    - pip3.9 install .[test]
+    - pip3.9 install .[test,ci]
 
 
 ################################
@@ -82,6 +82,24 @@ coverage:
         coverage_format: cobertura
         path: coverage.xml
     expire_in: 1 days
+
+################################
+############ AUDIT #############
+################################
+
+audit:
+  stage: audit 🕵️‍♂️
+  tags: [ "docker" ]
+  extends:
+    - .docker-rocky8-image
+    - .rules-mr-and-main
+    - .python_cache_pull_only
+  needs:
+  - install
+  script:
+    - source flexisip-ccmp-venv/bin/activate
+    - pip freeze > requirements.txt
+    - pip-audit -r ./requirements.txt
 
 ################################
 ########## PACKAGES ############

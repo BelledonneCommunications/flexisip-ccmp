@@ -45,6 +45,9 @@ test = [
   "python-keycloak>=3.9.0,<3.10.0",
   "ruff"
 ]
+ci = [
+  "pip-audit"
+]
 
 [project.urls]
 Repository = "https://gitlab.linphone.org/BC/public/flexisip-ccmp"
