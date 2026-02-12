@@ -2,7 +2,6 @@
 
 from typing import Annotated, Callable, Union
 from fastapi import APIRouter, Body, Depends, HTTPException, Header, Path, Request
-from fastapi_utils.cbv import cbv
 from urllib import parse
 
 from pydantic import BaseModel
@@ -35,21 +34,38 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
+class UserInfoRequest(BaseModel):
+    id: str
+    role: ParticipantRole
+    isParticipant: bool
+    isOrganizer: bool
+    
+    def toUserInfo(self) -> UserInfo:
+        return UserInfo(
+            **self.model_dump(),
+            sipURI=None
+        )
+
 class ConferenceInfoCreateRequest(BaseModel):
     subject : str
     description: Union[str, None] = None
     conferenceTime: int
     duration: int
-    users: list[UserInfo]
+    users: list[UserInfoRequest]
     
     def toConferenceInfo(self) -> ConferenceInfo:
         organizers : list[UserInfo] = list(filter(lambda x: x.isOrganizer, self.users))
         organizer = organizers[0].id if len(organizers) == 1 else None
+
         return ConferenceInfo(
-            **self.dict(),
+            subject=self.subject,
+            description=self.description,
+            conferenceTime=self.conferenceTime,
+            duration=self.duration,
             confId=f"xcon:AUTO_GENERATE_01@{config.conferenceServer.conference_focus_server_domain}",
             icsUID=f"{self.conferenceTime}Z@{config.conferenceServer.conference_focus_server_domain}",
             organizer=organizer,
+            users=map(lambda user: user.toUserInfo(), self.users)
         )
 
 class ConferenceInfoUpdateRequest(BaseModel):
@@ -57,16 +73,20 @@ class ConferenceInfoUpdateRequest(BaseModel):
     description: Union[str, None] = None
     conferenceTime: Union[int, None] = None
     duration: Union[int, None] = None
-    users: list[UserInfo]
+    users: list[UserInfoRequest]
     
     def toConferenceInfo(self, confId : str) -> ConferenceInfo:
         organizers : list[UserInfo] = list(filter(lambda x: x.isOrganizer, self.users))
         organizer = organizers[0].id if len(organizers) == 1 else None
         return ConferenceInfo(
-            **self.dict(),
+            subject=self.subject,
+            description=self.description,
+            conferenceTime=self.conferenceTime,
+            duration=self.duration,
             confId=confId,
             icsUID=f"{self.conferenceTime}Z@{config.conferenceServer.conference_focus_server_domain}" if self.conferenceTime or self.duration else None,
             organizer=organizer,
+            users=map(lambda user: user.toUserInfo(), self.users)
         )
 
 class ConferenceInfoResponse(BaseModel):
@@ -79,7 +99,6 @@ class ConferenceInfoResponse(BaseModel):
     users: list[UserInfo]
         
 
-@cbv(router)
 class JSONRouter:
     """
     A class to create an router for FastAPI. This router respond to JSON request.
@@ -158,7 +177,7 @@ class JSONRouter:
                 )
                 # Create the conference
                 coreManager = self._sdkManager.getCoreManager("coreManager")
-                returnConfInfo = ConferenceInfoResponse(**(await createConference(confInfo.toConferenceInfo(), confObjID, confUserID, coreManager)).dict())
+                returnConfInfo = ConferenceInfoResponse(**(await createConference(confInfo.toConferenceInfo(), confObjID, confUserID, coreManager)).model_dump())
                 logger.info(f"Respond with a 200 status. JSON Response: {returnConfInfo}")
                 return returnConfInfo
             except HTTPException as e:
@@ -198,7 +217,7 @@ class JSONRouter:
                 logger.debug(f"Parameters of request : confObjID='{confObjID}', confUserID='{confUserID}'")
                 # Get the conference
                 coreManager = self._sdkManager.getCoreManager("coreManager")
-                returnConfInfo = ConferenceInfoResponse(**getConference(confObjID, confUserID, coreManager).dict())
+                returnConfInfo = ConferenceInfoResponse(**getConference(confObjID, confUserID, coreManager).model_dump())
                 logger.info(f"Respond with a 200 status. JSON Response: {returnConfInfo}")
                 return returnConfInfo
             except HTTPException as e:
@@ -273,7 +292,7 @@ class JSONRouter:
                 )
                 # Update the conference
                 coreManager = self._sdkManager.getCoreManager("coreManager")
-                returnConfInfo = ConferenceInfoResponse(**(await updateConference(confInfo.toConferenceInfo(confObjID), confObjID, confUserID, coreManager)).dict())
+                returnConfInfo = ConferenceInfoResponse(**(await updateConference(confInfo.toConferenceInfo(confObjID), confObjID, confUserID, coreManager)).model_dump())
                 logger.info(f"Respond with a 200 status. JSON Response: {returnConfInfo}")
                 return returnConfInfo
             except HTTPException as e:
@@ -382,7 +401,7 @@ class JSONRouter:
             ],
             confUserID: Annotated[str, Header()],
             userInfo: Annotated[
-                Union[UserInfo, None],
+                Union[UserInfoRequest, None],
                 Body(
                     examples=[
                         {
@@ -485,7 +504,7 @@ class JSONRouter:
                 Depends(auth_dependency),
             ],
             userInfo: Annotated[
-                UserInfo,
+                UserInfoRequest,
                 Body(
                     examples=[
                         {
@@ -636,7 +655,7 @@ class JSONRouter:
                 Depends(auth_dependency),
             ],
             users: Annotated[
-                list[UserInfo],
+                list[UserInfoRequest],
                 Body(
                     examples=[
                         [

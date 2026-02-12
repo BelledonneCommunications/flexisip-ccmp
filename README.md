@@ -26,7 +26,6 @@ The following tools must be installed on the machine:
 - **linphone** check [Gitlab Linphone SDK](https://gitlab.linphone.org/BC/public/linphone-sdk) to generate the sdk with the wheel and install it - [dual licensed](https://gitlab.linphone.org/BC/public/linphone-sdk)
 - **python** >= 3.9 - PSFL
 - **fastapi** (use `pip install fastapi` or `pip3 install fastapi`) - MIT
-- **fastapi-utils** (use `pip install fastapi-utils` or `pip3 install fastapi-utils`) - MIT
 - **starlette** (use `pip install starlette` or `pip3 install starlette`) - BSD
 - **pydantic** (use `pip install pydantic` or `pip3 install pydantic`) - MIT
 - **uvicorn** tool to run the server *ONLY FOR DEVELOPMENT* (use `pip install uvicorn` or `pip3 install uvicorn`) - BSD 3-Clause

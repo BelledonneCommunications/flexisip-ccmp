@@ -13,7 +13,6 @@ name = "flexisip-ccmp"
 version = "0.1.0"
 dependencies = [
     "fastapi>=0.128.0,<0.129.0",
-    "fastapi-utils>=0.2.0,<0.3.0",
     "starlette>=0.47.0,<0.48.0",
     "pydantic>=2.12.0,<2.13.0",
     "gunicorn>=23.0.0,<24.0.0",
