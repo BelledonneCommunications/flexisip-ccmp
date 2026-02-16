@@ -2,6 +2,10 @@
 
 This project is an implementation of the CCMP using a Conference Control Server.
 
+[![Release Badge](https://gitlab.linphone.org/BC/public/flexisip-ccmp/-/badges/release.svg)]()
+[![Pipeline badge](https://gitlab.linphone.org/BC/public/flexisip-ccmp/badges/master/pipeline.svg)](https://gitlab.linphone.org/BC/public/flexisip-ccmp/-/pipelines/master/latest)
+[![Coverage](https://gitlab.linphone.org/BC/public/flexisip-ccmp/badges/master/coverage.svg)]()
+
 ## License
 
 Copyright © Belledonne Communications
