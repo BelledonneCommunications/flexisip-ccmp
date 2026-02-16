@@ -1,7 +1,7 @@
 .docker-rocky9-image:
   image:
-    name: gitlab.linphone.org:4567/bc/public/flexisip-ccmp/bc-flexisip-ccmp-rocky9:20241216_downgrade_to_python3_9
+    name: gitlab.linphone.org:4567/bc/public/flexisip-ccmp/bc-flexisip-ccmp-rocky9:20260216_upgrade_python_to_3.12
 
 .docker-rocky8-image:
   image:
-    name: gitlab.linphone.org:4567/bc/public/flexisip-ccmp/bc-flexisip-ccmp-rocky8:20250109_init
+    name: gitlab.linphone.org:4567/bc/public/flexisip-ccmp/bc-flexisip-ccmp-rocky8:20260216_upgrade_python_to_3.12

@@ -24,7 +24,7 @@ The software products developed in the context of the Linphone project are dual 
 
 The following tools must be installed on the machine:
 - **linphone** check [Gitlab Linphone SDK](https://gitlab.linphone.org/BC/public/linphone-sdk) to generate the sdk with the wheel and install it - [dual licensed](https://gitlab.linphone.org/BC/public/linphone-sdk)
-- **python** >= 3.9 - PSFL
+- **python** >= 3.12 - PSFL
 - **fastapi** (use `pip install fastapi` or `pip3 install fastapi`) - MIT
 - **fastapi-utils** (use `pip install fastapi-utils` or `pip3 install fastapi-utils`) - MIT
 - **starlette** (use `pip install starlette` or `pip3 install starlette`) - BSD

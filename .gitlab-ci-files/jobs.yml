@@ -12,9 +12,9 @@ install:
     - .rules-mr-and-main
     - .python_cache
   script:
-    - python3.9 -m venv flexisip-ccmp-venv
+    - python3.12 -m venv flexisip-ccmp-venv
     - source flexisip-ccmp-venv/bin/activate
-    - pip3.9 install .[test]
+    - pip3.12 install .[test]
 
 
 ################################

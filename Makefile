@@ -57,10 +57,10 @@ package-common:
 	mv flexisip-ccmp.tar.gz $(OUTPUT_DIR)/rpmbuild/SOURCES/flexisip-ccmp.tar.gz
 
 package-el8-only:
-	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 39' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 3.12' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
 
 package-el9-only:
-	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 3.9' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 3.12' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
 
 package-end-common:
 	rm -rf $(OUTPUT_DIR)/flexisip-ccmp
