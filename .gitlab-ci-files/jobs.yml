@@ -30,7 +30,6 @@ test:
     - .python_cache_pull_only
   needs:
   - install
-  allow_failure: true
   script:
     - source flexisip-ccmp-venv/bin/activate
     - coverage run -m pytest
