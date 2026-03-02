@@ -57,10 +57,16 @@ package-common:
 	mv flexisip-ccmp.tar.gz $(OUTPUT_DIR)/rpmbuild/SOURCES/flexisip-ccmp.tar.gz
 
 package-el8-only:
-	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 39' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 39' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec	
+	# Use mariadb v1.0.11 that use gcc because mariadb-connector-c-devel is too old on this OS
+	sed -i 's/\(Requires:.*\)/\1, gcc/' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	sed -i 's/"mariadb>=.*"/"mariadb==1.0.11"/' $(OUTPUT_DIR)/flexisip-ccmp/pyproject.toml
 
 package-el9-only:
 	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 3.9' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	# Use mariadb v1.1.4 that use gcc because mariadb-connector-c-devel is too old on this OS
+	sed -i 's/\(Requires:.*\)/\1, gcc/' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	sed -i 's/"mariadb>=.*"/"mariadb==1.1.4"/' $(OUTPUT_DIR)/flexisip-ccmp/pyproject.toml
 
 package-end-common:
 	rm -rf $(OUTPUT_DIR)/flexisip-ccmp
