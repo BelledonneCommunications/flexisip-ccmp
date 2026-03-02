@@ -1,4 +1,4 @@
-# Copyright (C) 2010-2025 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2010-2026 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
 from test.utils import compare_two_xml_str, get_file_content_as_string, get_valid_token
