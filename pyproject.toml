@@ -42,7 +42,8 @@ test = [
   "coverage",
   "httpx",
   "requests_mock",
-  "pytest-asyncio"
+  "pytest-asyncio",
+  "ruff"
 ]
 
 [project.urls]

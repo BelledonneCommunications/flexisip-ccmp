@@ -39,6 +39,23 @@ test:
       - .coverage
     expire_in: 30 minutes
 
+lint:
+  stage: test 🧪
+  tags: [ "docker" ]
+  extends:
+    - .docker-rocky8-image
+    - .rules-mr-and-main
+    - .python_cache_pull_only
+  needs:
+  - install
+  script:
+    - source flexisip-ccmp-venv/bin/activate
+    - ruff check flexisipccmp
+  artifacts:
+    when: always
+    paths:
+      - .coverage
+    expire_in: 30 minutes
 
 ################################
 ########## Coverage#############

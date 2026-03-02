@@ -1,13 +1,11 @@
 # Copyright (C) 2010-2026 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-import re
 from typing import Annotated
 from urllib.parse import unquote
-from lxml import etree as LET
 from fastapi import Depends, HTTPException, Header, Request
 from flexisipccmp.Utils.FieldsUtils import fieldsUtils
-from flexisipccmp.Utils.XML_Convertor import get_ccmp_request_from_request, getCCMPRequestFromXML
+from flexisipccmp.Utils.XML_Convertor import get_ccmp_request_from_request
 
 logger = logging.getLogger(__name__)
 

@@ -61,7 +61,7 @@ class FieldsUtils(object):
 
         Return: true if the userID is correct, false otherwise
         """
-        return re.match(f"^{USER_ID_REGEXP}$", userID) != None
+        return re.match(f"^{USER_ID_REGEXP}$", userID) is not None
 
     def checkUsername(self, username: str) -> bool:
         """
@@ -72,7 +72,7 @@ class FieldsUtils(object):
 
         Return: true if the userID is correct, false otherwise
         """
-        return re.match(f"^{USERNAME_REGEXP}$", username) != None
+        return re.match(f"^{USERNAME_REGEXP}$", username) is not None
 
     def checkConfID(self, confID: str) -> bool:
         """
@@ -83,7 +83,7 @@ class FieldsUtils(object):
 
         Return: true if the confID is correct, false otherwise
         """
-        return re.match(f"^{CONF_ID_REGEXP}$", confID) != None
+        return re.match(f"^{CONF_ID_REGEXP}$", confID) is not None
 
     def checkConfShortID(self, confShortID: str) -> bool:
         """
@@ -94,7 +94,7 @@ class FieldsUtils(object):
 
         Return: true if the confShortID is correct, false otherwise
         """
-        return re.match(f"^{CONF_SHORT_ID_REGEXP}$", confShortID) != None
+        return re.match(f"^{CONF_SHORT_ID_REGEXP}$", confShortID) is not None
 
     def checkSIPUserURI(self, sipUserURI: str) -> bool:
         """
@@ -105,7 +105,7 @@ class FieldsUtils(object):
 
         Return: true if the sipUserURI is correct, false otherwise
         """
-        return re.match(SIP_USER_URI_REGEXP, sipUserURI) != None
+        return re.match(SIP_USER_URI_REGEXP, sipUserURI) is not None
 
     def checkSIPConfURI(self, sipConfURI: str) -> bool:
         """
@@ -116,7 +116,7 @@ class FieldsUtils(object):
 
         Return: true if the sipConfURI is correct, false otherwise
         """
-        return re.match(SIP_CONF_URI_REGEXP, sipConfURI) != None
+        return re.match(SIP_CONF_URI_REGEXP, sipConfURI) is not None
 
     def checkXCONUserID(self, xconUserID: str) -> bool:
         """
@@ -127,7 +127,7 @@ class FieldsUtils(object):
 
         Return: true if the xconUserID is correct, false otherwise
         """
-        return re.match(XCON_USER_ID_REGEXP, xconUserID) != None
+        return re.match(XCON_USER_ID_REGEXP, xconUserID) is not None
 
     def checkXCONObjID(self, xconObjID: str) -> bool:
         """
@@ -138,7 +138,7 @@ class FieldsUtils(object):
 
         Return: true if the xconObjID is correct, false otherwise
         """
-        return re.match(XCON_OBJ_ID_REGEXP, xconObjID) != None
+        return re.match(XCON_OBJ_ID_REGEXP, xconObjID) is not None
 
     def isAutoGenerateValue(self, value: str) -> bool:
         """
@@ -149,7 +149,7 @@ class FieldsUtils(object):
 
         Return: true if the value is autoGenerate, false otherwise
         """
-        return re.match(f"^{AUTOGENERATE_REGEXP}$", value) != None
+        return re.match(f"^{AUTOGENERATE_REGEXP}$", value) is not None
 
     def isAutoGenerateConfID(self, confID: str) -> bool:
         """
@@ -160,7 +160,7 @@ class FieldsUtils(object):
 
         Return: true if the confID is autoGenerate, false otherwise
         """
-        return re.match(f"^{AUTOGENERATE_CONF_ID_REGEXP}$", confID) != None
+        return re.match(f"^{AUTOGENERATE_CONF_ID_REGEXP}$", confID) is not None
 
     def isAutoGenerateUserID(self, userID: str) -> bool:
         """
@@ -171,7 +171,7 @@ class FieldsUtils(object):
 
         Return: true if the userID is autoGenerate, false otherwise
         """
-        return re.match(f"^{AUTOGENERATE_USER_ID_REGEXP}$", userID) != None
+        return re.match(f"^{AUTOGENERATE_USER_ID_REGEXP}$", userID) is not None
 
     def isAutoGenerateXCONObjID(self, xconObjID: str) -> bool:
         """
@@ -182,7 +182,7 @@ class FieldsUtils(object):
 
         Return: true if the xconObjID is autoGenerate, false otherwise
         """
-        return re.match(f"^{AUTOGENERATE_XCON_OBJ_ID_REGEXP}$", xconObjID) != None
+        return re.match(f"^{AUTOGENERATE_XCON_OBJ_ID_REGEXP}$", xconObjID) is not None
 
     def isAutoGenerateXCONUserID(self, xconUserID: str) -> bool:
         """
@@ -193,7 +193,7 @@ class FieldsUtils(object):
 
         Return: true if the xconUserID is autoGenerate, false otherwise
         """
-        return re.match(f"^{AUTOGENERATE_XCON_USER_ID_REGEXP}$", xconUserID) != None
+        return re.match(f"^{AUTOGENERATE_XCON_USER_ID_REGEXP}$", xconUserID) is not None
 
     # ------------------------------
     # ------------ XCON ------------

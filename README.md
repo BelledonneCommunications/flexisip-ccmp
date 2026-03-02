@@ -244,6 +244,10 @@ When the server is ending (manual action or due to a crash), it will destroy all
 
 ## Tests
 
+### Linting
+
+Linting is done by **ruff** (use `pip install ruff` or `pip3 install ruff`)
+
 ### Test application
 
 First you need to install the following tools:

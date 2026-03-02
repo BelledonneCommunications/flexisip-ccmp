@@ -44,7 +44,7 @@ class XMLChecker(object):
         """
         logger.debug(f"Check the XML ELement: {xml}")
         try:
-            res = self._ccmpValidator.validate(xml) == True
+            res = self._ccmpValidator.validate(xml)
             strError = ""
             if not res:
                 for error in self._ccmpValidator.error_log:

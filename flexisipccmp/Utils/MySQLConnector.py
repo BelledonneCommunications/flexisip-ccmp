@@ -17,8 +17,10 @@ class MySQLConnector:
             "database": database,
             "password": password,
         }
-        if host != None: connectorKwargs["host"] = host
-        if port != None: connectorKwargs["port"] = port
+        if host is not None:
+            connectorKwargs["host"] = host
+        if port is not None:
+            connectorKwargs["port"] = port
 
         self.cnx = mysql.connector.connect(**connectorKwargs, connection_timeout=CONNECTION_TIMEOUT)
 

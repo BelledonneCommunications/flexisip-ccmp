@@ -430,7 +430,7 @@ class KeycloakAuth(AuthMethod):
                         },
                     )
                 if type(aud) is list:
-                    if not config.keycloak.audience in aud:
+                    if config.keycloak.audience not in aud:
                         logger.warning("Token aud does not have the audience awaited")
                         raise HTTPException(
                             status_code=status.HTTP_401_UNAUTHORIZED,

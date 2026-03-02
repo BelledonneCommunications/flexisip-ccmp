@@ -425,19 +425,19 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
                         if component.name == "VEVENT":
                             try:
                                 startDate = datetime.datetime.timestamp(component.decoded("dtstart"))
-                            except:
+                            except Exception:
                                 pass
                             try:
                                 delta = component.decoded("duration")
-                            except:
+                            except Exception:
                                 pass
                             try:
                                 endDate = datetime.datetime.timestamp(component.decoded("dtend"))
-                            except:
+                            except Exception:
                                 pass
                             try:
                                 icsUID = component.decoded("uid")
-                            except:
+                            except Exception:
                                 pass
                     if startDate is None:
                         logger.warning("Could not find start date in icalendar element")
@@ -622,7 +622,7 @@ def getCCMPRequestFromXML(xml: LET._Element) -> CCMPRequest:
             raise HTTPException(detail="Could not find a unique ccmp request element in the xml body", status_code=400)
 
         requestTypeString = getXMLNotNullAttribute(ccmpRequest, f"{{{XSI_NAMESPACE}}}type").split(":")[1]
-        if not requestTypeString in CCMPRequestTypeAttribute.values():
+        if requestTypeString not in CCMPRequestTypeAttribute.values():
             logger.warning("Could not resolve the xsi:type request")
             raise HTTPException(detail="Could not resolve the xsi:type request", status_code=400)
         typeOfRequest = CCMPRequestTypeAttribute.getReverse(requestTypeString)

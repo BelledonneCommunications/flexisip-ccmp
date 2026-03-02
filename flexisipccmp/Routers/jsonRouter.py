@@ -6,7 +6,6 @@ from fastapi_utils.cbv import cbv
 from urllib import parse
 
 from pydantic import BaseModel
-from flexisipccmp.Routers.Authentication.AuthManager import AuthManager
 from flexisipccmp.Utils.ConfigUtils import config
 from flexisipccmp.Conference.Conference import (
     ConferenceInfo,
@@ -30,7 +29,6 @@ from flexisipccmp.ConferenceManager.ConferenceManager import (
 from flexisipccmp.ConferenceManager.ConferenceManager import getConference
 from flexisipccmp.LinphoneSDKManager.LinphoneSDKManager import SDKManager
 import logging
-from flexisipccmp.Utils.FieldsUtils import fieldsUtils
 
 logger = logging.getLogger(__name__)
 
@@ -316,7 +314,7 @@ class JSONRouter:
                 # Delete the conference
                 coreManager = self._sdkManager.getCoreManager("coreManager")
                 await deleteConference(confObjID, confUserID, coreManager)
-                logger.info(f"Respond with a 200 status.")
+                logger.info("Respond with a 200 status.")
             except HTTPException as e:
                 raise e
             except Exception as e:

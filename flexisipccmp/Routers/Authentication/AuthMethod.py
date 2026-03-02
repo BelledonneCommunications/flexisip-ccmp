@@ -3,8 +3,6 @@
 from abc import ABC, abstractmethod
 from typing import Callable, Union
 
-from flexisipccmp.Utils.ConfigUtils import AppConfig
-
 class AuthMethod(ABC):
 
     @abstractmethod

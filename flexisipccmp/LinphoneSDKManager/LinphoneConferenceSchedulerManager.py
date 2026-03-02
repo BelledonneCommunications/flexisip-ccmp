@@ -90,7 +90,7 @@ class LinphoneConferenceSchedulerManager:
             if (
                 self._conferenceSchedulerState is None
                 or self._conferenceSchedulerState == linphone.ConferenceSchedulerState.ConferenceSchedulerStateError
-                or self._conferenceScheduler.info.uri == None
+                or self._conferenceScheduler.info.uri is None
             ):
                 raise HTTPException(
                     detail="Unexpected error while creating the conference",
@@ -113,7 +113,7 @@ class LinphoneConferenceSchedulerManager:
             if (
                 self._conferenceSchedulerState is None
                 or self._conferenceSchedulerState == linphone.ConferenceSchedulerState.ConferenceSchedulerStateError
-                or self._conferenceScheduler.info.uri == None
+                or self._conferenceScheduler.info.uri is None
             ):
                 raise HTTPException(
                     detail="Unexpected error while updating the conference",
@@ -137,7 +137,7 @@ class LinphoneConferenceSchedulerManager:
             if (
                 self._conferenceSchedulerState is None
                 or self._conferenceSchedulerState == linphone.ConferenceSchedulerState.ConferenceSchedulerStateError
-                or self._conferenceScheduler.info.uri == None
+                or self._conferenceScheduler.info.uri is None
             ):
                 raise HTTPException(
                     detail="Unexpected error while deleting the conference",

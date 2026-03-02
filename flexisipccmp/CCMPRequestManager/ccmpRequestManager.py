@@ -87,7 +87,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
             confInfoElement = ccmpRequest.request.find("confInfo")
             confInfo: Union[ConferenceInfo, None] = None
             # Choose witch operation do following the operation type
-            if ccmpRequest.operation == None: # Need an operation for this request type
+            if ccmpRequest.operation is None: # Need an operation for this request type
                 logger.warning("confRequest should have an operation")
                 raise HTTPException(detail="confRequest should have an operation", status_code=400)
 
@@ -206,7 +206,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
                 None if confUserInfoElement is None else XMLToUserInfo(confUserInfoElement)
             )
             # Choose witch operation do following the operation type
-            if ccmpRequest.operation == None:# Need an operation for this request type
+            if ccmpRequest.operation is None:# Need an operation for this request type
                 logger.warning("userRequest should have an operation")
                 raise HTTPException(detail="userRequest should have an operation", status_code=400)
 
@@ -288,7 +288,7 @@ async def processCCMPRequest(ccmpRequest: CCMPRequest, coreManager: SDKCoreManag
             confUsersInfoElement = ccmpRequest.request.find("usersInfo")
             usersInfo: Union[list[UserInfo], None] = None
             # Choose witch operation do following the operation type
-            if ccmpRequest.operation == None:  # Need an operation for this request type
+            if ccmpRequest.operation is None:  # Need an operation for this request type
                 logger.warning("usersRequest should have an operation")
                 raise HTTPException(detail="usersRequest should have an operation", status_code=400)
 

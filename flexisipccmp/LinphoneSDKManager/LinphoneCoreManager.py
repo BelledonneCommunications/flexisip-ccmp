@@ -635,7 +635,7 @@ class SDKCoreManager:
                 )
 
             # Some checks
-            if userInfo.isOrganizer == True and userInfo.id != conferenceOrganizerID:
+            if userInfo.isOrganizer and userInfo.id != conferenceOrganizerID:
                 logger.warning("Could not change the organizer of a conference")
                 raise HTTPException(detail="Could not change the organizer of a conference", status_code=400)
 
@@ -692,7 +692,7 @@ class SDKCoreManager:
                         isOrganizer=foundedUserID == conferenceOrganizerID,
                     )
                     break
-            if conferenceOrganizerID == searchUserID and returnParticipant == False:
+            if conferenceOrganizerID == searchUserID and not returnParticipant:
                 returnParticipant = UserInfo(
                     id=conferenceOrganizerID,
                     sipURI=conferenceOrganizerSIPURI,
@@ -709,7 +709,7 @@ class SDKCoreManager:
                     detail=self.BAD_RIGHTS_ERROR_MESSAGE,
                     status_code=status.HTTP_426_UPGRADE_REQUIRED,
                 )
-            if returnParticipant == None:
+            if returnParticipant is None:
                 logger.warning(f"Could not find user '{searchUserID}' in conference '{confID}'")
                 raise HTTPException(
                     detail=f"Could not find user '{searchUserID}' in conference '{confID}'", status_code=404
@@ -764,7 +764,7 @@ class SDKCoreManager:
                     detail=f"Could not find the user with URI '{participantURI}' in the conference", status_code=404
                 )
             # Some checks
-            if userInfo.isOrganizer == True and userInfo.id != fieldsUtils.createXCONUserIDFromSIPUserURI(
+            if userInfo.isOrganizer and userInfo.id != fieldsUtils.createXCONUserIDFromSIPUserURI(
                 conference.organizer.as_string_uri_only()
             ):
                 logger.warning("Could not change the organizer of a conference")
@@ -776,7 +776,7 @@ class SDKCoreManager:
                 participantInfo = self._factory.create_participant_info(participantAddress)
                 participantInfo.role = linphone.ParticipantRole.ParticipantRoleSpeaker
                 conference.add_participant(participantInfo)
-            elif userInfo.isParticipant == False and len(conference.participant_infos) <= 1:  # Do not delete last participant
+            elif not userInfo.isParticipant and len(conference.participant_infos) <= 1:  # Do not delete last participant
                 logger.warning("Could not delete last participant of a conference")
                 raise HTTPException(detail=self.MINIMUM_PARTICIPANT_ERROR_MESSAGE, status_code=400)
             else:
@@ -999,7 +999,7 @@ class SDKCoreManager:
         try:
             participantsInfoList: list[Any] = []
             for userInfo in users:
-                if userInfo.isOrganizer == True and userInfo.id != fieldsUtils.createXCONUserIDFromSIPUserURI(
+                if userInfo.isOrganizer and userInfo.id != fieldsUtils.createXCONUserIDFromSIPUserURI(
                     conference.organizer.as_string_uri_only()
                 ):
                     logger.warning("Could not change the organizer of a conference")

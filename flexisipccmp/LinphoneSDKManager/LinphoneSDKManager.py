@@ -40,7 +40,7 @@ class SDKManager:
             "conference_scheduling", "protocol", linphone.ConferenceSchedulerType.ConferenceSchedulerTypeDB
         )
         # Use an external mysql database
-        if config.conferenceServer.use_local_conference_database == False:
+        if not config.conferenceServer.use_local_conference_database:
             self._factory_config.set_string(
                 "storage",
                 "uri",

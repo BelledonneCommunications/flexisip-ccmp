@@ -107,7 +107,7 @@ async def createConference(
                 raise HTTPException(detail="Could not create a conference without user", status_code=400)
 
             has_same_user = has_multiple_time_same_user(confInfo.users)
-            if has_same_user != None:
+            if has_same_user is not None:
                 logger.warning("Could not create the conference because found user '%s' multiple time", has_same_user)
                 raise HTTPException(
                     detail="Could not create the conference with multiple time same user",
@@ -363,7 +363,7 @@ async def updateConference(
                     raise HTTPException(detail="Could not update users with an unregistered user", status_code=400)
 
         has_same_user = has_multiple_time_same_user(confInfo.users)
-        if has_same_user != None:
+        if has_same_user is not None:
             logger.warning("Could not update the conference because found user '%s' multiple time", has_same_user)
             raise HTTPException(
                 detail="Could not update the conference with multiple time same user",
@@ -561,7 +561,7 @@ async def updateConferenceUsersList(
                 raise HTTPException(detail="Could not update users with an unregistered user", status_code=400)
 
         has_same_user = has_multiple_time_same_user(usersList)
-        if has_same_user != None:
+        if has_same_user is not None:
             logger.warning("Could not update the conference user list because found user '%s' multiple time", has_same_user)
             raise HTTPException(
                 detail="Could not update the conference user list with multiple time same user",
