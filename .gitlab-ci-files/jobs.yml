@@ -4,7 +4,7 @@
 # before_script:
 #   - source $NVM_DIR/nvm.sh
 
-install:
+.install:
   stage: build 🏗
   tags: [ "docker" ]
   extends:
@@ -17,11 +17,22 @@ install:
     - pip3.9 install .[test]
 
 
+install-rocky9:
+  extends:
+    - .docker-rocky8-image
+    - .install
+
+install-rocky8:
+  extends:
+    - .docker-rocky9-image
+    - .install
+
+
 ################################
 ############ TESTS #############
 ################################
 
-test:
+.test:
   stage: test 🧪
   tags: [ "docker" ]
   extends:
@@ -39,6 +50,20 @@ test:
       - .coverage
     expire_in: 30 minutes
 
+test-rocky9:
+  extends:
+    - .test
+    - .docker-rocky9-image
+  needs:
+    - install-rocky9
+
+test-rocky8:
+  extends:
+    - .test
+    - .docker-rocky8-image
+  needs:
+    - install-rocky8
+
 
 ################################
 ########## Coverage#############
@@ -52,7 +77,7 @@ coverage:
     - .rules-mr-and-main
     - .python_cache_pull_only
   needs:
-    - test
+    - test-rocky8
   script:
     - source flexisip-ccmp-venv/bin/activate
     - coverage xml
@@ -77,7 +102,7 @@ coverage:
     - .rules-mr-and-main
     - .python_cache_pull_only
   needs:
-    - test
+    - .test
   before_script:
     - git config --global --add safe.directory /builds/BC/public/flexisip-ccmp
   script:
@@ -93,6 +118,8 @@ package-rocky9:
   extends:
     - .package
     - .docker-rocky9-image
+  needs:
+    - test-rocky9
   script:
     - make rpm-el9
 
@@ -101,6 +128,8 @@ package-rocky8:
   extends:
     - .package
     - .docker-rocky8-image
+  needs:
+    - test-rocky8
   script:
     - make rpm-el8
 

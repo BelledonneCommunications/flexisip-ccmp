@@ -19,7 +19,7 @@ from flexisipccmp.Routers.dependencies import (
     get_request_username,
 )
 from flexisipccmp.Utils.ConfigUtils import config
-from flexisipccmp.Utils.MySQLConnector import MySQLConnector
+from flexisipccmp.Utils.MySQLAndMariaDBConnector import MySQLAndMariaDBConnector
 
 logger = logging.getLogger(__name__)
 
@@ -391,14 +391,14 @@ class DigestAuth(AuthMethod):
                     logger.warning("Digest check error - response not present'")
                     raise HTTPException(status_code=401)
                 # 2. Found the HA1 with the same algorithm
-                mysqlConnector = MySQLConnector(
+                mysql_mariadb_connector = MySQLAndMariaDBConnector(
                     user=config.digest.bdd_user,
                     password=config.digest.bdd_password,
                     database=config.digest.bdd_db,
                     host=config.digest.bdd_host,
                     port=config.digest.bdd_port,
                 )
-                queryResult = mysqlConnector.executeQuery(
+                queryResult = mysql_mariadb_connector.executeQuery(
                     config.digest.bdd_password_request,
                     username=request_username,
                     domain=request_domain,

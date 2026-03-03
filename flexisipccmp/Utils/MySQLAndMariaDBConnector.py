@@ -2,13 +2,13 @@
 
 import logging
 from typing import Union
-import mysql.connector
+import pymysql.cursors
 
 logger = logging.getLogger(__name__)
 
 CONNECTION_TIMEOUT = 10000
 
-class MySQLConnector:
+class MySQLAndMariaDBConnector:
 
     def __init__(self, user: str, password: str, database: str, host: Union[str, None] = None, port: Union[str, None] = None):
         logger.debug("Creating a new MySQLConnector")
@@ -16,11 +16,12 @@ class MySQLConnector:
             "user": user,
             "database": database,
             "password": password,
+            "connect_timeout": CONNECTION_TIMEOUT
         }
         if host != None: connectorKwargs["host"] = host
         if port != None: connectorKwargs["port"] = port
 
-        self.cnx = mysql.connector.connect(**connectorKwargs, connection_timeout=CONNECTION_TIMEOUT)
+        self.cnx = pymysql.connect(**connectorKwargs)
 
     def executeQuery(self, query: str, **kwargs: str):
         logger.debug("Execute query '%s' with args %s", query, kwargs)
