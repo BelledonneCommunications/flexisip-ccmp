@@ -34,7 +34,6 @@ The following tools must be installed on the machine:
 - **uvicorn-worker** tool to run the server *ONLY FOR DEPLOYMENT* (use `pip install uvicorn-worker` or `pip3 install uvicorn-worker`) -
 - **icalendar** to read and create icalendar events (use `pip install icalendar` or `pip3 install icalendar`) - BSD
 - **lxml** to generate xml response with namespace (use `pip install lxml` or `pip3 install lxml`). If you want lxml stub, install also **lxml-stubs** - BSD-3-Clause
-- **python-keycloak** to use bearer keycloak authentication (use `pip install python-keycloak` or `pip3 install python-keycloak`) - MIT
 - **PyJWT** to decode tokens (use `pip install PyJWT` or `pip3 install PyJWT`) - MIT
 
 All requirements for deployment could be installed using the [pyproject.toml](./pyproject.toml) file: `pip install .`
@@ -63,7 +62,6 @@ A documentation automatically generated about the API is available at the URL `<
 
 ### Known limitations / bugs
 
-- SSO is only compatible with Keycloak. Target: OpenID Connect
 - In some case, the position of the arguments in the request xml body create an error even if all fields expected are present and correct
 
 ## Configuration
@@ -74,7 +72,7 @@ The service running application is configurable using the flexisipCCMP-gunicorn.
 
 The application is configurable using the flexisipCCMP.conf file:
 - **flexisipCCMP**
-  - *auth_type*: Type of authentication for user requests - possible values: `false` (no auth), `digest`, `keycloak`
+  - *auth_type*: Type of authentication for user requests - possible values: `false` (no auth), `digest`, `openIDConnect`
   - *log_path*: Path where to store the logs (e.g. `/var/opt/belledonne-communications/log/flexisip-ccmp`)
   - *log_level*: Log level of the server, except for linphone SDK log - Possible values: `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`
   - *sdk_log_level*: Log level of linphone SDK only - Possible values : `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG`
@@ -107,10 +105,10 @@ The application is configurable using the flexisipCCMP.conf file:
     - 2nd column: the algorithm used to hash the associated password.
   - *max_nonce_usage*: (Optional) Maximum usage of a same nonce (default: no limit) 
 
-- **keycloak** (not needed if auth_type!=keycloak)
-  - *server_url*: URL of the keycloak server (e.g. `https://sso.example.com/`)
-  - *client_id*: Client ID to use with the keycloak server
-  - *realm_name*: Realm name to use with the keycloak server
+- **openIDConnect** (not needed if auth_type!=openIDConnect)
+  - *server_url*: URL of the OpenID Connect server (e.g. `https://sso.example.com/`)
+  - *client_id*: Client ID to use with the OpenID Connect server
+  - *realm_name*: Realm name to use with the OpenID Connect server
   - *update_certs_time*: Delay between two certs refresh time (in minutes)
   - *update_certs_error_time*: Delay between two certs refresh time when previous refresh has failed (in minutes)
   - *sip_id_clim*: Name of the field to use to find the sip_identity in a token (e.g. `sip_identity`)
@@ -132,10 +130,10 @@ uvicorn flexisipccmp.main:app
 
 ### Authentication
 
-The authentication use keycloak to allow user to access the API (You can also disable authentication in conf).
+If set, the authentication can use OpenID Connect or DIgest to allow user to access the API (You can also disable authentication in conf).
 
-You need to add a keycloak token it the *Authorization* Header like this : `Authorization:Bearer {token}`.
-Do not forget to check your token validity and update it when needed!
+You need to add an *Authorization* header in your requests in this case.
+If using OpenID Connect, do not forget to check your token validity and update it when needed!
 
 **Note:** The authentication is used to allow the user to access the API and check that the user's sip URI correspond to the userID given in the requests.
 
@@ -256,6 +254,7 @@ First you need to install the following tools:
 - **coverage** (use `pip install coverage` or `pip3 install coverage`) -  Apache Software License (Apache-2.0)
 - **requests_mock** (use `pip install requests_mock` or `pip3 install requests_mock`) -  Apache Software License (Apache-2)
 - **pytest-asyncio** (use `pip install pytest-asyncio` or `pip3 install pytest-asyncio`) - MIT
+- **python-keycloak** to use bearer keycloak authentication (use `pip install python-keycloak` or `pip3 install python-keycloak`) - MIT
 
 To run the tests, use the following command :
 ```bash

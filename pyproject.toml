@@ -20,7 +20,6 @@ dependencies = [
     "uvicorn-worker>=0.2.0,<0.3.0",
     "icalendar>=5.0.0,<5.1.0",
     "lxml>=5.1.0,<5.2.0",
-    "python-keycloak>=3.9.0,<3.10.0",
     "PyJWT>=2.3.0",
     "mysql-connector-python>=9.4.0,<9.5.0",
     "linphone @ https://download.linphone.org/releases/linphone-python/5.4/linux-x86_64/linphone-5.4.22.post1+git.8bd7fd1ac6-cp39-cp39-linux_x86_64.whl",
@@ -43,6 +42,7 @@ test = [
   "httpx",
   "requests_mock",
   "pytest-asyncio",
+  "python-keycloak>=3.9.0,<3.10.0",
   "ruff"
 ]
 

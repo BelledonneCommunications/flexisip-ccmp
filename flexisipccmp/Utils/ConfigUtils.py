@@ -9,9 +9,11 @@ from typing import Union
 
 logger = logging.getLogger(__name__)
 
+
 class AuthenticationTypeEnum(str, Enum):
     Digest = "digest"
-    Keycloak = "keycloak"
+    OpenIDConnect = "openIDConnect"
+
 
 @dataclass
 class CCMPBackendConfig:
@@ -34,7 +36,7 @@ class ConferenceServerConfig:
 
 
 @dataclass
-class KeycloakConfig:
+class OpenIDConnectConfig:
     server_url: str
     client_id: str
     realm_name: str
@@ -42,6 +44,7 @@ class KeycloakConfig:
     update_certs_error_time: float
     sip_id_clim: str
     audience: str
+
 
 @dataclass
 class DigestConfig:
@@ -61,7 +64,7 @@ class AppConfig:
     path: str
     flexisipCCMP: CCMPBackendConfig
     conferenceServer: ConferenceServerConfig
-    keycloak: Union[KeycloakConfig, None]
+    open_id_connect: Union[OpenIDConnectConfig, None]
     digest: Union[DigestConfig, None]
 
 
@@ -110,7 +113,9 @@ def readConfig(path: str) -> AppConfig:
                 else (
                     logging.INFO
                     if log_level_config == "INFO"
-                    else logging.DEBUG if log_level_config == "DEBUG" else logging.NOTSET
+                    else logging.DEBUG
+                    if log_level_config == "DEBUG"
+                    else logging.NOTSET
                 )
             )
         )
@@ -128,14 +133,16 @@ def readConfig(path: str) -> AppConfig:
                 else (
                     logging.INFO
                     if sdk_log_level_config == "INFO"
-                    else logging.DEBUG if sdk_log_level_config == "DEBUG" else logging.NOTSET
+                    else logging.DEBUG
+                    if sdk_log_level_config == "DEBUG"
+                    else logging.NOTSET
                 )
             )
         )
     )
 
     flexisipCCMPConfig = CCMPBackendConfig(
-        auth_type=config[section_name].get("auth_type") ,
+        auth_type=config[section_name].get("auth_type"),
         log_path=config[section_name].get("log_path"),
         log_level=log_level,
         sdk_log_level=sdk_log_level,
@@ -159,18 +166,22 @@ def readConfig(path: str) -> AppConfig:
             raise Exception(ERROR_FIND_VALUE.format(value_name, section_name))
     local_database_path = config[section_name].get("local_database_path")
     conferenceServerConfig = ConferenceServerConfig(
-        use_local_conference_database=config[section_name].getboolean("use_local_conference_database"),
+        use_local_conference_database=config[section_name].getboolean(
+            "use_local_conference_database"
+        ),
         lime_server_url=config[section_name].get("lime_server_url"),
         conference_focus_user=config[section_name].get("conference_focus_user"),
-        conference_focus_server_domain=config[section_name].get("conference_focus_server_domain"),
+        conference_focus_server_domain=config[section_name].get(
+            "conference_focus_server_domain"
+        ),
         local_database_path=local_database_path if local_database_path else None,
         conference_database=config[section_name].get("conference_database"),
     )
 
-    # Get the keycloak config
-    keycloakConfig: Union[KeycloakConfig, None] = None
-    if flexisipCCMPConfig.auth_type == AuthenticationTypeEnum.Keycloak:
-        section_name = "keycloak"
+    # Get the OpenID Connect config
+    open_id_connect_config: Union[OpenIDConnectConfig, None] = None
+    if flexisipCCMPConfig.auth_type == AuthenticationTypeEnum.OpenIDConnect:
+        section_name = "openIDConnect"
         if section_name not in config:
             raise Exception(ERROR_FIND_SECTION.format(section_name))
         for value_name in [
@@ -184,12 +195,14 @@ def readConfig(path: str) -> AppConfig:
         ]:
             if value_name not in config[section_name]:
                 raise Exception(ERROR_FIND_VALUE.format(value_name, section_name))
-        keycloakConfig = KeycloakConfig(
+        open_id_connect_config = OpenIDConnectConfig(
             server_url=config[section_name].get("server_url"),
             client_id=config[section_name].get("client_id"),
             realm_name=config[section_name].get("realm_name"),
             update_certs_time=float(config[section_name].get("update_certs_time")),
-            update_certs_error_time=float(config[section_name].get("update_certs_error_time")),
+            update_certs_error_time=float(
+                config[section_name].get("update_certs_error_time")
+            ),
             sip_id_clim=config[section_name].get("sip_id_clim"),
             audience=config[section_name].get("audience"),
         )
@@ -200,30 +213,39 @@ def readConfig(path: str) -> AppConfig:
         section_name = "digest"
         if section_name not in config:
             raise Exception(ERROR_FIND_SECTION.format(section_name))
-        for value_name in ["realm_name", "available_algorithms", "bdd_db", "bdd_user", "bdd_password", "bdd_password_request"]:
+        for value_name in [
+            "realm_name",
+            "available_algorithms",
+            "bdd_db",
+            "bdd_user",
+            "bdd_password",
+            "bdd_password_request",
+        ]:
             if value_name not in config[section_name]:
                 raise Exception(ERROR_FIND_VALUE.format(value_name, section_name))
         bdd_host = config[section_name].get("bdd_host")
-        bdd_port= config[section_name].get("bdd_port")
+        bdd_port = config[section_name].get("bdd_port")
         max_nonce_usage = config[section_name].get("max_nonce_usage")
         digestConfig = DigestConfig(
             realm_name=config[section_name].get("realm_name"),
-            available_algorithms=config[section_name].get("available_algorithms").split(","),
+            available_algorithms=config[section_name]
+            .get("available_algorithms")
+            .split(","),
             bdd_db=config[section_name].get("bdd_db"),
             bdd_password=config[section_name].get("bdd_password"),
             bdd_user=config[section_name].get("bdd_user"),
             bdd_password_request=config[section_name].get("bdd_password_request"),
             bdd_host=bdd_host if bdd_host else None,
             bdd_port=int(bdd_port) if bdd_port else None,
-            max_nonce_usage= int(max_nonce_usage) if max_nonce_usage else None
+            max_nonce_usage=int(max_nonce_usage) if max_nonce_usage else None,
         )
 
     appConfig = AppConfig(
         path=path,
         flexisipCCMP=flexisipCCMPConfig,
         conferenceServer=conferenceServerConfig,
-        keycloak=keycloakConfig,
-        digest=digestConfig
+        digest=digestConfig,
+        open_id_connect=open_id_connect_config,
     )
 
     logger.info(f"Loaded config: {appConfig}")

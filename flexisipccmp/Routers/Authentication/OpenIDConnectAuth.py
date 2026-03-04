@@ -1,19 +1,22 @@
 # Copyright (C) 2010-2026 Belledonne Communications SARL SPDX-License-Identifier: AGPL-3.0-or-later
 
+
 import asyncio
 import datetime
 import logging
 import re
-from typing import Union
 import cryptography
-from fastapi import Depends, HTTPException, Request, status
 import jwt
-from keycloak import KeycloakGetError, KeycloakOpenID
 import pytz
-from flexisipccmp.Routers.Authentication.AuthMethod import AuthMethod
+import requests
+from typing import Annotated, Union
+from fastapi import Depends, HTTPException
+from fastapi.security import OpenIdConnect
+from starlette import status
 from flexisipccmp.Routers.dependencies import get_request_domain, get_request_username
-from flexisipccmp.Utils.ConfigUtils import AuthenticationTypeEnum, config
+from flexisipccmp.Utils.ConfigUtils import config
 from flexisipccmp.Utils.FieldsUtils import fieldsUtils
+from flexisipccmp.Routers.Authentication.AuthMethod import AuthMethod
 from flexisipccmp.customExceptions import UpdateCertsException
 
 logger = logging.getLogger(__name__)
@@ -24,30 +27,40 @@ INVALID_TOKEN_ERROR = 'error="invalid_token"'
 ERROR_DESCRIPTION_TO_FORMAT = 'error_description="{description}"'
 
 
-class KeycloakAuth(AuthMethod):
-
+class OpenIDConnectAuth(AuthMethod):
     tokenURL: str
-    issuerURL: str
+    isseurURL: str
     certs: dict[str, str] = {}
-    keycloak_openid: KeycloakOpenID
     started: bool = False
     forceUpdateCertsEvent: asyncio.Event
     certsUpdatedEvent: asyncio.Event
     authenticate_failed_minimal_header: str
+    realm_name: str
+    openid_connect_dependency: OpenIdConnect
+    certs_uri: str
+    update_certs_time: float
+    update_certs_error_time: float
+    audience: str
+    sip_id_clim: str
 
-    def __init__(self):
-        logger.debug("Create a new KeycloakAuth")
+    def __init__(self) -> None:
+        logger.debug("Create a OAuth2Auth")
         super().__init__()
-        logger.warning(config)
-        if config.keycloak is None:
-            logger.error("Try to create authenticate dependency but config is none")
-        self.keycloak_openid = KeycloakOpenID(
-            server_url=config.keycloak.server_url,
-            client_id=config.keycloak.client_id,
-            realm_name=config.keycloak.realm_name,
-            verify=True,
-        )
-        well_know = self.keycloak_openid.well_known()
+        if config.open_id_connect is None:
+            logger.error(
+                "Try to create authenticate dependency but config of openID Connect is none"
+            )
+            raise Exception(
+                "Try to create authenticate dependency but config of openID Connect is none"
+            )
+
+        # Retrieve information from well-known
+        server_url = config.open_id_connect.server_url
+        if server_url.endswith("/"):
+            server_url = server_url[:-1]
+        well_know = requests.get(
+            f"{server_url}/realms/{config.open_id_connect.realm_name}/.well-known/openid-configuration"
+        ).json()
         if (
             not well_know
             or not isinstance(well_know, dict)
@@ -55,25 +68,37 @@ class KeycloakAuth(AuthMethod):
             or not isinstance(well_know.get("token_endpoint"), str)
             or not well_know.get("issuer")
             or not isinstance(well_know.get("issuer"), str)
+            or not well_know.get("jwks_uri")
+            or not isinstance(well_know.get("jwks_uri"), str)
         ):
             logger.error(
-                "Well_know of keycloak '%s' is not a validate instance", well_know
+                "Well_know of openID Connect '%s' is not a validate instance", well_know
             )
             self.instance = None
             raise Exception(
-                f"Well_know of keycloak {well_know} is not a validate instance"
+                f"Well_know of openID Connect {well_know} is not a validate instance"
             )
         self.tokenURL = well_know["token_endpoint"]
         self.issuerURL = well_know["issuer"]
+        self.certs_uri = well_know["jwks_uri"]
         self.authenticate_failed_minimal_header = (
-            f'Bearer realm="{config.keycloak.realm_name}"'
+            f'Bearer realm="{config.open_id_connect.realm_name}"'
+        )
+        self.realm_name = config.open_id_connect.realm_name
+        self.update_certs_time = config.open_id_connect.update_certs_time
+        self.update_certs_error_time = config.open_id_connect.update_certs_error_time
+        self.audience = config.open_id_connect.audience
+        self.sip_id_clim = config.open_id_connect.sip_id_clim
+
+        self.openid_connect_dependency = OpenIdConnect(
+            openIdConnectUrl=config.open_id_connect.server_url, auto_error=False
         )
 
     def start(self):
         """
         Start the task to update the certs
         """
-        logger.debug("Start KeycloakAuth certs update")
+        logger.debug("Start OpenID Connect certs update")
         if not self.started:
             self.started = True
             self.forceUpdateCertsEvent = asyncio.Event()
@@ -81,26 +106,26 @@ class KeycloakAuth(AuthMethod):
             asyncio.create_task(self.update_certs_task())
 
     def get_www_authenticate(self):
-        return f'Bearer realm="{config.keycloak.realm_name}"'
+        return f'Bearer realm="{self.realm_name}"'
 
     def updateCerts(self) -> None:
-        """Update the certs from the keycloak.
+        """Update the certs from the OpenID Connect server.
         If a certificate is invalid, ignore it.
 
         Raises:
-            UpdateCertsException: if response from keycloak server is not OK or if content does not match {"keys": [...]}cription_
+            UpdateCertsException: if response from OpenID Connect server is not OK or if content does not match {"keys": [...]}cription_
             Exception: if an exception occurred in treatment
         """
-        logger.info("Update keycloak certs")
+        logger.info("Update OpenID Connect certs")
         try:
             # Check the certs object
-            newCerts = self.keycloak_openid.certs()
+            newCerts = requests.get(self.certs_uri).json()
             if not isinstance(newCerts, dict):
-                logger.error("Certs obtained from keycloak are not a dictionary")
+                logger.error("Certs obtained from OpenID Connect are not a dictionary")
                 raise UpdateCertsException()
             keys = newCerts.get("keys")
             if not isinstance(keys, list):
-                logger.error("Certs['keys'] obtained from keycloak is not a list")
+                logger.error("Certs['keys'] obtained from OpenID Connect is not a list")
                 raise UpdateCertsException()
             self.certs.clear()
             for key in keys:
@@ -157,9 +182,7 @@ class KeycloakAuth(AuthMethod):
                     continue
                 self.certs[kid] = x5cValue
             logger.info("New certs : '%s'", self.certs)
-        except (
-            KeycloakGetError
-        ) as exc:  # Raise when could not get the certificates from the keycloak server
+        except requests.exceptions.RequestException as exc:  # Raise when could not get the certificates from the OpenID Connect server
             logger.warning("Could not update certs")
             self.certs = self.get_valid_certs(self.certs)
             raise UpdateCertsException() from exc
@@ -170,28 +193,25 @@ class KeycloakAuth(AuthMethod):
         """
         Task that update the certs following those conditions:
         - forceUpdateCertsEvent event catch: update immediately
-        - Previous update failed: wait config.keycloak.update_certs_error_time minutes before a new update
-        - Previous update success: wait config.keycloak.update_certs_time minutes before a new update
+        - Previous update failed: wait self.update_certs_error_time minutes before a new update
+        - Previous update success: wait self.update_certs_time minutes before a new update
 
         Raises:
             Exception: if a exception, except UpdateCertsException and asyncio.TimeoutError occurred during treatment
         """
-        logger.debug("Run update keycloak certs")
+        logger.debug("Run update OpenID Connect certs")
         while self.started:
             logger.debug("Try to retrieve certs")
-            if config.keycloak is None:
-                logger.error("Could not get certs if keycloak config is None")
-                return
             self.forceUpdateCertsEvent.clear()
-            wait_timer = float(config.keycloak.update_certs_time) * 60
+            wait_timer = float(self.update_certs_time) * 60
             try:
                 self.updateCerts()
             except UpdateCertsException:
                 logger.warning("Certs have not been updated")
-                wait_timer = float(config.keycloak.update_certs_error_time) * 60
+                wait_timer = float(self.update_certs_error_time) * 60
             else:
                 logger.info("Certs have been updated")
-                wait_timer = float(config.keycloak.update_certs_time) * 60
+                wait_timer = float(self.update_certs_time) * 60
             finally:
                 self.certsUpdatedEvent.clear()
                 self.certsUpdatedEvent.set()
@@ -257,7 +277,7 @@ class KeycloakAuth(AuthMethod):
                     return None
             except Exception as e:
                 raise e
-        cert = "-----BEGIN CERTIFICATE-----\n" f"{entry}" "\n-----END CERTIFICATE-----"
+        cert = f"-----BEGIN CERTIFICATE-----\n{entry}\n-----END CERTIFICATE-----"
         logger.debug("Founded cert : '%s'", cert)
         return cert
 
@@ -270,14 +290,14 @@ class KeycloakAuth(AuthMethod):
         """
 
         async def auth_dependency(
-            request: Request,
+            authorization: Annotated[str, Depends(self.openid_connect_dependency)],
             request_username: str = Depends(get_request_username),
             request_domain: str = Depends(get_request_domain),
         ) -> tuple[str, str]:
             """Check and return the credential of a request.
 
             Args:
-                request (Request): The request
+                token (str): The authorization tocken
                 request_username (str, optional): The username  of user founded in request. Defaults to Depends(get_request_username).
                 request_domain (str, optional): The domain of user founded in request. Defaults to Depends(get_request_domain).
 
@@ -288,33 +308,18 @@ class KeycloakAuth(AuthMethod):
                 tuple[str, str]: Tuple with (username, domain)
             """
             try:
-                if config.flexisipCCMP.auth_type != AuthenticationTypeEnum.Keycloak:
-                    logger.error(
-                        "Could not check authentication if config.flexisipCCMP.auth_type is not keycloak"
-                    )
-                    raise HTTPException(
-                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    )
-                if config.keycloak is None:
-                    logger.error(
-                        "Could not check authentication if config.keycloak is None"
-                    )
-                    raise HTTPException(
-                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    )
-                authorization = request.headers.get("Authorization")
+                # Check if token is not none
                 if authorization is None:
-                    logger.warning("Could not get token from request")
+                    logger.warning("Could not get Authorization from request")
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         headers={
                             "WWW-Authenticate": f"{self.authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
                         },
                     )
-                logger.info("Check authorization header '%s'", authorization)
                 token = re.match(AUTHORIZATION_BEARER_HEADER_REGEXP, authorization)
                 if token is None:
-                    logger.warning("Could not get token from request")
+                    logger.warning("Could not extract toker from authorization")
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         headers={
@@ -323,44 +328,17 @@ class KeycloakAuth(AuthMethod):
                     )
                 token = token.group(1)
                 try:
-                    partial_decoded_token = jwt.api_jwt.decode_complete(
+                    decoded_token = jwt.api_jwt.decode_complete(
                         token, algorithms=["RS256"], options={"verify_signature": False}
                     )
                 except Exception as e:
                     logger.warning(e)
                     raise e
-                logger.debug("First decode of token : '%s'", partial_decoded_token)
-                target_kid = partial_decoded_token["header"]["kid"]
-                target_alg = partial_decoded_token["header"]["alg"]
-
-                try:
-                    decodedToken = self.keycloak_openid.decode_token(
-                        token,
-                        key=await self.getCertForKID(target_kid),
-                        algorithms=[target_alg],
-                        options={
-                            "verify_signature": True,
-                            "verify_aud": False,
-                            "exp": True,
-                        },
-                    )
-                except Exception as e:
-                    logger.warning(e)
-                    raise e
-                logger.debug("Token received: '%s'", decodedToken)
-
-                if decodedToken is None:
-                    logger.warning("Decoded token is none")
-                    raise HTTPException(
-                        status_code=status.HTTP_401_UNAUTHORIZED,
-                        headers={
-                            "WWW-Authenticate": f"{self.authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
-                        },
-                    )
+                logger.debug(decoded_token)
 
                 # --- Check token validity - cf https://openid.net/specs/openid-connect-core-1_0.html#TokenEndpoint
                 # Issuer Identifier - Check presence, type, value
-                iss = decodedToken.get("iss")
+                iss = decoded_token["payload"].get("iss")
                 if iss is None:
                     logger.warning("iss is not present in token")
                     raise HTTPException(
@@ -381,8 +359,14 @@ class KeycloakAuth(AuthMethod):
                     logger.warning(
                         "Token iss does not match with issuer '%s'", self.issuerURL
                     )
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        headers={
+                            "WWW-Authenticate": f"{self.authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=AUTHENTICATE_FAILED_MESSAGE)}"
+                        },
+                    )
                 # Subject Identifier - Check presence, type, ascii char, len
-                sub = decodedToken.get("sub")
+                sub = decoded_token["payload"].get("sub")
                 if sub is None:
                     logger.warning("sub is not present in token")
                     raise HTTPException(
@@ -420,17 +404,19 @@ class KeycloakAuth(AuthMethod):
                         },
                     )
                 # Audience(s) - Check presence, type
-                aud = decodedToken.get("aud")
+                aud = decoded_token["payload"].get("aud")
                 if aud is None:
-                    logger.warning("aud is not present in token")
+                    error_detail = "aud is not present in token"
+                    logger.warning(error_detail)
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail=error_detail,
                         headers={
                             "WWW-Authenticate": f"{self.authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
                         },
                     )
                 if type(aud) is list:
-                    if config.keycloak.audience not in aud:
+                    if self.audience not in aud:
                         logger.warning("Token aud does not have the audience awaited")
                         raise HTTPException(
                             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -439,7 +425,7 @@ class KeycloakAuth(AuthMethod):
                             },
                         )
                 elif type(aud) is str:
-                    if aud != config.keycloak.audience:
+                    if aud != self.audience:
                         logger.warning("Token aud does not equal the audience awaited")
                         raise HTTPException(
                             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -448,15 +434,17 @@ class KeycloakAuth(AuthMethod):
                             },
                         )
                 else:
-                    logger.warning("Token aud is not a list or a string")
+                    error_detail = "Token aud is not a list or a string"
+                    logger.warning(error_detail)
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail=error_detail,
                         headers={
                             "WWW-Authenticate": f"{self.authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
                         },
                     )
                 # Expiration - Check presence, time validity
-                exp = decodedToken.get("exp")
+                exp = decoded_token["payload"].get("exp")
                 if exp is None:
                     logger.warning("exp is not present in token")
                     raise HTTPException(
@@ -477,11 +465,13 @@ class KeycloakAuth(AuthMethod):
                         },
                     )
                 # Time at which the JWT was issued - Check presence, not in future
-                iat = decodedToken.get("iat")
+                iat = decoded_token["payload"].get("iat")
                 if iat is None:
-                    logger.warning("iat is not present in token")
+                    error_detail = "iat is not present in token"
+                    logger.warning(error_detail)
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail=error_detail,
                         headers={
                             "WWW-Authenticate": f"{self.authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
                         },
@@ -496,11 +486,9 @@ class KeycloakAuth(AuthMethod):
                         },
                     )
                 # sip_id_clim - Check presence, type, validity
-                sip_id_clim = decodedToken.get(config.keycloak.sip_id_clim)
+                sip_id_clim = decoded_token["payload"].get(self.sip_id_clim)
                 if sip_id_clim is None:
-                    logger.warning(
-                        "'%s' is not present in token", config.keycloak.sip_id_clim
-                    )
+                    logger.warning("'%s' is not present in token", self.sip_id_clim)
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
                         headers={
@@ -508,21 +496,21 @@ class KeycloakAuth(AuthMethod):
                         },
                     )
                 if type(sip_id_clim) is not str:
-                    logger.warning(
-                        "Token '%s' is not a string", config.keycloak.sip_id_clim
-                    )
+                    error_detail = f"Token '{self.sip_id_clim}' is not a string"
+                    logger.warning(error_detail)
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail=error_detail,
                         headers={
                             "WWW-Authenticate": f"{self.authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
                         },
                     )
                 if not fieldsUtils.checkSIPUserURI(sip_id_clim):
-                    logger.warning(
-                        "Token '%s' is not a valid sip URI", config.keycloak.sip_id_clim
-                    )
+                    error_detail = f"Token '{self.sip_id_clim}' is not a valid sip URI"
+                    logger.warning(error_detail)
                     raise HTTPException(
                         status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail=error_detail,
                         headers={
                             "WWW-Authenticate": f"{self.authenticate_failed_minimal_header}, {INVALID_TOKEN_ERROR}, {ERROR_DESCRIPTION_TO_FORMAT.format(description=error_detail)}"
                         },
