@@ -28,10 +28,16 @@ ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE = "ConfObjID could not be an autogenerate
 ERROR_CONFUSERID_NULL = "confUserID could not be None"
 ERROR_CONFUSERID_NOT_NULL = "confUserID should be None"
 ERROR_CONFUSERID_NOT_REGEXP = f"confUserID is not matching the regexp {USER_ID_REGEXP}"
-ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE = "ConfUserID could not be an autogenerate value"
+ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE = (
+    "ConfUserID could not be an autogenerate value"
+)
 
-ERROR_USERINFO_URI_NOT_REGEXP = f"URI of userInfo is not matching the regexp {USER_ID_REGEXP}"
-ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE = "URI of userInfo could not be an autogenerate value"
+ERROR_USERINFO_URI_NOT_REGEXP = (
+    f"URI of userInfo is not matching the regexp {USER_ID_REGEXP}"
+)
+ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE = (
+    "URI of userInfo could not be an autogenerate value"
+)
 
 
 async def createConference(
@@ -55,13 +61,17 @@ async def createConference(
 
     Raise: HTTPException or Exception if action could not be performed successfully
     """
-    logger.debug(f"Create a conference with confObjId='{confObjId}'; confUserId='{confUserId}'; confInfo={confInfo}")
+    logger.debug(
+        f"Create a conference with confObjId='{confObjId}'; confUserId='{confUserId}'; confInfo={confInfo}"
+    )
     try:
         # --- Check fields
         if confObjId is not None:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
 
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
@@ -70,7 +80,9 @@ async def createConference(
         if confUserId is not None:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
 
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
@@ -78,37 +90,62 @@ async def createConference(
 
         if confInfo:
             if confInfo.subject is None or not confInfo.subject:
-                logger.warning("subject is required to create a conference but is empty or missing")
+                logger.warning(
+                    "subject is required to create a conference but is empty or missing"
+                )
                 raise HTTPException(
-                    detail="subject is required to create a conference but is empty or missing", status_code=400
+                    detail="subject is required to create a conference but is empty or missing",
+                    status_code=400,
                 )
 
             if confInfo.organizer is not None and confInfo.organizer != confUserId:
-                logger.warning("organizer of the conference should be the same user as confUserID")
+                logger.warning(
+                    "organizer of the conference should be the same user as confUserID"
+                )
                 raise HTTPException(
                     detail=f"organizer of the conference '{confInfo.organizer}' should be the same user as confUserID '{confUserId}'",
                     status_code=400,
                 )
 
             if confInfo.conferenceTime is None:
-                logger.warning("startTime is required to create a conference but is empty")
-                raise HTTPException(detail="startTime is required to create a conference but is empty", status_code=400)
+                logger.warning(
+                    "startTime is required to create a conference but is empty"
+                )
+                raise HTTPException(
+                    detail="startTime is required to create a conference but is empty",
+                    status_code=400,
+                )
 
             if confInfo.duration is None:
-                logger.warning("duration is required to create a conference but is empty")
-                raise HTTPException(detail="duration is required to create a conference but is empty", status_code=400)
+                logger.warning(
+                    "duration is required to create a conference but is empty"
+                )
+                raise HTTPException(
+                    detail="duration is required to create a conference but is empty",
+                    status_code=400,
+                )
 
             if confInfo.duration < 0:
-                logger.warning(f"Refuse to create a conference with a negative duration: {confInfo.duration}")
-                raise HTTPException(detail="Could not create a conf with a negative duration", status_code=400)
+                logger.warning(
+                    f"Refuse to create a conference with a negative duration: {confInfo.duration}"
+                )
+                raise HTTPException(
+                    detail="Could not create a conf with a negative duration",
+                    status_code=400,
+                )
 
             if len(confInfo.users) == 0:
                 logger.warning("Refuse to create a conference without user")
-                raise HTTPException(detail="Could not create a conference without user", status_code=400)
+                raise HTTPException(
+                    detail="Could not create a conference without user", status_code=400
+                )
 
             has_same_user = has_multiple_time_same_user(confInfo.users)
             if has_same_user is not None:
-                logger.warning("Could not create the conference because found user '%s' multiple time", has_same_user)
+                logger.warning(
+                    "Could not create the conference because found user '%s' multiple time",
+                    has_same_user,
+                )
                 raise HTTPException(
                     detail="Could not create the conference with multiple time same user",
                     status_code=400,
@@ -128,11 +165,19 @@ async def createConference(
             # Check fields
             if not confInfo.confId:
                 logger.warning("ConfInfo should have an autogenerate xcon-objid")
-                raise HTTPException(detail="ConfInfo should have an autogenerate xcon-objid", status_code=400)
+                raise HTTPException(
+                    detail="ConfInfo should have an autogenerate xcon-objid",
+                    status_code=400,
+                )
             if not fieldsUtils.isAutoGenerateXCONObjID(confInfo.confId):
                 logger.warning("ConfInfo xcon obj ID should be an autogenerate value")
-                raise HTTPException(detail="ConfInfo xcon obj ID should be an autogenerate value", status_code=400)
-            return await coreManager.createConferenceViaImplicitCloning(confInfo, confUserId)
+                raise HTTPException(
+                    detail="ConfInfo xcon obj ID should be an autogenerate value",
+                    status_code=400,
+                )
+            return await coreManager.createConferenceViaImplicitCloning(
+                confInfo, confUserId
+            )
         elif confInfo is None and confObjId is None:
             # Cloning default blueprint
             return coreManager.createConferenceViaCloningDefaultBlueprint()
@@ -154,7 +199,9 @@ async def createConference(
 
 
 def getConference(
-    confObjId: Union[str, None], confUserId: Union[str, None], coreManager: SDKCoreManager
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
+    coreManager: SDKCoreManager,
 ) -> ConferenceInfo:
     """
     Get a conference from the conference manager
@@ -169,7 +216,9 @@ def getConference(
 
     Raise: HTTPException or Exception if action could not be performed successfully
     """
-    logger.debug(f"Retrieve a conference with confObjId='{confObjId}'; confUserId='{confUserId}'")
+    logger.debug(
+        f"Retrieve a conference with confObjId='{confObjId}'; confUserId='{confUserId}'"
+    )
     try:
         # --- Check fields
         if confObjId is None:
@@ -181,7 +230,9 @@ def getConference(
         else:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -195,7 +246,9 @@ def getConference(
         else:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
@@ -224,7 +277,9 @@ async def deleteConference(
 
     Raise: HTTPException or Exception if action could not be performed successfully
     """
-    logger.debug(f"Delete a conference with confObjId='{confObjId}'; confUserId='{confUserId}'")
+    logger.debug(
+        f"Delete a conference with confObjId='{confObjId}'; confUserId='{confUserId}'"
+    )
     try:
         # --- Check fields
         if confObjId is None:
@@ -233,7 +288,9 @@ async def deleteConference(
         else:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -247,7 +304,9 @@ async def deleteConference(
         else:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
@@ -280,7 +339,9 @@ async def updateConference(
 
     Raise: HTTPException or Exception if action could not be performed successfully
     """
-    logger.debug(f"Update a conference with confObjId='{confObjId}'; confUserId='{confUserId}'; confInfo={confInfo}")
+    logger.debug(
+        f"Update a conference with confObjId='{confObjId}'; confUserId='{confUserId}'; confInfo={confInfo}"
+    )
     try:
         # --- Check fields
         if confObjId is None:
@@ -288,7 +349,9 @@ async def updateConference(
             raise HTTPException(detail=ERROR_CONFOBJID_NULL, status_code=400)
         if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
             logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-            raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+            raise HTTPException(
+                detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+            )
         if not fieldsUtils.checkXCONObjID(confObjId):
             logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
             raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -298,22 +361,32 @@ async def updateConference(
             raise HTTPException(detail=ERROR_CONFUSERID_NULL, status_code=400)
         if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
             logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-            raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+            raise HTTPException(
+                detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+            )
         if not fieldsUtils.checkXCONUserID(confUserId):
             logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
             raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
 
         if confInfo is None:
             logger.warning("Could not update a conf element without 'confInfo'")
-            raise HTTPException(detail="Could not update a conf element without 'confInfo'", status_code=400)
+            raise HTTPException(
+                detail="Could not update a conf element without 'confInfo'",
+                status_code=400,
+            )
 
         if confInfo.confId is None:
-            logger.warning("Could not update a conf element without confInfo entity attribute")
+            logger.warning(
+                "Could not update a conf element without confInfo entity attribute"
+            )
             raise HTTPException(
-                detail="Could not update a conf element without confInfo entity attribute", status_code=400
+                detail="Could not update a conf element without confInfo entity attribute",
+                status_code=400,
             )
         if confInfo.confId != confObjId:
-            logger.warning(f"ConfObjId '{confObjId}' does not match with confInfo entity attribute '{confInfo.confId}'")
+            logger.warning(
+                f"ConfObjId '{confObjId}' does not match with confInfo entity attribute '{confInfo.confId}'"
+            )
             raise HTTPException(
                 detail=f"ConfObjId '{confObjId}' does not match with confInfo entity attribute '{confInfo.confId}'",
                 status_code=400,
@@ -344,8 +417,13 @@ async def updateConference(
                 )
 
             if confInfo.duration < 0:
-                logger.warning(f"Conference could not have a negative duration: {confInfo.duration}")
-                raise HTTPException(detail="Conference could not have a negative duration", status_code=400)
+                logger.warning(
+                    f"Conference could not have a negative duration: {confInfo.duration}"
+                )
+                raise HTTPException(
+                    detail="Conference could not have a negative duration",
+                    status_code=400,
+                )
         if len(confInfo.users) > 0:
             participantsNumber = 0
             for user in confInfo.users:
@@ -360,11 +438,17 @@ async def updateConference(
             for user in confInfo.users:
                 if fieldsUtils.isAutoGenerateUserID(user.id):
                     logger.warning("Could not update users with an unregistered user")
-                    raise HTTPException(detail="Could not update users with an unregistered user", status_code=400)
+                    raise HTTPException(
+                        detail="Could not update users with an unregistered user",
+                        status_code=400,
+                    )
 
         has_same_user = has_multiple_time_same_user(confInfo.users)
         if has_same_user is not None:
-            logger.warning("Could not update the conference because found user '%s' multiple time", has_same_user)
+            logger.warning(
+                "Could not update the conference because found user '%s' multiple time",
+                has_same_user,
+            )
             raise HTTPException(
                 detail="Could not update the conference with multiple time same user",
                 status_code=400,
@@ -421,7 +505,9 @@ def getConferenceList(
         else:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
@@ -440,7 +526,9 @@ def getConferenceList(
 
 
 def getConferenceUsersList(
-    confObjId: Union[str, None], confUserId: Union[str, None], coreManager: SDKCoreManager
+    confObjId: Union[str, None],
+    confUserId: Union[str, None],
+    coreManager: SDKCoreManager,
 ) -> list[UserInfo]:
     """
     Retrieve the users information that are all in a conference
@@ -455,7 +543,9 @@ def getConferenceUsersList(
 
     Raise: HTTPException or Exception if action could not be performed successfully
     """
-    logger.debug(f"Retrieve the conference user list with confObjId='{confObjId}'; confUserId='{confUserId}'")
+    logger.debug(
+        f"Retrieve the conference user list with confObjId='{confObjId}'; confUserId='{confUserId}'"
+    )
     try:
         # --- Check fields
         if confObjId is None:
@@ -467,7 +557,9 @@ def getConferenceUsersList(
         else:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -481,7 +573,9 @@ def getConferenceUsersList(
         else:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
@@ -526,7 +620,9 @@ async def updateConferenceUsersList(
         else:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -540,7 +636,9 @@ async def updateConferenceUsersList(
         else:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
@@ -558,11 +656,17 @@ async def updateConferenceUsersList(
         for user in usersList:
             if fieldsUtils.isAutoGenerateUserID(user.id):
                 logger.warning("Could not update users with an unregistered user")
-                raise HTTPException(detail="Could not update users with an unregistered user", status_code=400)
+                raise HTTPException(
+                    detail="Could not update users with an unregistered user",
+                    status_code=400,
+                )
 
         has_same_user = has_multiple_time_same_user(usersList)
         if has_same_user is not None:
-            logger.warning("Could not update the conference user list because found user '%s' multiple time", has_same_user)
+            logger.warning(
+                "Could not update the conference user list because found user '%s' multiple time",
+                has_same_user,
+            )
             raise HTTPException(
                 detail="Could not update the conference user list with multiple time same user",
                 status_code=400,
@@ -613,7 +717,9 @@ async def createConferenceUser(
         else:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -637,14 +743,18 @@ async def createConferenceUser(
 
         if userInfo is not None:
             if fieldsUtils.isAutoGenerateXCONUserID(userInfo.id):
-                logger.warning("Could not create an unregistered third user in a conference")
+                logger.warning(
+                    "Could not create an unregistered third user in a conference"
+                )
                 raise HTTPException(
                     detail="Could not create an unregistered third user in a conference",
                     status_code=400,
                 )
             if not fieldsUtils.checkXCONUserID(userInfo.id):
                 logger.warning(ERROR_USERINFO_URI_NOT_REGEXP)
-                raise HTTPException(detail=ERROR_USERINFO_URI_NOT_REGEXP, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_USERINFO_URI_NOT_REGEXP, status_code=400
+                )
             if userInfo.id == confUserId:
                 logger.warning("Could not add himself in a conference")
                 raise HTTPException(
@@ -699,7 +809,9 @@ def getConferenceUser(
         else:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -713,21 +825,30 @@ def getConferenceUser(
         else:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
         if userInfo is not None:
             if fieldsUtils.isAutoGenerateXCONUserID(userInfo.id):
                 logger.warning(ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(userInfo.id):
                 logger.warning(ERROR_USERINFO_URI_NOT_REGEXP)
-                raise HTTPException(detail=ERROR_USERINFO_URI_NOT_REGEXP, status_code=400)
-            if userInfo.id == confUserId:
-                logger.warning("Could no have a userInfo with the same xcon-userid as confUserID")
                 raise HTTPException(
-                    detail="Could no have a userInfo with the same xcon-userid as confUserID", status_code=400
+                    detail=ERROR_USERINFO_URI_NOT_REGEXP, status_code=400
+                )
+            if userInfo.id == confUserId:
+                logger.warning(
+                    "Could no have a userInfo with the same xcon-userid as confUserID"
+                )
+                raise HTTPException(
+                    detail="Could no have a userInfo with the same xcon-userid as confUserID",
+                    status_code=400,
                 )
 
         # --- Process action
@@ -773,7 +894,9 @@ async def updateConferenceUser(
         else:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -787,14 +910,18 @@ async def updateConferenceUser(
         else:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
 
         if fieldsUtils.isAutoGenerateXCONUserID(userInfo.id):
             logger.warning(ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE)
-            raise HTTPException(detail=ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE, status_code=400)
+            raise HTTPException(
+                detail=ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE, status_code=400
+            )
         if not fieldsUtils.checkXCONUserID(userInfo.id):
             logger.warning(ERROR_USERINFO_URI_NOT_REGEXP)
             raise HTTPException(detail=ERROR_USERINFO_URI_NOT_REGEXP, status_code=400)
@@ -839,7 +966,9 @@ async def deleteConferenceUser(
         else:
             if fieldsUtils.isAutoGenerateXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFOBJID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONObjID(confObjId):
                 logger.warning(ERROR_CONFOBJID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFOBJID_NOT_REGEXP, status_code=400)
@@ -853,7 +982,9 @@ async def deleteConferenceUser(
         else:
             if fieldsUtils.isAutoGenerateXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_CONFUSERID_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(confUserId):
                 logger.warning(ERROR_CONFUSERID_NOT_REGEXP)
                 raise HTTPException(detail=ERROR_CONFUSERID_NOT_REGEXP, status_code=400)
@@ -861,12 +992,18 @@ async def deleteConferenceUser(
         if userInfo is not None:
             if fieldsUtils.isAutoGenerateXCONUserID(userInfo.id):
                 logger.warning(ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE)
-                raise HTTPException(detail=ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_USERINFO_URI_COULD_NOT_AUTOGENERATE, status_code=400
+                )
             if not fieldsUtils.checkXCONUserID(userInfo.id):
                 logger.warning(ERROR_USERINFO_URI_NOT_REGEXP)
-                raise HTTPException(detail=ERROR_USERINFO_URI_NOT_REGEXP, status_code=400)
+                raise HTTPException(
+                    detail=ERROR_USERINFO_URI_NOT_REGEXP, status_code=400
+                )
             if confUserId == userInfo.id:
-                logger.warning("UserRequest could no have a userInfo with the same xcon-userid as confUserID")
+                logger.warning(
+                    "UserRequest could no have a userInfo with the same xcon-userid as confUserID"
+                )
                 raise HTTPException(
                     detail="UserRequest could no have a userInfo with the same xcon-userid as confUserID",
                     status_code=400,
@@ -875,22 +1012,28 @@ async def deleteConferenceUser(
         # --- Process action
         if userInfo is None:
             logger.warning("Could not delete himself from a conference")
-            raise HTTPException(detail="Could not delete himself from a conference", status_code=400)
+            raise HTTPException(
+                detail="Could not delete himself from a conference", status_code=400
+            )
         else:
-            return await coreManager.deleteConferenceUser(confObjId, confUserId, userInfo.id)
+            return await coreManager.deleteConferenceUser(
+                confObjId, confUserId, userInfo.id
+            )
 
     except Exception as e:
         logger.error("Error while deleteConferenceUser: {0}".format(e))
         raise e
 
+
 # ------------------------------
 # ----------- Utils ------------
 # ------------------------------
 
-def has_multiple_time_same_user(user_list : list[UserInfo]) -> Union[str, None]:
+
+def has_multiple_time_same_user(user_list: list[UserInfo]) -> Union[str, None]:
     """
     Check if an user_list has multiple tiem the same user
-    
+
     :param user_list: The list of user
     :type user_list: list[UserInfo]
     :return: The userID if an user exist multiple time, None otherwise

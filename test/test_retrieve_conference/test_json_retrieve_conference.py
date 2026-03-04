@@ -19,14 +19,18 @@ VALID_HEADER = {
 # --- File Path
 # JSON Request
 # JSON Response
-PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_FUTUR = "/test_files/json/response/success_retrieve_conference_futur.json"
+PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_FUTUR = (
+    "/test_files/json/response/success_retrieve_conference_futur.json"
+)
 
 
 def test_JSON_retrieve_conference(app_without_auth):
     """JSON: Retrieve a conference"""
     with TestClient(app_without_auth) as client:
         confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
-        expectedResponseBody = get_file_content_as_json_dict(path + PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_FUTUR)
+        expectedResponseBody = get_file_content_as_json_dict(
+            path + PATH_JSON_RESPONSE_RETRIEVE_CONFERENCE_FUTUR
+        )
         response = client.get(f"/json/conf/{confID}", headers=VALID_HEADER)
         assert response.json() == expectedResponseBody
         assert response.status_code == 200

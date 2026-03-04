@@ -35,7 +35,9 @@ def compare_two_xml_str(first: str, second: str) -> bool:
         raise AssertionError(str(e)) from e
 
 
-def compare_two_xml_element(first: LET._Element, second: LET._Element) -> tuple[bool, str]:
+def compare_two_xml_element(
+    first: LET._Element, second: LET._Element
+) -> tuple[bool, str]:
     """
     ! Function un-optimized (complexity: o(n^2)) !
     """
@@ -60,7 +62,7 @@ def compare_two_xml_element(first: LET._Element, second: LET._Element) -> tuple[
             False,
             f"{first.tag} elements does have both text or both not text",
         )
-    
+
     if first.text and second.text:
         first_text_lines = first.text.strip().splitlines()
         second_text_lines = second.text.strip().splitlines()
@@ -73,7 +75,7 @@ def compare_two_xml_element(first: LET._Element, second: LET._Element) -> tuple[
             second_line = second_text_lines[index]
             if "NOT_TO_COMPARE" in first_line or "NOT_TO_COMPARE" in second_line:
                 break
-            if first_line.strip() != second_line.strip() :
+            if first_line.strip() != second_line.strip():
                 return (
                     False,
                     f"{first.tag} elements does not have the same text: '{first.text}' != '{second.text}'",
@@ -97,7 +99,9 @@ def compare_two_xml_element(first: LET._Element, second: LET._Element) -> tuple[
         i = 0
         while i < len(first_children):
             other_child = first_children[i]
-            if child.tag == other_child.tag and list(child.items()) == list(other_child.items()):
+            if child.tag == other_child.tag and list(child.items()) == list(
+                other_child.items()
+            ):
                 first_same_children.append(first_children.pop(i))
             else:
                 i += 1
@@ -106,7 +110,9 @@ def compare_two_xml_element(first: LET._Element, second: LET._Element) -> tuple[
         i = 0
         while i < len(second_children):
             second_child = second_children[i]
-            if child.tag == second_child.tag and list(child.items()) == list(second_child.items()):
+            if child.tag == second_child.tag and list(child.items()) == list(
+                second_child.items()
+            ):
                 second_same_children.append(second_children.pop(i))
             else:
                 i += 1
@@ -131,6 +137,7 @@ def compare_two_xml_element(first: LET._Element, second: LET._Element) -> tuple[
 
 valid_token: str
 
+
 def update_valid_token() -> None:
 
     # Configure client
@@ -140,7 +147,9 @@ def update_valid_token() -> None:
         realm_name="belledonne-communications",
     )
 
-    token: dict[str, Any] = keycloak_openid.token("ajorgensen_test_01", "7myK8OJqnIX$7@Ko")
+    token: dict[str, Any] = keycloak_openid.token(
+        "ajorgensen_test_01", "7myK8OJqnIX$7@Ko"
+    )
 
     global valid_token
 
@@ -152,17 +161,19 @@ def get_valid_token() -> str:
     return valid_token
 
 
-
-
 # -----------------------------------------
 # --------------- DATA BASE ---------------
 # -----------------------------------------
 
+
 def save_actual_config() -> None:
-    os.rename(path + "/../flexisipccmp/flexisipCCMP.conf", path + "/../flexisipccmp/flexisipCCMP.conf.save")
+    os.rename(
+        path + "/../flexisipccmp/flexisipCCMP.conf",
+        path + "/../flexisipccmp/flexisipCCMP.conf.save",
+    )
 
 
-def init_test_config(path_file : str = "/init_tests/flexisipCCMP.conf") -> None:
+def init_test_config(path_file: str = "/init_tests/flexisipCCMP.conf") -> None:
     print(f"Init config with {path + path_file}")
     shutil.copyfile(path + path_file, path + "/../flexisipccmp/flexisipCCMP.conf")
 
@@ -174,9 +185,14 @@ def init_logs() -> None:
 
 def init_data_base() -> None:
     Path(path + "/../test_database/").mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(path + "/init_tests/save_db/linphone.db", path + "/../test_database/linphone.db")
+    shutil.copyfile(
+        path + "/init_tests/save_db/linphone.db", path + "/../test_database/linphone.db"
+    )
 
 
 def end_test_config() -> None:
     os.remove(path + "/../flexisipccmp/flexisipCCMP.conf")
-    os.rename(path + "/../flexisipccmp/flexisipCCMP.conf.save", path + "/../flexisipccmp/flexisipCCMP.conf")
+    os.rename(
+        path + "/../flexisipccmp/flexisipCCMP.conf.save",
+        path + "/../flexisipccmp/flexisipCCMP.conf",
+    )

@@ -30,9 +30,14 @@ XCON_USER_ID_REGEXP = rf"^xcon-userid:({USER_ID_REGEXP}|{AUTOGENERATE_USER_ID_RE
 XCON_OBJ_ID_REGEXP = rf"^xcon:({CONF_ID_REGEXP}|{AUTOGENERATE_CONF_ID_REGEXP})$"
 SIP_USER_URI_REGEXP = rf"^sip:(({USERNAME_REGEXP})@({SERVER_DOMAIN_REGEXP}))(;gr=urn:uuid:{GRUU_ID_REGEXP})?$"
 SIP_CONF_URI_REGEXP = rf"^sip:{USERNAME_REGEXP}@({SERVER_DOMAIN_REGEXP})(;gr={GRUU_ID_REGEXP})?;conf-id=({CONF_SHORT_ID_REGEXP})(;gr={GRUU_ID_REGEXP})?$"
-XPATH_FILTER_USER_ID_REGEXP = rf"info:users\/user\/@entity=['\"](xcon-userid:{USER_ID_REGEXP})['\"]"
-XPATHFILTER_TITLE_REGEXP = r"contains\(info:conference\-description\/info:subject,['\"](.*)['\"]\)"
+XPATH_FILTER_USER_ID_REGEXP = (
+    rf"info:users\/user\/@entity=['\"](xcon-userid:{USER_ID_REGEXP})['\"]"
+)
+XPATHFILTER_TITLE_REGEXP = (
+    r"contains\(info:conference\-description\/info:subject,['\"](.*)['\"]\)"
+)
 XPATH_FILTER_REGEXP = rf"^\/\/conference\-info\[({XPATHFILTER_TITLE_REGEXP}|{XPATH_FILTER_USER_ID_REGEXP})( and ({XPATHFILTER_TITLE_REGEXP})| and ({XPATH_FILTER_USER_ID_REGEXP}))?\]$"
+
 
 class FieldsUtils(object):
     _instance = None
@@ -217,7 +222,8 @@ class FieldsUtils(object):
                 f"Could not extract an userID in '{xconUserID}' using the regexp '{XCON_USER_ID_REGEXP}'"
             )
             raise HTTPException(
-                detail=f"Could not extract the userID from the XCON User ID value : '{xconUserID}'", status_code=400
+                detail=f"Could not extract the userID from the XCON User ID value : '{xconUserID}'",
+                status_code=400,
             )
         return matchingResult.group(1)
 
@@ -238,10 +244,11 @@ class FieldsUtils(object):
                 f"Could not extract an username in '{xconUserID}' using the regexp '{XCON_USER_ID_REGEXP}'"
             )
             raise HTTPException(
-                detail=f"Could not extract the username from the XCON User ID value : '{xconUserID}'", status_code=400
+                detail=f"Could not extract the username from the XCON User ID value : '{xconUserID}'",
+                status_code=400,
             )
         return matchingResult.group(2)
-    
+
     def getDomainFromXCONUserID(self, xconUserID: str) -> str:
         """
         Get the domain from an xcon user ID (e.g. xcon-userid:toto@example.com -> example.com)
@@ -259,7 +266,8 @@ class FieldsUtils(object):
                 f"Could not extract the domain in '{xconUserID}' using the regexp '{XCON_USER_ID_REGEXP}'"
             )
             raise HTTPException(
-                detail=f"Could not extract the domain from the XCON User ID value : '{xconUserID}'", status_code=400
+                detail=f"Could not extract the domain from the XCON User ID value : '{xconUserID}'",
+                status_code=400,
             )
         return matchingResult.group(3)
 
@@ -276,9 +284,12 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(XCON_OBJ_ID_REGEXP, xconObjID)
         if matchingResult is None:
-            logger.warning(f"Could not extract a confID in '{xconObjID}' using the regexp '{XCON_OBJ_ID_REGEXP}'")
+            logger.warning(
+                f"Could not extract a confID in '{xconObjID}' using the regexp '{XCON_OBJ_ID_REGEXP}'"
+            )
             raise HTTPException(
-                detail=f"Could not extract the confID from the XCON Obj ID value : '{xconObjID}'", status_code=400
+                detail=f"Could not extract the confID from the XCON Obj ID value : '{xconObjID}'",
+                status_code=400,
             )
         return matchingResult.group(1)
 
@@ -299,7 +310,8 @@ class FieldsUtils(object):
                 f"Could not extract an confShortID in '{xconObjID}' using the regexp '{XCON_OBJ_ID_REGEXP}'"
             )
             raise HTTPException(
-                detail=f"Could not extract the confShortID from the XCON Obj ID value : '{xconObjID}'", status_code=400
+                detail=f"Could not extract the confShortID from the XCON Obj ID value : '{xconObjID}'",
+                status_code=400,
             )
         return matchingResult.group(2)
 
@@ -396,8 +408,13 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(SIP_USER_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract an userID in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'")
-            raise HTTPException(detail=f"Could not extract the userID from the SIP User URI : '{uri}'", status_code=400)
+            logger.warning(
+                f"Could not extract an userID in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'"
+            )
+            raise HTTPException(
+                detail=f"Could not extract the userID from the SIP User URI : '{uri}'",
+                status_code=400,
+            )
         return matchingResult.group(1)
 
     def getUsernameFromSIPUserURI(self, uri: str) -> str:
@@ -413,12 +430,15 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(SIP_USER_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract an username in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'")
+            logger.warning(
+                f"Could not extract an username in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'"
+            )
             raise HTTPException(
-                detail=f"Could not extract the username from the SIP User URI : '{uri}'", status_code=400
+                detail=f"Could not extract the username from the SIP User URI : '{uri}'",
+                status_code=400,
             )
         return matchingResult.group(2)
-    
+
     def getDomainFromSIPUserURI(self, uri: str) -> str:
         """
         Get the domain from a sip user URI (e.g. sip:myID@example.com -> example.com)
@@ -432,12 +452,14 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(SIP_USER_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract a domain in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'")
+            logger.warning(
+                f"Could not extract a domain in '{uri}' using the regexp '{SIP_USER_URI_REGEXP}'"
+            )
             raise HTTPException(
-                detail=f"Could not extract the domain from the SIP User URI : '{uri}'", status_code=400
+                detail=f"Could not extract the domain from the SIP User URI : '{uri}'",
+                status_code=400,
             )
         return matchingResult.group(3)
-
 
     def getConfIDFromSIPConfURI(self, uri: str) -> str:
         """
@@ -452,8 +474,13 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(SIP_CONF_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract a confID in '{uri}' using the regexp '{SIP_CONF_URI_REGEXP}'")
-            raise HTTPException(detail=f"Could not extract the confID from the SIP Conf URI : '{uri}'", status_code=400)
+            logger.warning(
+                f"Could not extract a confID in '{uri}' using the regexp '{SIP_CONF_URI_REGEXP}'"
+            )
+            raise HTTPException(
+                detail=f"Could not extract the confID from the SIP Conf URI : '{uri}'",
+                status_code=400,
+            )
         return f"{matchingResult.group(3)}@{matchingResult.group(1)}"
 
     def getConfShortIDFromSIPConfURI(self, uri: str) -> str:
@@ -469,9 +496,12 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(SIP_CONF_URI_REGEXP, uri)
         if matchingResult is None:
-            logger.warning(f"Could not extract a confShortID in '{uri}' using the regexp '{SIP_CONF_URI_REGEXP}'")
+            logger.warning(
+                f"Could not extract a confShortID in '{uri}' using the regexp '{SIP_CONF_URI_REGEXP}'"
+            )
             raise HTTPException(
-                detail=f"Could not extract the confShortID from the SIP Conf URI : '{uri}'", status_code=400
+                detail=f"Could not extract the confShortID from the SIP Conf URI : '{uri}'",
+                status_code=400,
             )
         return f"{matchingResult.group(3)}"
 
@@ -498,7 +528,11 @@ class FieldsUtils(object):
         confIDToGRMapping = {
             "jQ5NdLxId": "0ee3f37f-6df2-0071-bb9a-a4e24be30135",
         }
-        gr = confIDToGRMapping[confID] if confIDToGRMapping.get(confID) else "0ee3f37f-6df2-0071-bb9a-a4e24be30135"
+        gr = (
+            confIDToGRMapping[confID]
+            if confIDToGRMapping.get(confID)
+            else "0ee3f37f-6df2-0071-bb9a-a4e24be30135"
+        )
         conf_short_id = self.getConfShortIDFromConfID(confID)
         server_domain = self.getServerDomainFromConfID(confID)
         conferenceURI = f"sip:{self._config.conferenceServer.conference_focus_user}@{server_domain};conf-id={conf_short_id};gr={gr}"
@@ -557,7 +591,9 @@ class FieldsUtils(object):
     # ------------ XPATH -----------
     # ------------------------------
 
-    def getConferenceFiltersFromXpathFilter(self, xpathFilter: str) -> ConferenceListSearchFilters:
+    def getConferenceFiltersFromXpathFilter(
+        self, xpathFilter: str
+    ) -> ConferenceListSearchFilters:
         """
         Get the conference filters from an xPathFilter
 
@@ -572,7 +608,9 @@ class FieldsUtils(object):
         searchUserID: Union[str, None] = None
         matchingResult = re.match(XPATH_FILTER_REGEXP, xpathFilter)
         if matchingResult is None:
-            logger.warning(f"xpathFilter {xpathFilter} does not match with the regexp {XPATH_FILTER_REGEXP}")
+            logger.warning(
+                f"xpathFilter {xpathFilter} does not match with the regexp {XPATH_FILTER_REGEXP}"
+            )
             raise HTTPException(
                 detail=f"xpathFilter {xpathFilter} does not match with the regexp {XPATH_FILTER_REGEXP}",
                 status_code=400,
@@ -585,7 +623,9 @@ class FieldsUtils(object):
                     searchTitle = matchTitle.group(1)
                 elif matchUserID:
                     searchUserID = matchUserID.group(1)
-        return ConferenceListSearchFilters(searchTitle=searchTitle, searchUserId=searchUserID)
+        return ConferenceListSearchFilters(
+            searchTitle=searchTitle, searchUserId=searchUserID
+        )
 
     # ------------------------------
     # ------------ SHORT -----------
@@ -604,9 +644,12 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(f"^{USER_ID_REGEXP}$", userID)
         if matchingResult is None:
-            logger.warning(f"Could not extract an username in '{userID}' using the regexp '{USER_ID_REGEXP}'")
+            logger.warning(
+                f"Could not extract an username in '{userID}' using the regexp '{USER_ID_REGEXP}'"
+            )
             raise HTTPException(
-                detail=f"Could not extract the username from the user ID value : '{userID}'", status_code=400
+                detail=f"Could not extract the username from the user ID value : '{userID}'",
+                status_code=400,
             )
         return matchingResult.group(1)
 
@@ -623,9 +666,12 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(f"^{USER_ID_REGEXP}$", userID)
         if matchingResult is None:
-            logger.warning(f"Could not extract a server domain in '{userID}' using the regexp '{USER_ID_REGEXP}'")
+            logger.warning(
+                f"Could not extract a server domain in '{userID}' using the regexp '{USER_ID_REGEXP}'"
+            )
             raise HTTPException(
-                detail=f"Could not extract a server domain from the user ID value : '{userID}'", status_code=400
+                detail=f"Could not extract a server domain from the user ID value : '{userID}'",
+                status_code=400,
             )
         return matchingResult.group(2)
 
@@ -642,9 +688,12 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(f"^{CONF_ID_REGEXP}$", confID)
         if matchingResult is None:
-            logger.warning(f"Could not extract a conf short ID in '{confID}' using the regexp '{CONF_ID_REGEXP}'")
+            logger.warning(
+                f"Could not extract a conf short ID in '{confID}' using the regexp '{CONF_ID_REGEXP}'"
+            )
             raise HTTPException(
-                detail=f"Could not extract a conf short ID from the conf ID value : '{confID}'", status_code=400
+                detail=f"Could not extract a conf short ID from the conf ID value : '{confID}'",
+                status_code=400,
             )
         return matchingResult.group(1)
 
@@ -661,9 +710,12 @@ class FieldsUtils(object):
         """
         matchingResult = re.match(f"^{CONF_ID_REGEXP}$", confID)
         if matchingResult is None:
-            logger.warning(f"Could not extract a server domain in '{confID}' using the regexp '{CONF_ID_REGEXP}'")
+            logger.warning(
+                f"Could not extract a server domain in '{confID}' using the regexp '{CONF_ID_REGEXP}'"
+            )
             raise HTTPException(
-                detail=f"Could not extract a server domain from the conf ID value : '{confID}'", status_code=400
+                detail=f"Could not extract a server domain from the conf ID value : '{confID}'",
+                status_code=400,
             )
         return matchingResult.group(2)
 
@@ -684,7 +736,8 @@ class FieldsUtils(object):
                 f"Could not extract a server domain in '{confID}' using the regexp '{AUTOGENERATE_CONF_ID_REGEXP}'"
             )
             raise HTTPException(
-                detail=f"Could not extract a server domain from the conf ID value : '{confID}'", status_code=400
+                detail=f"Could not extract a server domain from the conf ID value : '{confID}'",
+                status_code=400,
             )
         return matchingResult.group(1)
 
@@ -705,8 +758,10 @@ class FieldsUtils(object):
                 f"Could not extract a server domain in '{xconObjID}' using the regexp '{AUTOGENERATE_XCON_OBJ_ID_REGEXP}'"
             )
             raise HTTPException(
-                detail=f"Could not extract a server domain from the conf ID value : '{xconObjID}'", status_code=400
+                detail=f"Could not extract a server domain from the conf ID value : '{xconObjID}'",
+                status_code=400,
             )
         return matchingResult.group(1)
+
 
 fieldsUtils = FieldsUtils(config)

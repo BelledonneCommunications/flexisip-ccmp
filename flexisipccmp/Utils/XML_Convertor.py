@@ -54,16 +54,26 @@ def participantInfoToXML(participantInfo: UserInfo) -> LET._Element:
         f"{{{INFO_NAMESPACE}}}user",
         attrib={"entity": participantInfo.id},
     )
-    userAssociatedAors = LET.SubElement(userElement, f"{{{INFO_NAMESPACE}}}associated-aors")
-    userAssociatedAorsEntry = LET.SubElement(userAssociatedAors, f"{{{INFO_NAMESPACE}}}entry")
-    userAssociatedAorsEntryURI = LET.SubElement(userAssociatedAorsEntry, f"{{{INFO_NAMESPACE}}}uri")
+    userAssociatedAors = LET.SubElement(
+        userElement, f"{{{INFO_NAMESPACE}}}associated-aors"
+    )
+    userAssociatedAorsEntry = LET.SubElement(
+        userAssociatedAors, f"{{{INFO_NAMESPACE}}}entry"
+    )
+    userAssociatedAorsEntryURI = LET.SubElement(
+        userAssociatedAorsEntry, f"{{{INFO_NAMESPACE}}}uri"
+    )
     userAssociatedAorsEntryURI.text = participantInfo.sipURI
     userRolesElement = LET.SubElement(userElement, f"{{{INFO_NAMESPACE}}}roles")
     if participantInfo.isParticipant:
-        userParticipantRoleEntry = LET.SubElement(userRolesElement, f"{{{INFO_NAMESPACE}}}entry")
+        userParticipantRoleEntry = LET.SubElement(
+            userRolesElement, f"{{{INFO_NAMESPACE}}}entry"
+        )
         userParticipantRoleEntry.text = "participant"
     if participantInfo.isOrganizer:
-        userParticipantRoleEntry = LET.SubElement(userRolesElement, f"{{{INFO_NAMESPACE}}}entry")
+        userParticipantRoleEntry = LET.SubElement(
+            userRolesElement, f"{{{INFO_NAMESPACE}}}entry"
+        )
         userParticipantRoleEntry.text = "organizer"
 
     return userElement
@@ -84,14 +94,20 @@ def XMLToUserInfo(xml: LET._Element) -> UserInfo:
 
     userEntity = getXMLNotNullAttribute(xml, "entity")
     userRolesElement = xml.find(f"{{{INFO_NAMESPACE}}}roles")
-    userRolesEntry = userRolesElement.findall(f"{{{INFO_NAMESPACE}}}entry") if userRolesElement is not None else []
+    userRolesEntry = (
+        userRolesElement.findall(f"{{{INFO_NAMESPACE}}}entry")
+        if userRolesElement is not None
+        else []
+    )
     userIsParticipant = False
     userIsOrganizer = False
     userRoles: list[str] = []
     for entry in userRolesEntry:
         if entry.text is None:
             logger.warning(f"user {userEntity} has an empty entry role")
-            raise HTTPException(detail=f"user {userEntity} has an empty entry role", status_code=400)
+            raise HTTPException(
+                detail=f"user {userEntity} has an empty entry role", status_code=400
+            )
         userRoles.append(entry.text)
     if "participant" in userRoles:
         userIsParticipant = True
@@ -99,7 +115,7 @@ def XMLToUserInfo(xml: LET._Element) -> UserInfo:
         userIsOrganizer = True
     participantInfo = UserInfo(
         id=userEntity,
-        sipURI = None,
+        sipURI=None,
         role=ParticipantRole.ParticipantRoleUnknown,
         isParticipant=userIsParticipant,
         isOrganizer=userIsOrganizer,
@@ -126,7 +142,9 @@ def participantsInfoToXML(participantsInfo: list[UserInfo]) -> LET._Element:
     logger.debug("Convert a list of Participant Info object to an XML Element")
 
     usersElement = LET.Element(f"{{{INFO_NAMESPACE}}}users")
-    allowedUsersListElement = LET.SubElement(usersElement, f"{{{XCON_NAMESPACE}}}allowed-users-list")
+    allowedUsersListElement = LET.SubElement(
+        usersElement, f"{{{XCON_NAMESPACE}}}allowed-users-list"
+    )
     for user in participantsInfo:
         if user.isParticipant:
             # Create the target in allowed-users-list
@@ -154,11 +172,18 @@ def XMLToUsersInfo(xml: LET._Element) -> list[UserInfo]:
     Return: A list of UserInfo object
     """
     # Find allowed participant list
-    confAllowedUsersListElement = findUniqueXMLNotNullElement(xml, f"{{{XCON_NAMESPACE}}}allowed-users-list")
-    confAllowedUsersListTargetElements = confAllowedUsersListElement.findall(f"{{{XCON_NAMESPACE}}}target")
+    confAllowedUsersListElement = findUniqueXMLNotNullElement(
+        xml, f"{{{XCON_NAMESPACE}}}allowed-users-list"
+    )
+    confAllowedUsersListTargetElements = confAllowedUsersListElement.findall(
+        f"{{{XCON_NAMESPACE}}}target"
+    )
     if len(confAllowedUsersListTargetElements) == 0:
         logger.warning("Could not find at least one allowed-user in the conference")
-        raise HTTPException(detail="Could not find at least one allowed-user in the conference", status_code=400)
+        raise HTTPException(
+            detail="Could not find at least one allowed-user in the conference",
+            status_code=400,
+        )
     participantsInfoDict: dict[str, UserInfo] = {}
     # Generate the list of participant
     userElements = xml.findall("user")
@@ -171,11 +196,16 @@ def XMLToUsersInfo(xml: LET._Element) -> list[UserInfo]:
         targetID = (
             fieldsUtils.createXCONUserIDFromSIPUserURI(targetURI)
             if targetURI.find("sip:") == 0
-            else targetURI if targetURI.find("xcon-userid:") == 0 else None
+            else targetURI
+            if targetURI.find("xcon-userid:") == 0
+            else None
         )
         if targetID is None:
             logger.warning(f"User URI '{targetURI}' is not sip or xcon-userid")
-            raise HTTPException(detail=f"User URI '{targetURI}' is not sip or xcon-userid", status_code=400)
+            raise HTTPException(
+                detail=f"User URI '{targetURI}' is not sip or xcon-userid",
+                status_code=400,
+            )
         actualUserInfo = participantsInfoDict.get(targetID)
         if actualUserInfo:
             actualUserInfo.role = ParticipantRole.ParticipantRoleSpeaker
@@ -195,7 +225,9 @@ def XMLToUsersInfo(xml: LET._Element) -> list[UserInfo]:
 # -------------------------------------
 # ---     XML <-> ConferenceInfo    ---
 # -------------------------------------
-def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperation) -> LET._Element:
+def conferenceInfoToXML(
+    conferenceInfo: ConferenceInfo, operation: CCMPOperation
+) -> LET._Element:
     """
     Convert and return a XML following the CCMP representation from a conferenceInfo element
 
@@ -211,73 +243,114 @@ def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperatio
     # --- Create confInfo XML element
     returnElement: LET._Element = LET.Element("confInfo")
 
-    conferenceDescriptionElement = LET.SubElement(returnElement, f"{{{INFO_NAMESPACE}}}conference-description")
+    conferenceDescriptionElement = LET.SubElement(
+        returnElement, f"{{{INFO_NAMESPACE}}}conference-description"
+    )
 
     # --- Set conference ID
     if conferenceInfo.confId is None:
         logger.warning("Could not create a confInfo xml element without an uri")
-        raise HTTPException(detail="Could not create a confInfo xml element without an uri", status_code=500)
+        raise HTTPException(
+            detail="Could not create a confInfo xml element without an uri",
+            status_code=500,
+        )
     returnElement.set("entity", conferenceInfo.confId)
 
     # --- Set subject
-    conferenceSubjectElement = LET.SubElement(conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}subject")
+    conferenceSubjectElement = LET.SubElement(
+        conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}subject"
+    )
     conferenceSubjectElement.text = conferenceInfo.subject
 
     # --- Set conference URI
     if conferenceInfo.uri is not None:
-        confURIsElement = LET.SubElement(conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}conf-uris")
-        confURIEntryElement = LET.SubElement(confURIsElement, f"{{{INFO_NAMESPACE}}}entry")
+        confURIsElement = LET.SubElement(
+            conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}conf-uris"
+        )
+        confURIEntryElement = LET.SubElement(
+            confURIsElement, f"{{{INFO_NAMESPACE}}}entry"
+        )
         confURIElement = LET.SubElement(confURIEntryElement, f"{{{INFO_NAMESPACE}}}uri")
         confURIElement.text = conferenceInfo.uri
 
     # --- Set available media
-    availableMediaElement = LET.SubElement(conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}available-media")
+    availableMediaElement = LET.SubElement(
+        conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}available-media"
+    )
     # Audio
-    audioAvailableMediaElement = LET.SubElement(availableMediaElement, f"{{{INFO_NAMESPACE}}}entry")
+    audioAvailableMediaElement = LET.SubElement(
+        availableMediaElement, f"{{{INFO_NAMESPACE}}}entry"
+    )
     audioAvailableMediaElement.set("label", "audio")
     audioAvailableMediaDisplayTextElement = LET.SubElement(
         audioAvailableMediaElement, f"{{{INFO_NAMESPACE}}}display-text"
     )
     audioAvailableMediaDisplayTextElement.text = "audio"
-    audioAvailableMediaTypeElement = LET.SubElement(audioAvailableMediaElement, f"{{{INFO_NAMESPACE}}}type")
+    audioAvailableMediaTypeElement = LET.SubElement(
+        audioAvailableMediaElement, f"{{{INFO_NAMESPACE}}}type"
+    )
     audioAvailableMediaTypeElement.text = "audio"
-    audioAvailableMediaStatusElement = LET.SubElement(audioAvailableMediaElement, f"{{{INFO_NAMESPACE}}}status")
+    audioAvailableMediaStatusElement = LET.SubElement(
+        audioAvailableMediaElement, f"{{{INFO_NAMESPACE}}}status"
+    )
     audioAvailableMediaStatusElement.text = "sendrecv"
     # Video
-    videoAvailableMediaElement = LET.SubElement(availableMediaElement, f"{{{INFO_NAMESPACE}}}entry")
+    videoAvailableMediaElement = LET.SubElement(
+        availableMediaElement, f"{{{INFO_NAMESPACE}}}entry"
+    )
     videoAvailableMediaElement.set("label", "video")
     videoAvailableMediaDisplayTextElement = LET.SubElement(
         videoAvailableMediaElement, f"{{{INFO_NAMESPACE}}}display-text"
     )
     videoAvailableMediaDisplayTextElement.text = "video"
-    videoAvailableMediaTypeElement = LET.SubElement(videoAvailableMediaElement, f"{{{INFO_NAMESPACE}}}type")
+    videoAvailableMediaTypeElement = LET.SubElement(
+        videoAvailableMediaElement, f"{{{INFO_NAMESPACE}}}type"
+    )
     videoAvailableMediaTypeElement.text = "video"
-    videoAvailableMediaStatusElement = LET.SubElement(videoAvailableMediaElement, f"{{{INFO_NAMESPACE}}}status")
+    videoAvailableMediaStatusElement = LET.SubElement(
+        videoAvailableMediaElement, f"{{{INFO_NAMESPACE}}}status"
+    )
     videoAvailableMediaStatusElement.text = "sendrecv"
     audioAvailableMediaStatusElement.text = "sendrecv"
     # Chat
-    chatAvailableMediaElement = LET.SubElement(availableMediaElement, f"{{{INFO_NAMESPACE}}}entry")
+    chatAvailableMediaElement = LET.SubElement(
+        availableMediaElement, f"{{{INFO_NAMESPACE}}}entry"
+    )
     chatAvailableMediaElement.set("label", "chat")
     chatAvailableMediaDisplayTextElement = LET.SubElement(
         chatAvailableMediaElement, f"{{{INFO_NAMESPACE}}}display-text"
     )
     chatAvailableMediaDisplayTextElement.text = "text"
-    chatAvailableMediaTypeElement = LET.SubElement(chatAvailableMediaElement, f"{{{INFO_NAMESPACE}}}type")
+    chatAvailableMediaTypeElement = LET.SubElement(
+        chatAvailableMediaElement, f"{{{INFO_NAMESPACE}}}type"
+    )
     chatAvailableMediaTypeElement.text = "text"
-    chatAvailableMediaStatusElement = LET.SubElement(chatAvailableMediaElement, f"{{{INFO_NAMESPACE}}}status")
+    chatAvailableMediaStatusElement = LET.SubElement(
+        chatAvailableMediaElement, f"{{{INFO_NAMESPACE}}}status"
+    )
     chatAvailableMediaStatusElement.text = "inactive"
 
     # -- Set description
-    conferenceFreeTextElement = LET.SubElement(conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}free-text")
+    conferenceFreeTextElement = LET.SubElement(
+        conferenceDescriptionElement, f"{{{INFO_NAMESPACE}}}free-text"
+    )
     conferenceFreeTextElement.text = conferenceInfo.description
 
     # --- Set the conference time and duration
     if conferenceInfo.conferenceTime is None:
-        logger.warning("Could not create a confInfo xml element without a conferenceTime")
-        raise HTTPException(detail="Could not create a confInfo xml element without a conferenceTime", status_code=500)
+        logger.warning(
+            "Could not create a confInfo xml element without a conferenceTime"
+        )
+        raise HTTPException(
+            detail="Could not create a confInfo xml element without a conferenceTime",
+            status_code=500,
+        )
     if conferenceInfo.duration is None:
         logger.warning("Could not create a confInfo xml element without a duration")
-        raise HTTPException(detail="Could not create a confInfo xml element without a duration", status_code=500)
+        raise HTTPException(
+            detail="Could not create a confInfo xml element without a duration",
+            status_code=500,
+        )
     calendar = icalendar.Calendar()
     calendar.add("version", "2.0")
     calendar.add("method", operation.upper())
@@ -285,18 +358,30 @@ def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperatio
     event = icalendar.Event()
     if conferenceInfo.icsUID:
         event.add("uid", conferenceInfo.icsUID)
-    event.add("dtstart", datetime.datetime.fromtimestamp(conferenceInfo.conferenceTime, datetime.timezone.utc))
+    event.add(
+        "dtstart",
+        datetime.datetime.fromtimestamp(
+            conferenceInfo.conferenceTime, datetime.timezone.utc
+        ),
+    )
     event.add(
         "dtend",
         datetime.datetime.fromtimestamp(
-            conferenceInfo.conferenceTime + conferenceInfo.duration * 60, datetime.timezone.utc
+            conferenceInfo.conferenceTime + conferenceInfo.duration * 60,
+            datetime.timezone.utc,
         ),
     )
     event.add("dtstamp", datetime.datetime.now())
     calendar.add_component(event)
-    conferenceTimeElement = LET.SubElement(conferenceDescriptionElement, f"{{{XCON_NAMESPACE}}}conference-time")
-    conferenceTimeEntryElement = LET.SubElement(conferenceTimeElement, f"{{{XCON_NAMESPACE}}}entry")
-    conferenceTimeEntryBaseElement = LET.SubElement(conferenceTimeEntryElement, f"{{{XCON_NAMESPACE}}}base")
+    conferenceTimeElement = LET.SubElement(
+        conferenceDescriptionElement, f"{{{XCON_NAMESPACE}}}conference-time"
+    )
+    conferenceTimeEntryElement = LET.SubElement(
+        conferenceTimeElement, f"{{{XCON_NAMESPACE}}}entry"
+    )
+    conferenceTimeEntryBaseElement = LET.SubElement(
+        conferenceTimeEntryElement, f"{{{XCON_NAMESPACE}}}base"
+    )
     conferenceTimeEntryBaseElement.text = calendar.to_ical().decode(encoding="utf-8")
 
     # --- Set the users
@@ -305,7 +390,7 @@ def conferenceInfoToXML(conferenceInfo: ConferenceInfo, operation : CCMPOperatio
     return returnElement
 
 
-def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
+def XMLToConferenceInfo(confInfo: LET._Element) -> ConferenceInfo:
     """
     Convert and return a ConferenceInfo using the information in a XML following the CCMP representation
     Raise a HTTPException if the conversion has failed
@@ -329,45 +414,68 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
     duration: Union[int, None] = None
     # localAccount: object
     users: list[UserInfo] = []
-    icsUID : Union[str, None] = None
+    icsUID: Union[str, None] = None
 
     try:
         # --- Get conference ID
         xconObjId = getXMLNotNullAttribute(confInfo, "entity")
         confId = xconObjId
 
-        confDescriptionInformation = confInfo.find(f"{{{INFO_NAMESPACE}}}conference-description")
+        confDescriptionInformation = confInfo.find(
+            f"{{{INFO_NAMESPACE}}}conference-description"
+        )
 
         if confDescriptionInformation is not None:
-
             # --- Get conference subject
-            subjectElement = confDescriptionInformation.find(f"{{{INFO_NAMESPACE}}}subject")
-            subject = None if subjectElement is None else subjectElement.text if subjectElement.text is not None else ""
+            subjectElement = confDescriptionInformation.find(
+                f"{{{INFO_NAMESPACE}}}subject"
+            )
+            subject = (
+                None
+                if subjectElement is None
+                else subjectElement.text
+                if subjectElement.text is not None
+                else ""
+            )
 
             # --- Get conference description
-            freeTextElement = confDescriptionInformation.find(f"{{{INFO_NAMESPACE}}}free-text")
+            freeTextElement = confDescriptionInformation.find(
+                f"{{{INFO_NAMESPACE}}}free-text"
+            )
             description = (
-                None if freeTextElement is None else freeTextElement.text if freeTextElement.text is not None else ""
+                None
+                if freeTextElement is None
+                else freeTextElement.text
+                if freeTextElement.text is not None
+                else ""
             )
 
             # --- Get conference URI
-            urisElement = confDescriptionInformation.find(f"{{{INFO_NAMESPACE}}}conf-uris")
+            urisElement = confDescriptionInformation.find(
+                f"{{{INFO_NAMESPACE}}}conf-uris"
+            )
             logger.info("toto")
             logger.info(urisElement)
             if urisElement is not None:
                 uriEntryElements = urisElement.findall(f"{{{INFO_NAMESPACE}}}entry")
                 logger.info(uriEntryElements)
                 if len(uriEntryElements) > 1:
-                    logger.warning(f"conf-uris should have maximum one entry, {len(uriEntryElements)} entry find")
+                    logger.warning(
+                        f"conf-uris should have maximum one entry, {len(uriEntryElements)} entry find"
+                    )
                     raise HTTPException(
                         detail=f"conf-uris should have maximum one entry, {len(uriEntryElements)} entry find",
                         status_code=400,
                     )
                 logger.info(uriEntryElements)
                 if len(uriEntryElements) == 1:
-                    conferenceURIElement = findUniqueXMLNotNullElement(uriEntryElements[0], f"{{{INFO_NAMESPACE}}}uri")
+                    conferenceURIElement = findUniqueXMLNotNullElement(
+                        uriEntryElements[0], f"{{{INFO_NAMESPACE}}}uri"
+                    )
                     if conferenceURIElement.text is None:
-                        logger.warning("Could not find text in uri entry, uri is expected")
+                        logger.warning(
+                            "Could not find text in uri entry, uri is expected"
+                        )
                         raise HTTPException(
                             detail="Could not find text in uri entry, uri is expected",
                             status_code=400,
@@ -377,10 +485,16 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
                     uri = conferenceURIElement.text
 
             # --- Get conference start time, duration and ICS UID
-            conferenceTimeElement = confDescriptionInformation.find(f"{{{XCON_NAMESPACE}}}conference-time")
+            conferenceTimeElement = confDescriptionInformation.find(
+                f"{{{XCON_NAMESPACE}}}conference-time"
+            )
             if conferenceTimeElement is not None:
-                conferenceTimeEntryElements = conferenceTimeElement.findall(f"{{{XCON_NAMESPACE}}}entry")
-                if len(conferenceTimeEntryElements) != 1:  # Conference time should have only one entry
+                conferenceTimeEntryElements = conferenceTimeElement.findall(
+                    f"{{{XCON_NAMESPACE}}}entry"
+                )
+                if (
+                    len(conferenceTimeEntryElements) != 1
+                ):  # Conference time should have only one entry
                     logger.warning(
                         f"conference-time should have only one entry, {len(conferenceTimeEntryElements)} entry find"
                     )
@@ -392,7 +506,9 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
                     conferenceTimeEntryElements[0], f"{{{XCON_NAMESPACE}}}base"
                 )
                 if conferenceTimeEntryBaseElement.text is None:
-                    logger.warning("Could not find text in base entry, icalendar text element is required")
+                    logger.warning(
+                        "Could not find text in base entry, icalendar text element is required"
+                    )
                     raise HTTPException(
                         detail="Could not find text in base entry, icalendar text element is required",
                         status_code=400,
@@ -401,22 +517,31 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
                 # Convert founded text to icalendar element
                 conferenceTimeICalendar = conferenceTimeEntryBaseElement.text
                 try:
-                    calendarInstance = icalendar.Calendar.from_ical(conferenceTimeICalendar)
+                    calendarInstance = icalendar.Calendar.from_ical(
+                        conferenceTimeICalendar
+                    )
                 except Exception as e:
-                    logger.warning(f"entry for datetime could not be converted to an icalendar element: {e}")
+                    logger.warning(
+                        f"entry for datetime could not be converted to an icalendar element: {e}"
+                    )
                     raise HTTPException(
-                        detail="entry for datetime could not be converted to an icalendar element", status_code=400
+                        detail="entry for datetime could not be converted to an icalendar element",
+                        status_code=400,
                     ) from e
                 if not isinstance(calendarInstance, icalendar.Calendar):
-                    logger.warning("entry for datetime could not be converted to an icalendar element")
+                    logger.warning(
+                        "entry for datetime could not be converted to an icalendar element"
+                    )
                     raise HTTPException(
-                        detail="entry for datetime could not be converted to an icalendar element", status_code=400
+                        detail="entry for datetime could not be converted to an icalendar element",
+                        status_code=400,
                     )
                 if calendarInstance.is_empty():
                     logger.warning("founded icalendar element is empty")
-                    raise HTTPException(detail="founded icalendar element is empty", status_code=400)
+                    raise HTTPException(
+                        detail="founded icalendar element is empty", status_code=400
+                    )
                 try:
-
                     # Read calendar to find values
                     startDate: Union[float, None] = None
                     endDate: Union[float, None] = None
@@ -424,7 +549,9 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
                     for component in calendarInstance.walk():
                         if component.name == "VEVENT":
                             try:
-                                startDate = datetime.datetime.timestamp(component.decoded("dtstart"))
+                                startDate = datetime.datetime.timestamp(
+                                    component.decoded("dtstart")
+                                )
                             except Exception:
                                 pass
                             try:
@@ -432,7 +559,9 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
                             except Exception:
                                 pass
                             try:
-                                endDate = datetime.datetime.timestamp(component.decoded("dtend"))
+                                endDate = datetime.datetime.timestamp(
+                                    component.decoded("dtend")
+                                )
                             except Exception:
                                 pass
                             try:
@@ -441,17 +570,30 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
                                 pass
                     if startDate is None:
                         logger.warning("Could not find start date in icalendar element")
-                        raise HTTPException(detail="Could not find start date in icalendar element", status_code=400)
-                    if endDate is None and delta is None:
-                        logger.warning("Could not find end date or duration in icalendar element")
                         raise HTTPException(
-                            detail="Could not find start date or duration in icalendar element", status_code=400
+                            detail="Could not find start date in icalendar element",
+                            status_code=400,
+                        )
+                    if endDate is None and delta is None:
+                        logger.warning(
+                            "Could not find end date or duration in icalendar element"
+                        )
+                        raise HTTPException(
+                            detail="Could not find start date or duration in icalendar element",
+                            status_code=400,
                         )
                     conferenceTime = int(startDate)
-                    duration = int(delta.total_seconds() / 60) if endDate is None else int((endDate - startDate) / 60)
+                    duration = (
+                        int(delta.total_seconds() / 60)
+                        if endDate is None
+                        else int((endDate - startDate) / 60)
+                    )
                 except Exception as e:
                     logger.warning("Could not read properly the icalendar content")
-                    raise HTTPException(detail="Could not read properly the icalendar content", status_code=400) from e
+                    raise HTTPException(
+                        detail="Could not read properly the icalendar content",
+                        status_code=400,
+                    ) from e
 
         # --- Get conference participants
         confUsersInformation = confInfo.find(f"{{{INFO_NAMESPACE}}}users")
@@ -476,7 +618,7 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
         duration=duration,
         # localAccount=localAccount,
         users=users,
-        icsUID=icsUID
+        icsUID=icsUID,
     )
     logger.debug(f"Extract the following Conference Info : {conferenceInfo}")
 
@@ -488,7 +630,9 @@ def XMLToConferenceInfo(confInfo: LET._Element)-> ConferenceInfo:
 # -------------------------------------
 
 
-def getConferenceListSearchFiltersFromXML(xml: LET._Element) -> ConferenceListSearchFilters:
+def getConferenceListSearchFiltersFromXML(
+    xml: LET._Element,
+) -> ConferenceListSearchFilters:
     """
     Convert and return a ConferenceListSearch using the information in a XML following the CCMP representation
     Raise a HTTPException if the conversion has failed
@@ -510,23 +654,33 @@ def getConferenceListSearchFiltersFromXML(xml: LET._Element) -> ConferenceListSe
         xpathFiltersElements = xml.findall("xpathFilter")
         if len(xpathFiltersElements) > 1:
             logger.warning("Find more that one xpathFilter")
-            raise HTTPException(detail="Find more that one xpathFilter", status_code=400)
+            raise HTTPException(
+                detail="Find more that one xpathFilter", status_code=400
+            )
         if len(xpathFiltersElements) == 1:
             xpathFilter = xpathFiltersElements[0].text
             if xpathFilter is not None:
-                conferenceListSearch = fieldsUtils.getConferenceFiltersFromXpathFilter(xpathFilter)
+                conferenceListSearch = fieldsUtils.getConferenceFiltersFromXpathFilter(
+                    xpathFilter
+                )
     except Exception as e:
         raise e
     if conferenceListSearch is None:
-        conferenceListSearch = ConferenceListSearchFilters(searchTitle=searchTitle, searchUserId=searchUserId)
-    logger.debug(f"Extract the following Conference List Search: {conferenceListSearch}")
+        conferenceListSearch = ConferenceListSearchFilters(
+            searchTitle=searchTitle, searchUserId=searchUserId
+        )
+    logger.debug(
+        f"Extract the following Conference List Search: {conferenceListSearch}"
+    )
     return conferenceListSearch
 
 
 # -------------------------------------
 # --- ConferenceInfoSummaryList -> XML ---
 # -------------------------------------
-def conferenceListToXML(conferenceInfoSummaryList: list[ConferenceInfoSummary]) -> LET._Element:
+def conferenceListToXML(
+    conferenceInfoSummaryList: list[ConferenceInfoSummary],
+) -> LET._Element:
     """
     Convert and return a XML following the CCMP representation from a list of conferenceInfoSummary elements
 
@@ -543,7 +697,9 @@ def conferenceListToXML(conferenceInfoSummaryList: list[ConferenceInfoSummary]) 
 
     for summary in conferenceInfoSummaryList:
         # --- Create entry XML element
-        entryElement: LET._Element = LET.SubElement(returnElement, f"{{{INFO_NAMESPACE}}}entry")
+        entryElement: LET._Element = LET.SubElement(
+            returnElement, f"{{{INFO_NAMESPACE}}}entry"
+        )
 
         # --- Set conference ID
         uriElement = LET.SubElement(entryElement, f"{{{INFO_NAMESPACE}}}uri")
@@ -582,18 +738,26 @@ def getCCMPRequestFromXML(xml: LET._Element) -> CCMPRequest:
         # --- Get the conference user ID
         confUserIdElement = ccmpRequest.find("confUserID")
         confUserId = (
-            confUserIdElement.text if (confUserIdElement is not None and confUserIdElement.text is not None) else None
+            confUserIdElement.text
+            if (confUserIdElement is not None and confUserIdElement.text is not None)
+            else None
         )
 
         # --- Get the conference object ID
         confObjIdElement = ccmpRequest.find("confObjID")
         confObjId = (
-            confObjIdElement.text if (confObjIdElement is not None and confObjIdElement.text is not None) else None
+            confObjIdElement.text
+            if (confObjIdElement is not None and confObjIdElement.text is not None)
+            else None
         )
 
         # --- Get the operation
         operationElement = ccmpRequest.find("operation")
-        potentialOperation = operationElement.text if operationElement is not None and operationElement.text else None
+        potentialOperation = (
+            operationElement.text
+            if operationElement is not None and operationElement.text
+            else None
+        )
 
         if potentialOperation is not None and potentialOperation not in [
             member.value for member in CCMPOperation
@@ -601,30 +765,47 @@ def getCCMPRequestFromXML(xml: LET._Element) -> CCMPRequest:
             logger.warning("Operation is not correct")
             raise HTTPException(detail="Operation is not correct", status_code=400)
 
-        operation = None if potentialOperation is None else CCMPOperation(potentialOperation)
+        operation = (
+            None if potentialOperation is None else CCMPOperation(potentialOperation)
+        )
 
         # --- Get the subject
         subject = ccmpRequest.find("subject")
 
         # --- Get the conference password
         conferencePasswordElement = ccmpRequest.find("conference-password")
-        conferencePassword = conferencePasswordElement.text if conferencePasswordElement is not None else None
+        conferencePassword = (
+            conferencePasswordElement.text
+            if conferencePasswordElement is not None
+            else None
+        )
 
         # --- Get the request
         # Find request
         requestsTuple: list[tuple[CCMPRequestType, LET._Element]] = []
         for requestType in CCMPRequestType:
-            requestElement = ccmpRequest.find(f"{{{CCMP_NAMESPACE}}}{requestType.value}")
+            requestElement = ccmpRequest.find(
+                f"{{{CCMP_NAMESPACE}}}{requestType.value}"
+            )
             if requestElement is not None:
                 requestsTuple.append((requestType, requestElement))
         if len(requestsTuple) > 1:  # A CCMP Request should have maximum one request
-            logger.warning("Could not find a unique ccmp request element in the xml body")
-            raise HTTPException(detail="Could not find a unique ccmp request element in the xml body", status_code=400)
+            logger.warning(
+                "Could not find a unique ccmp request element in the xml body"
+            )
+            raise HTTPException(
+                detail="Could not find a unique ccmp request element in the xml body",
+                status_code=400,
+            )
 
-        requestTypeString = getXMLNotNullAttribute(ccmpRequest, f"{{{XSI_NAMESPACE}}}type").split(":")[1]
+        requestTypeString = getXMLNotNullAttribute(
+            ccmpRequest, f"{{{XSI_NAMESPACE}}}type"
+        ).split(":")[1]
         if requestTypeString not in CCMPRequestTypeAttribute.values():
             logger.warning("Could not resolve the xsi:type request")
-            raise HTTPException(detail="Could not resolve the xsi:type request", status_code=400)
+            raise HTTPException(
+                detail="Could not resolve the xsi:type request", status_code=400
+            )
         typeOfRequest = CCMPRequestTypeAttribute.getReverse(requestTypeString)
         if len(requestsTuple) == 1:
             if requestsTuple[0][0] != typeOfRequest:
@@ -658,7 +839,8 @@ def getCCMPRequestFromXML(xml: LET._Element) -> CCMPRequest:
 # ---      Body -> CCMPRequest      ---
 # -------------------------------------
 
-async def get_ccmp_request_from_request (request : Request) -> CCMPRequest:
+
+async def get_ccmp_request_from_request(request: Request) -> CCMPRequest:
     try:
         # --- Get body content
         body = await request.body()
@@ -668,16 +850,21 @@ async def get_ccmp_request_from_request (request : Request) -> CCMPRequest:
         try:
             ccmpRequestXML = LET.fromstring(body)
         except Exception as e:
-            logger.warning(f"The request body could not be converted to an lxml.etree element, {e}")
+            logger.warning(
+                f"The request body could not be converted to an lxml.etree element, {e}"
+            )
             raise HTTPCCMPException(
-                detail="Could not convert request body to a valid xml element", status_code=422
+                detail="Could not convert request body to a valid xml element",
+                status_code=422,
             ) from e
 
         # --- Check request with XSD Schema
         xmlChecker = XMLChecker()
         checkXMLRequest = xmlChecker.check_xml_etree(ccmpRequestXML)
         if not checkXMLRequest[0]:
-            logger.warning(f"XML does not satisfy the the XSD schema. Errors : {checkXMLRequest[1]}")
+            logger.warning(
+                f"XML does not satisfy the the XSD schema. Errors : {checkXMLRequest[1]}"
+            )
             raise HTTPCCMPException(
                 detail=f"XML in the body request is not a validate CCMP (cf RFC6503):\n {checkXMLRequest[1]}",
                 status_code=400,
@@ -722,20 +909,28 @@ def getXMLFromCCMPResponse(ccmpResponse: CCMPResponse) -> LET._Element:
         f"{{{CCMP_NAMESPACE}}}ccmpResponse",
         nsmap={"ccmp": CCMP_NAMESPACE, "info": INFO_NAMESPACE, "xcon": XCON_NAMESPACE},
     )
-    ccmpResponseElement = LET.SubElement(res, "ccmpResponse", nsmap={"xsi": XSI_NAMESPACE})
+    ccmpResponseElement = LET.SubElement(
+        res, "ccmpResponse", nsmap={"xsi": XSI_NAMESPACE}
+    )
     if ccmpResponse.typeOfRequest is not None:
-        responseTypeAttribute = CCMPResponseTypeAttribute.get(ccmpResponse.typeOfRequest)
+        responseTypeAttribute = CCMPResponseTypeAttribute.get(
+            ccmpResponse.typeOfRequest
+        )
         if responseTypeAttribute is not None:
             ccmpResponseElement.set(f"{{{XSI_NAMESPACE}}}type", responseTypeAttribute)
 
     # --- Conf user ID
     if ccmpResponse.confUserID:
         confUserIDElement = LET.SubElement(ccmpResponseElement, "confUserID")
-        confUserIDElement.text = ccmpResponse.confUserID if ccmpResponse.confUserID else None
+        confUserIDElement.text = (
+            ccmpResponse.confUserID if ccmpResponse.confUserID else None
+        )
     # --- Conf object ID
     if ccmpResponse.confObjID is not None:
         confObjIDElement = LET.SubElement(ccmpResponseElement, "confObjID")
-        confObjIDElement.text = ccmpResponse.confObjID if ccmpResponse.confObjID else None
+        confObjIDElement.text = (
+            ccmpResponse.confObjID if ccmpResponse.confObjID else None
+        )
     # --- Operation
     if ccmpResponse.operation is not None:
         operationElement = LET.SubElement(ccmpResponseElement, "operation")
@@ -779,11 +974,16 @@ def getXMLNotNullAttribute(element: LET._Element, attributeName: str) -> str:
     """
     attribute = element.get(attributeName)
     if not attribute:
-        raise HTTPException(detail=f"Could not find '{attributeName}' attribute in '{element.tag}'", status_code=400)
+        raise HTTPException(
+            detail=f"Could not find '{attributeName}' attribute in '{element.tag}'",
+            status_code=400,
+        )
     return attribute
 
 
-def findUniqueXMLNotNullElement(parentElement: LET._Element, elementName: str) -> LET._Element:
+def findUniqueXMLNotNullElement(
+    parentElement: LET._Element, elementName: str
+) -> LET._Element:
     """
     Find the first XML element child of an XML element specified by its name
     Raise a HTTPException if the child is not find
@@ -796,11 +996,19 @@ def findUniqueXMLNotNullElement(parentElement: LET._Element, elementName: str) -
     """
     element = parentElement.findall(elementName)
     if len(element) == 0:
-        logger.warning(f"Could not find '{elementName}' element in '{parentElement.tag}'")
-        raise HTTPException(detail=f"Could not find '{elementName}' element in '{parentElement.tag}'", status_code=400)
-    elif len(element) > 1:
-        logger.warning(f"Could not find a unique '{elementName}' element in '{parentElement.tag}'")
+        logger.warning(
+            f"Could not find '{elementName}' element in '{parentElement.tag}'"
+        )
         raise HTTPException(
-            detail=f"Could not find a unique '{elementName}' element in '{parentElement.tag}'", status_code=400
+            detail=f"Could not find '{elementName}' element in '{parentElement.tag}'",
+            status_code=400,
+        )
+    elif len(element) > 1:
+        logger.warning(
+            f"Could not find a unique '{elementName}' element in '{parentElement.tag}'"
+        )
+        raise HTTPException(
+            detail=f"Could not find a unique '{elementName}' element in '{parentElement.tag}'",
+            status_code=400,
         )
     return element[0]

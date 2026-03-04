@@ -26,5 +26,7 @@ def test_JSON_delete_conference_user(app_without_auth):
     with TestClient(app_without_auth) as client:
         confID = "xcon:QblPX2X-vx5eTKBULcCfZgpnKv1mQIk33vcvoJ-xmGzC_73bFB2Aun1UvRhFW4as@sip.linphone.org"
         userID = "xcon-userid:test_ccmp_bob@sip.linphone.org"
-        response = client.delete(f"/json/conf/{confID}/user/{userID}", headers=VALID_HEADER)
+        response = client.delete(
+            f"/json/conf/{confID}/user/{userID}", headers=VALID_HEADER
+        )
         assert response.status_code == 200

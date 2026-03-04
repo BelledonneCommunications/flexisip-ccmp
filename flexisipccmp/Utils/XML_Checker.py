@@ -16,7 +16,7 @@ class XMLChecker(object):
     _instance = None
     _ccmpValidator: LET.XMLSchema
     _lock: Lock = Lock()
-    
+
     XSD_XCON_CCMP_PATH = "xml_schema/xcon-ccmp.xsd"
 
     def __new__(cls):
@@ -26,9 +26,14 @@ class XMLChecker(object):
                 cls._instance = super(XMLChecker, cls).__new__(cls)
                 try:
                     cls._ccmpValidator = LET.XMLSchema(file=cls.XSD_XCON_CCMP_PATH)
-                except Exception as e :
-                    logger.error(f"Could load XML Schema at path '{cls.XSD_XCON_CCMP_PATH}'")
-                    raise HTTPException(detail="Error while loading XML Schema for verification", status_code=500) from e
+                except Exception as e:
+                    logger.error(
+                        f"Could load XML Schema at path '{cls.XSD_XCON_CCMP_PATH}'"
+                    )
+                    raise HTTPException(
+                        detail="Error while loading XML Schema for verification",
+                        status_code=500,
+                    ) from e
         return cls._instance
 
     def check_xml_etree(self, xml: LET._Element) -> tuple[bool, str]:
@@ -51,8 +56,12 @@ class XMLChecker(object):
                     errorLine: str = str(error.line)
                     errorMessage: str = str(error.message)
                     strError += f"l.{errorLine}: {errorMessage}"
-                    logger.warning(f"Find error in the XML Element {xml}: {error.message}")
+                    logger.warning(
+                        f"Find error in the XML Element {xml}: {error.message}"
+                    )
             return (res, strError)
         except Exception as e:
-            logger.error("An error has been release when validating the XML with the XSD schema")
+            logger.error(
+                "An error has been release when validating the XML with the XSD schema"
+            )
             raise HTTPException(detail="Error", status_code=500) from e

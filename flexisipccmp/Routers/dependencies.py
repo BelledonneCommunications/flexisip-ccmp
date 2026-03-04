@@ -30,6 +30,7 @@ def check_ccmp_post_header(content_type: Annotated[str, Header()]):
             400, "Invalid header : 'Content-type' must be 'application/ccmp+xml'"
         )
 
+
 async def get_request_url(request: Request) -> str:
     """Get the request URL
 
@@ -53,6 +54,7 @@ async def get_request_method(request: Request) -> str:
     """
     return request.method
 
+
 async def get_request_xcon_userid(
     request: Request, content_type: Annotated[str, Header()]
 ) -> str:
@@ -68,7 +70,7 @@ async def get_request_xcon_userid(
         HTTPException: If could not find information
 
     Returns:
-        str: The xcon user id 
+        str: The xcon user id
     """
     try:
         xcon_user_id = None
@@ -89,7 +91,10 @@ async def get_request_xcon_userid(
             detail="confUserID could not be None or invalid", status_code=400
         ) from exc
 
-async def get_request_username(xcon_userid: str = Depends(get_request_xcon_userid)) -> str:
+
+async def get_request_username(
+    xcon_userid: str = Depends(get_request_xcon_userid),
+) -> str:
     """Get the username of the user id from a request.
     Find it in header if content-type is application/json
     Find it in body iff content-type is application/ccmp+xml
@@ -107,10 +112,14 @@ async def get_request_username(xcon_userid: str = Depends(get_request_xcon_useri
         return unquote(fieldsUtils.getUsernameFromXCONUserID(xcon_userid))
     except Exception as exc:
         raise HTTPException(
-            detail="Could not retrieve username of this request from userid", status_code=400
+            detail="Could not retrieve username of this request from userid",
+            status_code=400,
         ) from exc
 
-async def get_request_domain(xcon_userid: str = Depends(get_request_xcon_userid)) -> str:
+
+async def get_request_domain(
+    xcon_userid: str = Depends(get_request_xcon_userid),
+) -> str:
     """Get the domain of the user id from a request.
     Find it in header if content-type is application/json
     Find it in body iff content-type is application/ccmp+xml
@@ -127,7 +136,6 @@ async def get_request_domain(xcon_userid: str = Depends(get_request_xcon_userid)
         return fieldsUtils.getDomainFromXCONUserID(xcon_userid)
     except Exception as exc:
         raise HTTPException(
-            detail="Could not retrieve domain of this request from userid", status_code=400
+            detail="Could not retrieve domain of this request from userid",
+            status_code=400,
         ) from exc
-
-    

@@ -25,8 +25,11 @@ class SDKManager:
     def __init__(self):
         logger.info("Initialize a new SDKManager")
         self._factory = linphone.Factory.get()
-        if config.conferenceServer.use_local_conference_database and config.conferenceServer.local_database_path:
-            self._factory.set_data_dir( config.conferenceServer.local_database_path)
+        if (
+            config.conferenceServer.use_local_conference_database
+            and config.conferenceServer.local_database_path
+        ):
+            self._factory.set_data_dir(config.conferenceServer.local_database_path)
         self._logging_service = None
         self._path = config.path
         self._started = False
@@ -37,7 +40,9 @@ class SDKManager:
 
         # Use db conference scheduler to create conference
         self._factory_config.set_int(
-            "conference_scheduling", "protocol", linphone.ConferenceSchedulerType.ConferenceSchedulerTypeDB
+            "conference_scheduling",
+            "protocol",
+            linphone.ConferenceSchedulerType.ConferenceSchedulerTypeDB,
         )
         # Use an external mysql database
         if not config.conferenceServer.use_local_conference_database:
@@ -60,7 +65,7 @@ class SDKManager:
             os.makedirs(logpath)
 
         self._factory.set_log_collection_path(logpath)
-        self._factory.enable_log_collection(1) # TODO - change when fix
+        self._factory.enable_log_collection(1)  # TODO - change when fix
 
         # Enable Core's logging service, will be used to add logs to SDK log file
         self._logging_service = linphone.LoggingService.get()
@@ -98,7 +103,9 @@ class SDKManager:
         factory = self._factory
         coreManager = SDKCoreManager(factory, self._factory_config)
         self._coreManagerDict[key] = coreManager
-        logger.info(f"New dict of core manager contains : {self._coreManagerDict.keys()}")
+        logger.info(
+            f"New dict of core manager contains : {self._coreManagerDict.keys()}"
+        )
 
     def getCoreManager(self, key: str) -> SDKCoreManager:
         """

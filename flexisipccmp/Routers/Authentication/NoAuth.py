@@ -4,8 +4,8 @@ from flexisipccmp.Routers.Authentication.AuthMethod import AuthMethod
 
 
 class NoAuth(AuthMethod):
-
     def get_auth_dependency(self):
         async def callback():
             return None
+
         return callback

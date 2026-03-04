@@ -1,10 +1,10 @@
-
 import pytest
 from flexisipccmp.main import app, auth_dependency
 
 # -----------------------------------------
 # --------------- DEPENDENCY --------------
 # -----------------------------------------
+
 
 @pytest.fixture
 def app_without_auth():

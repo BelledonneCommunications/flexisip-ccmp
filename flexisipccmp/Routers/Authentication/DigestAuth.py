@@ -29,7 +29,7 @@ NONCE_VALIDITY_SECONDS = 3600
 POSSIBLE_ALGORITHM = ["MD5", "SHA-256"]
 POSSIBLE_QOP = "auth"
 NONCE_COUNT_REGEXP = r"^[0-9a-fA-F]{8}$"
-NONCE_CHECK_INTERVAL = 600 # 10min
+NONCE_CHECK_INTERVAL = 600  # 10min
 
 
 class DigestAuth(AuthMethod):
@@ -45,7 +45,7 @@ class DigestAuth(AuthMethod):
     nonce_count_dict: dict[
         str, int
     ]  # Nonce count dict with key=nonce, value=nonce_usage
-    nonce_cleaning_task : asyncio.TimerHandle
+    nonce_cleaning_task: asyncio.TimerHandle
 
     def __init__(self):
         logger.debug("Create a new DigestAuth")
@@ -80,10 +80,16 @@ class DigestAuth(AuthMethod):
 
         # Create the cleaning nonce interval loop
         loop = asyncio.get_running_loop()
+
         def cleaning_nonce_callback():
             self.check_all_nonces_validity()
-            self.nonce_cleaning_task = loop.call_later(NONCE_CHECK_INTERVAL, cleaning_nonce_callback)
-        self.nonce_cleaning_task = loop.call_later(NONCE_CHECK_INTERVAL, cleaning_nonce_callback)
+            self.nonce_cleaning_task = loop.call_later(
+                NONCE_CHECK_INTERVAL, cleaning_nonce_callback
+            )
+
+        self.nonce_cleaning_task = loop.call_later(
+            NONCE_CHECK_INTERVAL, cleaning_nonce_callback
+        )
 
     def __del__(self):
         logger.debug("Destroy DigestAuth")
@@ -148,7 +154,7 @@ class DigestAuth(AuthMethod):
             if nonce not in self.nonce_set:
                 logger.warning("Could not find nonce '%s'")
                 return False
-            
+
             # Decode Nonce
             decoded_nonce = base64.b64decode(nonce, validate=True).decode(
                 encoding="utf-8"
@@ -252,9 +258,11 @@ class DigestAuth(AuthMethod):
         """
         logger.info("Start removing too old nonce")
         currentTimestamp = time.time()
-        
+
         too_old_nonce_count = 0
-        new_nonce_set = set() # Use a new nonce set cause can't delete element in set durring iteration
+        new_nonce_set = (
+            set()
+        )  # Use a new nonce set cause can't delete element in set durring iteration
         for nonce in self.nonce_set:
             # Decode Nonce
             decoded_nonce = base64.b64decode(nonce, validate=True).decode(
@@ -268,11 +276,11 @@ class DigestAuth(AuthMethod):
             if timestamp < currentTimestamp - NONCE_VALIDITY_SECONDS:
                 if nonce in self.nonce_count_dict:
                     del self.nonce_count_dict[nonce]
-                too_old_nonce_count+=1
+                too_old_nonce_count += 1
             else:
                 new_nonce_set.add(nonce)
         self.nonce_set = new_nonce_set
-        
+
         logger.info("%s nonces removed", too_old_nonce_count)
 
     def get_auth_dependency(self):

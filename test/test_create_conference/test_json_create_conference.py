@@ -26,6 +26,8 @@ PATH_JSON_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MAX_FIELDS = (
 def test_JSON_create_conference_implicit_with_all_fields(app_without_auth):
     """JSON: Create a conference with all fields"""
     with TestClient(app_without_auth) as client:
-        requestBody = get_file_content_as_json_dict(path + PATH_JSON_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MAX_FIELDS)
+        requestBody = get_file_content_as_json_dict(
+            path + PATH_JSON_REQUEST_CREATE_CONFERENCE_CLONNING_IMPLICIT_MAX_FIELDS
+        )
         response = client.put("/json/conf", headers=VALID_HEADER, json=requestBody)
         assert response.status_code == 200

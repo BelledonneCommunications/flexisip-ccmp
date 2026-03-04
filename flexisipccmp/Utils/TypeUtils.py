@@ -78,8 +78,12 @@ class TwoWayUniqueMap(Generic[T, U]):
         return self
 
     def __eq__(self, __value: object) -> bool:
-        if isinstance(__value, TwoWayUniqueMap[U, T]) and isinstance(__value._dict, dict[T, U]):
-            return self._dict.__eq__(__value._dict) and self._reverseDict.__eq__(__value._reverseDict)
+        if isinstance(__value, TwoWayUniqueMap[U, T]) and isinstance(
+            __value._dict, dict[T, U]
+        ):
+            return self._dict.__eq__(__value._dict) and self._reverseDict.__eq__(
+                __value._reverseDict
+            )
         return NotImplemented
 
     def __delitem__(self, __key: T) -> None:
