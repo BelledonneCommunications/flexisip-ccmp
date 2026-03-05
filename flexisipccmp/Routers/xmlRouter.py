@@ -6,7 +6,6 @@ from io import BytesIO
 from typing import Annotated, Callable, Sequence, Union
 from lxml import etree as LET
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, params
-from fastapi_utils.cbv import cbv
 from flexisipccmp.Routers.dependencies import check_ccmp_post_header
 from flexisipccmp.CCMPRequestManager.ccmpRequest import CCMPRequest, CCMPResponse
 from flexisipccmp.CCMPRequestManager.ccmpRequestManager import processCCMPRequest
@@ -27,7 +26,6 @@ class CCMPResponseType(Response):
     media_type = "application/ccmp+xml"
 
 
-@cbv(router)
 class XMLRouter:
     """
     A class to create an router for FastAPI. This router respond to CCMP XML request.

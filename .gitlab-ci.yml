@@ -25,5 +25,6 @@ stages:
   - build 🏗
   - test 🧪
   - coverage 📑
+  - audit 🕵️‍♂️
   - package 📦
   - deploy 🚀
