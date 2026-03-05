@@ -24,7 +24,7 @@ dependencies = [
     "mysql-connector-python>=9.4.0,<9.5.0",
     "linphone @ https://download.linphone.org/releases/linphone-python/5.4/linux-x86_64/linphone-5.4.22.post1+git.8bd7fd1ac6-cp39-cp39-linux_x86_64.whl",
 ]
-requires-python = ">= 3.9"
+requires-python = ">= 3.12"
 authors = [
     {name = "Alexandre Jörgensen", email = "alexandre.jorgensen@belledonne-communications.com"},
 ]
