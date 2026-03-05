@@ -49,9 +49,7 @@ If a request is in the dict, the request is implemented. If not, the request is 
 - key : The CCMPRequestType
 - value : The operations implemented : an array of CCMPOperation if the request need to have operations, None if no request do not need operation
 """
-IMPLEMENTED_REQUEST: Union[
-    dict[CCMPRequestType, Union[list[CCMPOperation], None]], None
-] = {
+IMPLEMENTED_REQUEST: dict[CCMPRequestType, Union[list[CCMPOperation], None]] = {
     CCMPRequestType.confRequest: [
         CCMPOperation.retrieve,
         CCMPOperation.create,
@@ -184,6 +182,13 @@ async def processCCMPRequest(
                     response=confResponse,
                     version=1,
                 )
+            else:
+                error_detail = f"Operation {ccmpRequest.operation} of {ccmpRequest.typeOfRequest} not implemented"
+                logger.warning(error_detail)
+                raise HTTPException(
+                    detail=error_detail,
+                    status_code=501,
+                )
 
         # --- confsRequest
 
@@ -305,6 +310,13 @@ async def processCCMPRequest(
                     response=userResponse,
                     version=1,
                 )
+            else:
+                error_detail = f"Operation {ccmpRequest.operation} of {ccmpRequest.typeOfRequest} not implemented"
+                logger.warning(error_detail)
+                raise HTTPException(
+                    detail=error_detail,
+                    status_code=501,
+                )
 
         # --- usersRequest
 
@@ -388,6 +400,13 @@ async def processCCMPRequest(
                     operation=ccmpRequest.operation,
                     response=usersResponse,
                     version=1,
+                )
+            else:
+                error_detail = f"Operation {ccmpRequest.operation} of {ccmpRequest.typeOfRequest} not implemented"
+                logger.warning(error_detail)
+                raise HTTPException(
+                    detail=error_detail,
+                    status_code=501,
                 )
 
         # --- optionsRequest

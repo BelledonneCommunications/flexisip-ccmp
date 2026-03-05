@@ -322,6 +322,14 @@ class SDKCoreManager:
             logger.debug("Create a conference info element")
             creationConferenceInfo = self._factory.create_conference_info()
 
+            if confInfo.confId is None:
+                error_detail = "Could not create conference with no confID"
+                logger.warning(error_detail)
+                raise HTTPException(
+                    detail=error_detail,
+                    status_code=500,
+                )
+
             # Set the information in the conference info
             logger.debug("Set the information in the conference info")
             creationConferenceInfo.date_time = confInfo.conferenceTime

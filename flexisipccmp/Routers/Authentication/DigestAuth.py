@@ -18,7 +18,7 @@ from flexisipccmp.Routers.dependencies import (
     get_request_url,
     get_request_username,
 )
-from flexisipccmp.Utils.ConfigUtils import config
+from flexisipccmp.Utils.ConfigUtils import DigestConfig, config
 from flexisipccmp.Utils.MySQLConnector import MySQLConnector
 
 logger = logging.getLogger(__name__)
@@ -46,6 +46,7 @@ class DigestAuth(AuthMethod):
         str, int
     ]  # Nonce count dict with key=nonce, value=nonce_usage
     nonce_cleaning_task: asyncio.TimerHandle
+    digestConfig: DigestConfig
 
     def __init__(self):
         logger.debug("Create a new DigestAuth")
@@ -91,6 +92,9 @@ class DigestAuth(AuthMethod):
             NONCE_CHECK_INTERVAL, cleaning_nonce_callback
         )
 
+        # Retrieve values from conf
+        self.digestConfig = config.digest
+
     def __del__(self):
         logger.debug("Destroy DigestAuth")
         self.nonce_cleaning_task.cancel()
@@ -108,9 +112,9 @@ class DigestAuth(AuthMethod):
             str: value of the www-authenticate header
         """
         challenges = []
-        for algorithm in config.digest.available_algorithms:
+        for algorithm in self.digestConfig.available_algorithms:
             challenges.append(
-                f'Digest realm="{config.digest.realm_name}", nonce="{self.generate_nonce(user)}", qop="{POSSIBLE_QOP}", opaque="{self.opaque}", algorithm="{algorithm}"{", stale=true" if stale is True else ""}'
+                f'Digest realm="{self.digestConfig.realm_name}", nonce="{self.generate_nonce(user)}", qop="{POSSIBLE_QOP}", opaque="{self.opaque}", algorithm="{algorithm}"{", stale=true" if stale is True else ""}'
             )
         return ", ".join(challenges)
 
@@ -220,13 +224,13 @@ class DigestAuth(AuthMethod):
 
         # Check max limit if set
         if (
-            config.digest.max_nonce_usage is not None
-            and nonce_count_decimal > config.digest.max_nonce_usage
+            self.digestConfig.max_nonce_usage is not None
+            and nonce_count_decimal > self.digestConfig.max_nonce_usage
         ):
             logger.warning(
                 "Could not use nonce '%s' again, max count usage : '%s'",
                 nonce,
-                config.digest.max_nonce_usage,
+                self.digestConfig.max_nonce_usage,
             )
             return False
 
@@ -312,32 +316,33 @@ class DigestAuth(AuthMethod):
                 )
 
                 # Check URI
-                if auth_data.get("uri") is None:
+                auth_data_uri = auth_data.get("uri")
+                if auth_data_uri is None:
                     logger.warning("Digest check error - URI not present")
                     raise HTTPException(status_code=401)
 
                 # Check username
-                if (
-                    auth_data.get("username") is None
-                    or auth_data.get("username") != request_username
-                ):
+                auth_data_username = auth_data.get("username")
+                if auth_data_username is None or auth_data_username != request_username:
                     logger.warning(
                         "Digest check error - username not present or does not march with the one find in request"
                     )
                     raise HTTPException(status_code=401)
 
                 # Check realm
+                auth_data_realm = auth_data.get("realm")
                 if (
-                    auth_data.get("realm") is None
-                    or auth_data.get("realm") != config.digest.realm_name
+                    auth_data_realm is None
+                    or auth_data_realm != self.digestConfig.realm_name
                 ):
                     logger.warning("Digest check error - realm not present or invalid")
                     raise HTTPException(status_code=401)
 
                 # Check algorithm
+                auth_data_algorithm = auth_data.get("algorithm")
                 if (
-                    auth_data.get("algorithm") is None
-                    or auth_data.get("algorithm") not in POSSIBLE_ALGORITHM
+                    auth_data_algorithm is None
+                    or auth_data_algorithm not in POSSIBLE_ALGORITHM
                 ):
                     logger.warning(
                         "Digest check error - algorithm not present or invalid"
@@ -345,27 +350,28 @@ class DigestAuth(AuthMethod):
                     raise HTTPException(status_code=401)
 
                 # Check Opaque
-                if (
-                    auth_data.get("opaque") is None
-                    or auth_data["opaque"] != self.opaque
-                ):
+                auth_data_opaque = auth_data.get("opaque")
+                if auth_data_opaque is None or auth_data_opaque != self.opaque:
                     logger.warning("Digest check error - Opaque not present or invalid")
                     raise HTTPException(status_code=401)
 
                 # Check qop
-                if auth_data.get("qop") is None or auth_data["qop"] != POSSIBLE_QOP:
+                auth_data_qop = auth_data.get("qop")
+                if auth_data_qop is None or auth_data_qop != POSSIBLE_QOP:
                     logger.warning("Digest check error - qop not present or invalid")
                     raise HTTPException(status_code=401)
 
                 # Check cnonce
-                if auth_data.get("cnonce") is None:
+                auth_data_cnonce = auth_data.get("cnonce")
+                if auth_data_cnonce is None:
                     logger.warning("Digest check error - cnonce not present")
                     raise HTTPException(status_code=401)
 
                 # Check Nonce
+                auth_data_nonce = auth_data.get("nonce")
                 if (
-                    auth_data.get("nonce") is None
-                    or self.check_nonce(auth_data["nonce"], user) is False
+                    auth_data_nonce is None
+                    or self.check_nonce(auth_data_nonce, user) is False
                 ):
                     logger.warning("Digest check error - Nonce not present or invalid")
                     raise HTTPException(
@@ -376,12 +382,10 @@ class DigestAuth(AuthMethod):
                     )
 
                 # Check nonce_count
+                auth_data_nc = auth_data.get("nc")
                 if (
-                    auth_data.get("nc") is None
-                    or self.check_nonce_count(
-                        auth_data.get("nc"), auth_data.get("nonce")
-                    )
-                    is False
+                    auth_data_nc is None
+                    or self.check_nonce_count(auth_data_nc, auth_data_nonce) is False
                 ):
                     logger.warning(
                         "Digest check error - nonce_count not present or invalid"
@@ -400,21 +404,21 @@ class DigestAuth(AuthMethod):
                     raise HTTPException(status_code=401)
                 # 2. Found the HA1 with the same algorithm
                 mysqlConnector = MySQLConnector(
-                    user=config.digest.bdd_user,
-                    password=config.digest.bdd_password,
-                    database=config.digest.bdd_db,
-                    host=config.digest.bdd_host,
-                    port=config.digest.bdd_port,
+                    user=self.digestConfig.bdd_user,
+                    password=self.digestConfig.bdd_password,
+                    database=self.digestConfig.bdd_db,
+                    host=self.digestConfig.bdd_host,
+                    port=self.digestConfig.bdd_port,
                 )
                 queryResult = mysqlConnector.executeQuery(
-                    config.digest.bdd_password_request,
+                    self.digestConfig.bdd_password_request,
                     username=request_username,
                     domain=request_domain,
                 )
                 ha1 = None
                 plain_password = None
                 for password, algorithm in queryResult:
-                    if auth_data["algorithm"] == algorithm:
+                    if auth_data_algorithm == algorithm:
                         ha1 = password
                         break
                     elif algorithm == "CLRTXT":
@@ -424,24 +428,24 @@ class DigestAuth(AuthMethod):
                         "Could not find HA1 or CLRTXT for the user '%s' in domain '%s' with algorithm '%s'",
                         request_username,
                         request_domain,
-                        auth_data["algorithm"],
+                        auth_data_algorithm,
                     )
                     raise HTTPException(status_code=401)
                 if ha1 is None:
-                    ha1 = self.algos[auth_data["algorithm"]](
-                        f"{auth_data['username']}:{auth_data['realm']}:{plain_password}".encode(
+                    ha1 = self.algos[auth_data_algorithm](
+                        f"{auth_data_username}:{auth_data_realm}:{plain_password}".encode(
                             encoding="utf-8"
                         )
                     ).hexdigest()
                     logger.debug("Generate ha1 from plain text password %s", ha1)
                 # 3. Generate the expected response
                 try:
-                    ha2 = self.algos[auth_data["algorithm"]](
-                        f"{request_method}:{auth_data['uri']}".encode(encoding="utf-8")
+                    ha2 = self.algos[auth_data_algorithm](
+                        f"{request_method}:{auth_data_uri}".encode(encoding="utf-8")
                     ).hexdigest()
                     logger.debug("Generate ha2 %s", ha2)
                     # response = algo(HA1:nonce:nonceCount:cnonce:qop:HA2)
-                    expected_response = self.algos[auth_data["algorithm"]](
+                    expected_response = self.algos[auth_data_algorithm](
                         f"{ha1}:{auth_data.get('nonce')}:{auth_data.get('nc')}:{auth_data.get('cnonce')}:{auth_data.get('qop')}:{ha2}".encode(
                             encoding="utf-8"
                         )
@@ -449,18 +453,19 @@ class DigestAuth(AuthMethod):
                 except KeyError as exc:
                     logger.warning(
                         "Digest check error - Could not find the '%s' algo to calculate ha2 and response",
-                        auth_data["algorithm"],
+                        auth_data_algorithm,
                     )
                     raise HTTPException(status_code=401) from exc
                 # 4. Check if responses are the same
-                if auth_data["response"] != expected_response:
+                auth_data_response = auth_data.get("response")
+                if auth_data_response != expected_response:
                     logger.warning(
                         "Digest check error - response `%s` is not the same that the one calculate '%s'",
-                        auth_data["response"],
+                        auth_data_response,
                         expected_response,
                     )
                     raise HTTPException(status_code=401)
-                self.increase_nonce_count(auth_data["nonce"])
+                self.increase_nonce_count(auth_data_nonce)
                 return (request_username, request_domain)
             except HTTPException as exc:
                 if exc.headers is None:

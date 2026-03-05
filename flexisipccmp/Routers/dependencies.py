@@ -40,7 +40,7 @@ async def get_request_url(request: Request) -> str:
     Returns:
         _type_: The url
     """
-    return request.url
+    return request.url.path
 
 
 async def get_request_method(request: Request) -> str:

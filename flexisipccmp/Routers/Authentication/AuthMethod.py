@@ -6,5 +6,5 @@ from typing import Callable, Union
 
 class AuthMethod(ABC):
     @abstractmethod
-    def get_auth_dependency(self) -> Callable[[], Union[tuple[str], None]]:
+    def get_auth_dependency(self) -> Callable[[], Union[tuple[str, str], None]]:
         pass

@@ -52,7 +52,7 @@ class DigestConfig:
     available_algorithms: list[str]
     bdd_db: str
     bdd_host: Union[str, None]
-    bdd_port: Union[int, None]
+    bdd_port: Union[str, None]
     bdd_user: str
     bdd_password: str
     bdd_password_request: str
@@ -236,7 +236,7 @@ def readConfig(path: str) -> AppConfig:
             bdd_user=config[section_name].get("bdd_user"),
             bdd_password_request=config[section_name].get("bdd_password_request"),
             bdd_host=bdd_host if bdd_host else None,
-            bdd_port=int(bdd_port) if bdd_port else None,
+            bdd_port=bdd_port if bdd_port else None,
             max_nonce_usage=int(max_nonce_usage) if max_nonce_usage else None,
         )
 

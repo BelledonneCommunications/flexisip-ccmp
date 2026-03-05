@@ -258,7 +258,7 @@ class JSONRouter:
             ],
             confUserID: Annotated[str, Header()],
             confInfo: Annotated[
-                Union[ConferenceInfoUpdateRequest, None],
+                ConferenceInfoUpdateRequest,
                 Body(
                     examples=[
                         {
@@ -289,7 +289,7 @@ class JSONRouter:
                         }
                     ]
                 ),
-            ] = None,
+            ],
         ) -> ConferenceInfoResponse:
             logger.info(
                 f"JSON update conference request from '{request.client}' to '{request.url}'"
