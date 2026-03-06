@@ -62,29 +62,58 @@ package-el8-only:
 package-el9-only:
 	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 3.9' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
 
+package-el10-only:
+	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 3.12' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	sed -i '/%global python3_cmdversion/c\%global python3_cmdversion 3.12' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+
+# We assume that python version used for Debian is >= to 3.9. This is the case for Debian >=11
+# We assume that alien already have the dependencies needed to do the same job as RedHat systemd-rpm-macros package
+package-deb-only:
+	sed -i '/%global python3_pkgversion/c\%global python3_pkgversion 3' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	sed -i '/%global python3_cmdversion/c\%global python3_cmdversion 3' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	sed -i 's/BuildRequires: systemd-rpm-macros//' $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+
 package-end-common:
 	rm -rf $(OUTPUT_DIR)/flexisip-ccmp
 	rm -rf $(OUTPUT_DIR)/rpmbuild/SPECS $(OUTPUT_DIR)/rpmbuild/SOURCES $(OUTPUT_DIR)/rpmbuild/SRPMS $(OUTPUT_DIR)/rpmbuild/BUILD $(OUTPUT_DIR)/rpmbuild/BUILDROOT
 
+rpm-el8-only:
+	rpmbuild -v -bb --define 'dist .el8' --define '_topdir $(OUTPUT_DIR)/rpmbuild' --define "_rpmdir $(OUTPUT_DIR)/rpmbuild" $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	@echo "📦✅ RPM el8 Package Created"
 
 rpm-el9-only:
 	rpmbuild -v -bb --define 'dist .el9' --define '_topdir $(OUTPUT_DIR)/rpmbuild' --define "_rpmdir $(OUTPUT_DIR)/rpmbuild" $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
 	@echo "📦✅ RPM el9 Package Created"
 
-rpm-el8-only:
-	rpmbuild -v -bb --define 'dist .el8' --define '_topdir $(OUTPUT_DIR)/rpmbuild' --define "_rpmdir $(OUTPUT_DIR)/rpmbuild" $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
-	@echo "📦✅ RPM el8 Package Created"
+rpm-el10-only:
+	rpmbuild -v -bb --define 'dist .el10' --define '_topdir $(OUTPUT_DIR)/rpmbuild' --define "_rpmdir $(OUTPUT_DIR)/rpmbuild" $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	@echo "📦✅ RPM el10 Package Created"
+
+# We need to use sudo in order for rpmbuild to fetch rpmdb to process dependencies for Debian (fakeroot doesn't work for this)
+deb-only:
+	sudo --non-interactive rpmbuild -v -bb --with deb --define '_topdir $(OUTPUT_DIR)/rpmbuild' --define "_rpmfilename tmp.rpm" --define "_rpmdir $(OUTPUT_DIR)/rpmbuild" $(OUTPUT_DIR)/rpmbuild/SPECS/flexisip-ccmp.spec
+	fakeroot alien -g -k --scripts $(OUTPUT_DIR)/rpmbuild/tmp.rpm
+	rm -rf $(OUTPUT_DIR)/rpmbuild
+	rm -rf $(OUTPUT_DIR)/*.orig
+
+	cd `ls -rt $(OUTPUT_DIR) | tail -1` && dpkg-buildpackage --no-sign
+	@echo "📦✅ DEB Package Created"
 
 rpm-cleanup:
 	@echo "🧹 Cleanup"
 	mv rpmbuild/*/*.rpm build/.
 	rm -r rpmbuild
 
-
-
-rpm-el9: package-semvers package-common package-el9-only rpm-el9-only rpm-cleanup cleanup-package-semvers package-end-common
+deb-cleanup:
+	@echo "🧹 Cleanup"
+	mv *.deb build/.
 
 rpm-el8: package-semvers package-common package-el8-only rpm-el8-only rpm-cleanup cleanup-package-semvers package-end-common
 
+rpm-el9: package-semvers package-common package-el9-only rpm-el9-only rpm-cleanup cleanup-package-semvers package-end-common
 
-.PHONY: rpm
+rpm-el10: package-semvers package-common package-el10-only rpm-el10-only rpm-cleanup cleanup-package-semvers package-end-common
+
+deb: package-semvers package-common package-deb-only deb-only deb-cleanup cleanup-package-semvers package-end-common
+
+.PHONY: all

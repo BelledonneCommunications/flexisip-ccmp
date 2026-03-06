@@ -106,13 +106,6 @@ coverage:
       - build/*.rpm
     expire_in: 2 days
 
-package-rocky9:
-  extends:
-    - .package
-    - .docker-rocky9-image
-  script:
-    - make rpm-el9
-
 
 package-rocky8:
   extends:
@@ -120,6 +113,27 @@ package-rocky8:
     - .docker-rocky8-image
   script:
     - make rpm-el8
+
+package-rocky9:
+  extends:
+    - .package
+    - .docker-rocky9-image
+  script:
+    - make rpm-el9
+
+package-rocky10:
+  extends:
+    - .package
+    - .docker-rocky10-image
+  script:
+    - make rpm-el10
+
+package-debian13:
+  extends:
+    - .package
+    - .docker-debian13-image
+  script:
+    - make deb
 
 ################################
 ########### DEPLOYS ############
@@ -130,6 +144,7 @@ package-rocky8:
   tags: [ "docker" ]
   extends:
     - .rules-nightly-main
+    - .rules-manual
   needs:
     - .package
   script:

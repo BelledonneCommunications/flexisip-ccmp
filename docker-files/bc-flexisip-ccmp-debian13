@@ -1,0 +1,31 @@
+FROM debian:13
+
+LABEL org.opencontainers.image.authors="Alexandre Jörgensen <alexandre.jorgensen@belledonne-communications.com>"
+
+# Update
+RUN apt-get update -y && apt-get upgrade -y
+
+# Install common general tools
+RUN apt-get update -y && apt-get install -y sudo
+
+# Install development tools
+RUN apt-get update -y && apt-get install -y default-libmysqlclient-dev libasound2-dev libpulse0 libv4l-dev
+
+# Install packaging tools
+RUN apt-get update -y && apt-get install -y make alien git rsync
+
+# Install python3.12 and pip
+RUN apt-get update -y && apt-get install -y python3
+RUN apt-get update -y && apt-get install -y python3-pip
+
+# Configure user bc
+RUN useradd -ms /bin/bash bc && \
+    echo 'bc:cotcot' | chpasswd && \
+    echo 'bc ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+
+# Switch to 'bc' user
+USER bc
+WORKDIR /home/bc
+
+# Add python packages to PATH
+ENV PATH="$PATH:/home/bc/.local/lib/python3/site-packages:/home/bc/.local/bin"
